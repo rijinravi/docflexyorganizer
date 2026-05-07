@@ -1,0 +1,85 @@
+<section class="account-info-page">
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="page-header__icon">
+      <i class="pi pi-user"></i>
+    </div>
+    <div>
+      <h1 class="page-header__title">Account Information</h1>
+      <p class="page-header__subtitle">Your profile details linked to this tenant</p>
+    </div>
+  </div>
+
+  <!-- Loading state -->
+  @if (loading) {
+    <div class="state-card state-card--loading">
+      <span class="spinner"></span>
+      <span class="state-card__text">Loading account details…</span>
+    </div>
+  }
+
+  <!-- Error state -->
+  @if (!loading && error) {
+    <div class="state-card state-card--error">
+      <i class="pi pi-exclamation-triangle state-card__icon"></i>
+      <p class="state-card__text">{{ error }}</p>
+      <button class="retry-btn" (click)="loadProfile()">
+        <i class="pi pi-refresh"></i> Retry
+      </button>
+    </div>
+  }
+
+  <!-- Profile cards -->
+  @if (!loading && !error && profiles.length > 0) {
+    <div class="profiles-container" style="display: flex; flex-direction: column; gap: 1rem;">
+      @for (profile of profiles; track profile.tenantID) {
+        <div class="profile-card">
+          <div class="profile-card__avatar">
+            <i class="pi pi-user"></i>
+          </div>
+
+          <div class="profile-fields">
+
+            <div class="field-item">
+              <span class="field-item__label">
+                <i class="pi pi-envelope"></i> Email Address
+              </span>
+              <span class="field-item__value">{{ profile.userEmail }}</span>
+            </div>
+
+            <div class="field-item">
+              <span class="field-item__label">
+                <i class="pi pi-building"></i> Tenant ID
+              </span>
+              <span class="field-item__value mono">{{ profile.tenantID }}</span>
+            </div>
+
+            <div class="field-item">
+              <span class="field-item__label">
+                <i class="pi pi-globe"></i> Country
+              </span>
+              <span class="field-item__value">{{ profile.country || '—' }}</span>
+            </div>
+
+            <div class="field-item">
+              <span class="field-item__label">
+                <i class="pi pi-briefcase"></i> Enterprise
+              </span>
+              <span class="field-item__value">{{ enterpriseName || '—' }}</span>
+            </div>
+
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (!loading && !error && profiles.length === 0) {
+    <div class="state-card">
+      <i class="pi pi-info-circle state-card__icon"></i>
+      <p class="state-card__text">No profiles found for this enterprise.</p>
+    </div>
+  }
+
+</section>

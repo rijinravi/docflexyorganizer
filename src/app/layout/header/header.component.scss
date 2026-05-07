@@ -1,0 +1,19 @@
+// No custom styles needed — Tailwind handles all via template classes.
+
+.user-greeting {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  i {
+    font-size: 0.95rem;
+    opacity: 0.9;
+  }
+}

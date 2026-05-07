@@ -1,0 +1,55 @@
+@use '../../../../../styles/variables' as *;
+
+// ── Daily view row states ──────────────────────────────────────────────────
+
+.appt-row {
+  &:hover       { background: #f0f9f9; }
+  &.row-open    { background: #f1f8f1; &:hover { background: #e8f5e9; } }
+  &.row-blocked { background: #fff8f8; &:hover { background: #ffebee; } }
+  &.row-pending { background: #fffde7; &:hover { background: #fff9c4; } }
+}
+
+// ── Status badge colours ───────────────────────────────────────────────────
+
+.badge-new      { background: $me-status-new; }
+.badge-followup { background: $me-status-followup; }
+.badge-annual   { background: $me-status-annual; }
+.badge-consult  { background: #9C27B0; }
+
+// ── PrimeNG tab overrides ──────────────────────────────────────────────────
+
+:host ::ng-deep .appt-tabs {
+  .p-tabview-nav {
+    border-bottom: 2px solid $me-surface-border;
+    background: transparent;
+
+    li .p-tabview-nav-link {
+      font-size: $fs-body;
+      font-weight: 500;
+      color: $me-text-secondary;
+      padding: 8px 16px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      margin-bottom: -2px;
+      transition: color 0.15s;
+
+      &:hover { color: $me-primary; }
+    }
+
+    li.p-highlight .p-tabview-nav-link {
+      color: $me-primary;
+      border-bottom-color: $me-primary;
+      font-weight: 600;
+    }
+  }
+
+  .p-tabview-panels { padding: 8px 0 0; background: transparent; }
+}
+
+// ── Summary bar compact controls ───────────────────────────────────────────
+
+:host ::ng-deep {
+  .bar-select .p-select        { height: 28px; font-size: $fs-sm; min-width: 130px; }
+  .bar-date  .p-calendar input { height: 28px; font-size: $fs-sm; width: 100px; padding: 0 8px; }
+}

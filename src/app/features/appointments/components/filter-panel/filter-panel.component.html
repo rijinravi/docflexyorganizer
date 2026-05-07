@@ -1,0 +1,107 @@
+<div class="filter-panel flex w-full min-w-0 bg-white border border-gray-200 rounded-md overflow-hidden">
+
+  <!-- Resources -->
+  <div class="filter-col flex-1 min-w-0 overflow-hidden p-3 border-r border-gray-200">
+    <h4 class="col-title text-[0.857rem] font-bold text-gray-600 uppercase tracking-widest mb-2">Resources</h4>
+
+    <p-iconfield class="search-field w-full mb-2">
+      <p-inputicon styleClass="pi pi-search" />
+      <input pInputText type="text" placeholder="Search name..."
+             [(ngModel)]="resourceSearch" class="search-input w-full" />
+    </p-iconfield>
+
+    <div class="check-list flex flex-col gap-0.5 max-h-52 overflow-y-auto">
+      <div class="check-row select-all flex items-center gap-2 px-1 py-1 rounded cursor-pointer hover:bg-teal-50">
+        <p-checkbox [binary]="true" [ngModel]="allResourcesSelected"
+                    (ngModelChange)="toggleAllResources($event)" inputId="res-all" />
+        <label for="res-all" class="text-[0.857rem] font-semibold text-gray-700 cursor-pointer">Select All</label>
+      </div>
+      @for (item of filteredResources; track item.id) {
+        <div class="check-row flex items-center gap-2 px-1 py-1 rounded cursor-pointer hover:bg-teal-50">
+          <p-checkbox [binary]="true" [(ngModel)]="item.selected"
+                      (ngModelChange)="onItemChange(resources, resourcesChange)"
+                      [inputId]="'res-' + item.id" />
+          <label [for]="'res-' + item.id" class="text-[0.857rem] text-gray-700 cursor-pointer truncate">{{ item.name }}</label>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Locations -->
+  <div class="filter-col flex-1 min-w-0 overflow-hidden p-3 border-r border-gray-200">
+    <h4 class="col-title text-[0.857rem] font-bold text-gray-600 uppercase tracking-widest mb-2">Locations</h4>
+
+    <p-iconfield class="search-field w-full mb-2">
+      <p-inputicon styleClass="pi pi-search" />
+      <input pInputText type="text" placeholder="Search name..."
+             [(ngModel)]="locationSearch" class="search-input w-full" />
+    </p-iconfield>
+
+    <div class="check-list flex flex-col gap-0.5 max-h-52 overflow-y-auto">
+      <div class="check-row select-all flex items-center gap-2 px-1 py-1 rounded cursor-pointer hover:bg-teal-50">
+        <p-checkbox [binary]="true" [ngModel]="allLocationsSelected"
+                    (ngModelChange)="toggleAllLocations($event)" inputId="loc-all" />
+        <label for="loc-all" class="text-[0.857rem] font-semibold text-gray-700 cursor-pointer">Select All</label>
+      </div>
+      @for (item of filteredLocations; track item.id) {
+        <div class="check-row flex items-center gap-2 px-1 py-1 rounded cursor-pointer hover:bg-teal-50">
+          <p-checkbox [binary]="true" [(ngModel)]="item.selected"
+                      (ngModelChange)="onItemChange(locations, locationsChange)"
+                      [inputId]="'loc-' + item.id" />
+          <label [for]="'loc-' + item.id" class="text-[0.857rem] text-gray-700 cursor-pointer truncate">{{ item.name }}</label>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="filter-col flex-1 min-w-0 overflow-hidden p-3 border-r border-gray-200">
+    <h4 class="col-title text-[0.857rem] font-bold text-gray-600 uppercase tracking-widest mb-2">Categories</h4>
+
+    <p-iconfield class="search-field w-full mb-2">
+      <p-inputicon styleClass="pi pi-search" />
+      <input pInputText type="text" placeholder="Search name..."
+             [(ngModel)]="categorySearch" class="search-input w-full" />
+    </p-iconfield>
+
+    <div class="check-list flex flex-col gap-0.5 max-h-52 overflow-y-auto">
+      <div class="check-row select-all flex items-center gap-2 px-1 py-1 rounded cursor-pointer hover:bg-teal-50">
+        <p-checkbox [binary]="true" [ngModel]="allCategoriesSelected"
+                    (ngModelChange)="toggleAllCategories($event)" inputId="cat-all" />
+        <label for="cat-all" class="text-[0.857rem] font-semibold text-gray-700 cursor-pointer">Select All</label>
+      </div>
+      @for (item of filteredCategories; track item.id) {
+        <div class="check-row flex items-center gap-2 px-1 py-1 rounded cursor-pointer hover:bg-teal-50">
+          <p-checkbox [binary]="true" [(ngModel)]="item.selected"
+                      (ngModelChange)="onItemChange(categories, categoriesChange)"
+                      [inputId]="'cat-' + item.id" />
+          <label [for]="'cat-' + item.id" class="text-[0.857rem] text-gray-700 cursor-pointer truncate">{{ item.name }}</label>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Mini Calendar -->
+  <div class="calendar-col flex-[0_0_260px] min-w-0 p-3 border-l border-gray-200">
+    <h4 class="col-title text-[0.857rem] font-bold text-gray-600 uppercase tracking-widest mb-2">Calendar</h4>
+    <p-calendar [(ngModel)]="selectedDate" [inline]="true"
+                (onSelect)="onDateSelect($event)" styleClass="mini-calendar" />
+
+    <!-- Legend -->
+    <div class="cal-legend flex flex-wrap gap-x-2.5 gap-y-1.5 mt-2">
+      <span class="flex items-center gap-1 text-[0.857rem] text-gray-500">
+        <span class="cal-dot open inline-block w-1.5 h-1.5 rounded-full bg-green-500"></span> Open
+      </span>
+      <span class="flex items-center gap-1 text-[0.857rem] text-gray-500">
+        <span class="cal-dot filled inline-block w-1.5 h-1.5 rounded-full bg-red-500"></span> Filled
+      </span>
+      <span class="flex items-center gap-1 text-[0.857rem] text-gray-500">
+        <span class="cal-dot blocked inline-block w-1.5 h-1.5 rounded-full bg-gray-400"></span> Blocked
+      </span>
+      <span class="flex items-center gap-1 text-[0.857rem] text-gray-500">
+        <span class="cal-dot mixed inline-block w-1.5 h-1.5 rounded-full bg-orange-500"></span> Mixed
+      </span>
+    </div>
+  </div>
+
+</div>

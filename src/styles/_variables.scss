@@ -1,0 +1,85 @@
+// ─── MedEvolve PM — Design Tokens ─────────────────────────────────────────
+// Single source of truth for all design values.
+// Import this file in any component SCSS that needs variables.
+
+// ── Brand ──────────────────────────────────────────────────────────────────
+$me-primary:        #00878a;
+$me-primary-dark:   #005a5c;
+$me-primary-light:  #e0f5f5;
+$me-header-bar:     #8B1A1A;
+
+// ── Sidebar ────────────────────────────────────────────────────────────────
+$me-sidebar-bg:         #1a3c3c;
+$me-sidebar-gradient:   linear-gradient(180deg, #1d5652 0%, #0b2421 100%);
+$me-sidebar-text:       #cce8e8;
+$me-sidebar-width:      220px;
+
+// ── Status ─────────────────────────────────────────────────────────────────
+$me-status-new:     #2196F3;
+$me-status-followup:#4CAF50;
+$me-status-annual:  #FF9800;
+$me-status-blocked: #f44336;
+$me-status-mixed:   #FF9800;
+
+// ── Surface ────────────────────────────────────────────────────────────────
+$me-surface-ground: #f4f6f8;
+$me-surface-card:   #ffffff;
+$me-surface-border: #dee2e6;
+
+// ── Typography ─────────────────────────────────────────────────────────────
+$me-font-family:    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$me-text-primary:   #2d3748;
+$me-text-secondary: #6c757d;
+$me-text-muted:     #9ca3af;
+
+// Type scale (base: 14px = 1rem) — minimum is 12px
+// 14px = 1rem      → body / table rows / form fields
+// 13px = 0.929rem  → nav items, secondary labels
+// 12px = 0.857rem  → column headers, badges, legend, calendar — MINIMUM
+$fs-body:   1rem;       // 14px
+$fs-sec:    0.929rem;   // 13px
+$fs-sm:     0.857rem;   // 12px — nothing goes below this
+
+// ── Spacing ────────────────────────────────────────────────────────────────
+$me-radius-sm:  4px;
+$me-radius-md:  6px;
+$me-radius-lg:  8px;
+
+// ── Z-index scale ──────────────────────────────────────────────────────────
+$z-sidebar:   100;
+$z-header:    200;
+$z-modal:     300;
+$z-tooltip:   400;
+
+// ── Breakpoints ────────────────────────────────────────────────────────────
+$bp-sm:  576px;
+$bp-md:  768px;
+$bp-lg:  992px;
+$bp-xl:  1200px;
+$bp-xxl: 1400px;
+
+// ── CSS Custom Properties (for runtime use in templates / PrimeNG) ─────────
+:root {
+  --me-primary:         #{$me-primary};
+  --me-primary-dark:    #{$me-primary-dark};
+  --me-primary-light:   #{$me-primary-light};
+  --me-header-bar:      #{$me-header-bar};
+  --me-sidebar-bg:          #{$me-sidebar-bg};
+  --me-sidebar-gradient:    #{$me-sidebar-gradient};
+  --me-sidebar-text:        #{$me-sidebar-text};
+  --me-sidebar-width:       #{$me-sidebar-width};
+  --me-surface-ground:  #{$me-surface-ground};
+  --me-surface-card:    #{$me-surface-card};
+  --me-surface-border:  #{$me-surface-border};
+  --me-font-family:     #{$me-font-family};
+  --me-text-primary:    #{$me-text-primary};
+  --me-text-secondary:  #{$me-text-secondary};
+  --me-text-muted:      #{$me-text-muted};
+  --me-radius-sm:       #{$me-radius-sm};
+  --me-radius-md:       #{$me-radius-md};
+  --me-radius-lg:       #{$me-radius-lg};
+  --me-status-new:      #{$me-status-new};
+  --me-status-followup: #{$me-status-followup};
+  --me-status-annual:   #{$me-status-annual};
+  --me-status-blocked:  #{$me-status-blocked};
+}

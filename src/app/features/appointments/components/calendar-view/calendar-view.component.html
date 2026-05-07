@@ -1,0 +1,123 @@
+<div class="calendar-view flex flex-col gap-4">
+
+  <!-- Month Navigation -->
+  <div class="cal-nav flex items-center justify-between bg-white border border-gray-200 rounded-md px-4 py-2.5">
+    <div class="flex items-center gap-2">
+      <button type="button" class="nav-arrow" (click)="prevMonth()" title="Previous month">
+        <i class="pi pi-chevron-left"></i>
+      </button>
+      <button type="button" class="nav-arrow" (click)="nextMonth()" title="Next month">
+        <i class="pi pi-chevron-right"></i>
+      </button>
+      <h3 class="month-label text-[1rem] font-bold text-gray-800 m-0">{{ viewMonthLabel }}</h3>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="legend flex items-center gap-3 text-[0.857rem] text-gray-500">
+        <span class="flex items-center gap-1"><span class="dot-leg dot-scheduled"></span>Scheduled</span>
+        <span class="flex items-center gap-1"><span class="dot-leg dot-open"></span>Open</span>
+        <span class="flex items-center gap-1"><span class="dot-leg dot-blocked"></span>Blocked</span>
+        <span class="flex items-center gap-1"><span class="dot-leg dot-pending"></span>Pending</span>
+      </div>
+      <button type="button" class="today-btn" (click)="goToToday()">Today</button>
+    </div>
+  </div>
+
+  <!-- Calendar Grid + Day Detail -->
+  <div class="cal-body flex gap-4">
+
+    <!-- Grid -->
+    <div class="cal-grid-wrap flex-1 bg-white border border-gray-200 rounded-md overflow-hidden">
+      <!-- Day headers -->
+      <div class="day-headers grid grid-cols-7 border-b border-gray-200">
+        @for (h of weekDayHeaders; track h) {
+          <div class="day-hdr text-center text-[0.857rem] font-bold text-gray-500 uppercase py-2">{{ h }}</div>
+        }
+      </div>
+
+      <!-- Day cells -->
+      <div class="cal-grid grid grid-cols-7">
+        @for (day of calendarDays; track day.dateStr) {
+          <div class="cal-cell"
+               [class.other-month]="!day.isCurrentMonth"
+               [class.today]="day.isToday"
+               [class.selected]="day.isSelected"
+               [class.has-appts]="day.slots.scheduled + day.slots.open + day.slots.blocked + day.slots.Pending > 0"
+               (click)="selectDay(day)">
+            <span class="day-num">{{ day.date.getDate() }}</span>
+            @if (day.slots.scheduled + day.slots.open + day.slots.blocked + day.slots.Pending > 0) {
+              <div class="slot-dots">
+                @if (day.slots.scheduled > 0) {
+                  <span class="slot-dot dot-scheduled" [title]="day.slots.scheduled + ' scheduled'"></span>
+                }
+                @if (day.slots.open > 0) {
+                  <span class="slot-dot dot-open" [title]="day.slots.open + ' open'"></span>
+                }
+                @if (day.slots.blocked > 0) {
+                  <span class="slot-dot dot-blocked" [title]="day.slots.blocked + ' blocked'"></span>
+                }
+                @if (day.slots.Pending > 0) {
+                  <span class="slot-dot dot-pending" [title]="day.slots.Pending + ' pending'"></span>
+                }
+              </div>
+              <span class="slot-count">{{ day.slots.scheduled + day.slots.open + day.slots.blocked + day.slots.Pending }}</span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Selected Day Detail -->
+    <div class="day-detail flex-[0_0_300px] bg-white border border-gray-200 rounded-md flex flex-col">
+      <div class="detail-header px-4 py-3 border-b border-gray-200 flex-shrink-0">
+        <h4 class="text-[0.929rem] font-bold text-gray-700 m-0">{{ selectedDayLabel }}</h4>
+      </div>
+
+      <div class="detail-body flex-1 overflow-y-auto">
+        @if (selectedDayAppointments.length === 0) {
+          <div class="empty-day flex flex-col items-center justify-center gap-2 py-10 text-gray-400">
+            <i class="pi pi-calendar text-3xl"></i>
+            <p class="text-[0.857rem] m-0">No appointments</p>
+          </div>
+        } @else {
+          <ul class="detail-list list-none m-0 p-0">
+            @for (appt of selectedDayAppointments; track appt.id) {
+              <li class="detail-item px-4 py-2.5 border-b border-gray-100 last:border-0"
+                  [class.item-open]="appt.type === 'open'"
+                  [class.item-blocked]="appt.type === 'blocked'"
+                  [class.item-pending]="appt.type === 'Pending'">
+                <div class="flex items-start gap-2">
+                  @if (appt.marker) {
+                    <span class="mt-1 w-2 h-2 rounded-sm flex-shrink-0" [style.background]="appt.marker"></span>
+                  } @else {
+                    <span class="mt-1.5 w-2 h-2 rounded-full flex-shrink-0"
+                          [class.bg-blue-500]="appt.type === 'scheduled'"
+                          [class.bg-green-500]="appt.type === 'open'"
+                          [class.bg-red-400]="appt.type === 'blocked'"
+                          [class.bg-yellow-500]="appt.type === 'Pending'"></span>
+                  }
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="time-lbl text-[0.857rem] font-semibold text-gray-600">{{ formatTime(appt.time) }}</span>
+                      @if (appt.status) {
+                        <span class="status-badge text-[0.75rem] font-semibold px-1.5 py-0.5 rounded-full text-white whitespace-nowrap"
+                              [class]="getStatusClass(appt.status)">{{ getStatusLabel(appt.status) }}</span>
+                      }
+                    </div>
+                    <p class="patient-name text-[0.857rem] text-gray-800 font-medium m-0 mt-0.5 truncate">
+                      @if (appt.type === 'open') { <span class="text-green-700">Open Slot</span> }
+                      @else if (appt.type === 'blocked') { <span class="text-red-600">Blocked</span> }
+                      @else if (appt.type === 'Pending') { <span class="text-yellow-600">{{ appt.patient }} (Pending)</span> }
+                      @else { {{ appt.patient }} }
+                    </p>
+                    <p class="resource-name text-[0.75rem] text-gray-500 m-0 truncate">{{ appt.resource }}</p>
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+
+  </div>
+</div>

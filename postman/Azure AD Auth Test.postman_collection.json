@@ -1,0 +1,178 @@
+{
+  "info": {
+    "_postman_id": "98871d93-a494-4d0e-80d9-4d2a11a7fc23",
+    "name": "Azure AD Auth Test",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "11100248"
+  },
+  "item": [
+    {
+      "name": "Get User Profile (Graph)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://graph.microsoft.com/v1.0/me",
+          "protocol": "https",
+          "host": [
+            "graph",
+            "microsoft",
+            "com"
+          ],
+          "path": [
+            "v1.0",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get User Profile (Graph) with odata",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://graph.microsoft.com/v1.0/me?$select=displayName,mail,userPrincipalName,id",
+          "protocol": "https",
+          "host": [
+            "graph",
+            "microsoft",
+            "com"
+          ],
+          "path": [
+            "v1.0",
+            "me"
+          ],
+          "query": [
+            {
+              "key": "$select",
+              "value": "displayName,mail,userPrincipalName,id"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Organization",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://graph.microsoft.com/v1.0/organization",
+          "protocol": "https",
+          "host": [
+            "graph",
+            "microsoft",
+            "com"
+          ],
+          "path": [
+            "v1.0",
+            "organization"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "oauth2",
+    "oauth2": [
+      {
+        "key": "accessTokenUrl",
+        "value": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+        "type": "string"
+      },
+      {
+        "key": "authUrl",
+        "value": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?&prompt=consent",
+        "type": "string"
+      },
+      {
+        "key": "addTokenTo",
+        "value": "header",
+        "type": "string"
+      },
+      {
+        "key": "grant_type",
+        "value": "authorization_code",
+        "type": "string"
+      },
+      {
+        "key": "clientId",
+        "value": "{{client_id}}",
+        "type": "string"
+      },
+      {
+        "key": "clientSecret",
+        "value": "{{client_secret}}",
+        "type": "string"
+      },
+      {
+        "key": "scope",
+        "value": "openid profile email offline_access User.Read",
+        "type": "string"
+      },
+      {
+        "key": "redirect_uri",
+        "value": "https://oauth.pstmn.io/v1/callback",
+        "type": "string"
+      },
+      {
+        "key": "tokenName",
+        "value": "AzureToken",
+        "type": "string"
+      },
+      {
+        "key": "challengeAlgorithm",
+        "value": "S256",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "tenant_id_2nd",
+      "value": "",
+      "description": "Test Org"
+    },
+    {
+      "key": "tenant_id",
+      "value": "YOUR_TENANT_ID_HERE",
+      "description": "Default Jivi org"
+    },
+    {
+      "key": "client_id",
+      "value": "YOUR_CLIENT_ID_HERE"
+    },
+    {
+      "key": "client_secret",
+      "value": "YOUR_SECRET_VALUE_HERE"
+    }
+  ]
+}

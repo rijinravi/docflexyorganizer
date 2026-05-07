@@ -1,0 +1,150 @@
+@use '../../../../../styles/variables' as *;
+
+// ── Month nav ──────────────────────────────────────────────────────────────
+
+.nav-arrow {
+  background: transparent;
+  border: 1px solid $me-surface-border;
+  color: $me-text-secondary;
+  width: 28px;
+  height: 28px;
+  border-radius: $me-radius-sm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.75rem;
+  transition: all 0.15s;
+
+  &:hover {
+    background: $me-primary-light;
+    border-color: $me-primary;
+    color: $me-primary;
+  }
+}
+
+.today-btn {
+  background: $me-primary;
+  color: #fff;
+  border: none;
+  padding: 4px 12px;
+  border-radius: $me-radius-sm;
+  font-size: $fs-sm;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover { background: $me-primary-dark; }
+}
+
+// ── Legend dots ────────────────────────────────────────────────────────────
+
+.dot-leg {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+// ── Day header row ────────────────────────────────────────────────────────
+
+.day-hdr { background: #f9fafb; }
+
+// ── Calendar cells ─────────────────────────────────────────────────────────
+
+.cal-cell {
+  border-right: 1px solid $me-surface-border;
+  border-bottom: 1px solid $me-surface-border;
+  min-height: 80px;
+  padding: 6px 8px 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.1s;
+  position: relative;
+
+  &:hover { background: #f0f9f9; }
+
+  &.other-month {
+    background: #fafafa;
+    .day-num { color: $me-text-muted; }
+  }
+
+  &.today {
+    .day-num {
+      background: $me-primary;
+      color: #fff;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+  }
+
+  &.selected {
+    background: $me-primary-light;
+    border-color: $me-primary;
+
+    &.today .day-num { background: $me-primary-dark; }
+  }
+
+  &.has-appts:not(.other-month) { background: #f7fdfd; }
+}
+
+.day-num {
+  font-size: $fs-sm;
+  font-weight: 600;
+  color: $me-text-primary;
+  line-height: 1;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot-dots {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.slot-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.slot-count {
+  font-size: 0.7rem;
+  color: $me-text-muted;
+  font-weight: 600;
+}
+
+// ── Dot colours (shared between legend and cells) ──────────────────────────
+
+.dot-scheduled { background: $me-primary; }
+.dot-open      { background: #4CAF50; }
+.dot-blocked   { background: #f44336; }
+.dot-pending   { background: #eab308; } // Yellow-500
+
+// ── Status badges in detail panel ─────────────────────────────────────────
+
+.badge-new     { background: $me-status-new; }
+.badge-followup { background: $me-status-followup; }
+.badge-annual  { background: $me-status-annual; }
+.badge-consult { background: #9C27B0; }
+
+// ── Detail list rows ──────────────────────────────────────────────────────
+
+.detail-item {
+  &.item-open    { background: #f1f8f1; }
+  &.item-blocked { background: #fff8f8; }
+  &.item-pending { background: #fffde7; }
+  &:hover        { background: #f9f9f9; }
+}

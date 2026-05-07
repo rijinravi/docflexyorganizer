@@ -1,0 +1,47 @@
+<div class="scheduler-page flex flex-col min-h-full w-full min-w-0 bg-[#f4f6f8]">
+
+  <!-- Sticky Page Header -->
+  <div class="page-header sticky top-0 z-[50] bg-white border-b border-gray-200 flex items-center justify-between px-4 h-[50px] flex-shrink-0 shadow-sm">
+    <h2 class="page-title text-[1rem] font-bold text-gray-800 m-0 flex items-center gap-2">
+      <i class="pi pi-calendar text-[var(--me-primary)]"></i>
+      Appointment Scheduler
+      <span class="date-label text-[0.857rem] font-normal text-gray-500 ml-1">— {{ dateLabel }}</span>
+    </h2>
+
+    <div class="header-actions flex items-center gap-1.5">
+      <p-button label="Previous" icon="pi pi-chevron-left" iconPos="left"
+                severity="secondary" size="small" (onClick)="goToPrevious()" />
+      <p-button label="Today" severity="secondary" size="small" (onClick)="goToToday()" />
+      <p-button label="Next" icon="pi pi-chevron-right" iconPos="right"
+                severity="secondary" size="small" (onClick)="goToNext()" />
+      <p-button icon="pi pi-refresh" severity="secondary" size="small"
+                [loading]="loading" (onClick)="refresh()" />
+    </div>
+  </div>
+
+  <!-- Scrollable Content -->
+  <div class="page-body flex flex-col gap-2.5 p-4">
+
+    <app-filter-panel
+      [resources]="resources"
+      [locations]="locations"
+      [categories]="categories"
+      (resourcesChange)="onResourcesChange($event)"
+      (locationsChange)="onLocationsChange($event)"
+      (categoriesChange)="onCategoriesChange($event)"
+      [selectedDate]="currentDate"
+      (dateSelected)="onDateSelected($event)" />
+
+    <app-appointment-list
+      [appointments]="appointments"
+      [summary]="summary"
+      [currentDate]="currentDate"
+      [resources]="resources"
+      [locations]="locations"
+      [totalRecords]="totalRecords"
+      [externalPageNumber]="pageNumber"
+      [externalPageSize]="pageSize"
+      (filterChange)="onListFilterChange($event)" />
+
+  </div>
+</div>

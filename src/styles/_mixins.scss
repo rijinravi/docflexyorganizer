@@ -1,0 +1,55 @@
+// ─── MedEvolve PM — Mixins ────────────────────────────────────────────────
+@use 'variables' as *;
+
+// ── Responsive breakpoints ─────────────────────────────────────────────────
+@mixin respond-to($bp) {
+  @if $bp == sm  { @media (max-width: $bp-sm)  { @content; } }
+  @if $bp == md  { @media (max-width: $bp-md)  { @content; } }
+  @if $bp == lg  { @media (max-width: $bp-lg)  { @content; } }
+  @if $bp == xl  { @media (max-width: $bp-xl)  { @content; } }
+  @if $bp == xxl { @media (max-width: $bp-xxl) { @content; } }
+}
+
+// ── Flex helpers ───────────────────────────────────────────────────────────
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// ── Card surface ───────────────────────────────────────────────────────────
+@mixin card($radius: $me-radius-lg) {
+  background: $me-surface-card;
+  border-radius: $radius;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+// ── Status badge ───────────────────────────────────────────────────────────
+@mixin status-badge($bg, $color: #fff) {
+  background-color: $bg;
+  color: $color;
+  font-size: $fs-sm;   // 12px minimum
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+// ── Truncate text ──────────────────────────────────────────────────────────
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ── Focus ring ────────────────────────────────────────────────────────────
+@mixin focus-ring($color: $me-primary) {
+  outline: 2px solid $color;
+  outline-offset: 2px;
+}

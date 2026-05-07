@@ -1,0 +1,33 @@
+<header class="app-header flex items-center justify-between h-[42px] px-4 flex-shrink-0 bg-[var(--me-header-bar)]">
+  <span class="app-title text-sm font-semibold tracking-wide text-white">
+    <!-- MedEvolve PM -->
+  </span>
+
+  <div class="header-right flex items-center gap-3">
+    @if (enterprises.length > 0) {
+      <p-dropdown 
+        [options]="enterprises" 
+        [(ngModel)]="selectedEnterprise" 
+        [filter]="true" 
+        filterPlaceholder="Search"
+        (onChange)="onEnterpriseChange($event)"
+        styleClass="h-[30px] flex items-center mr-2 text-sm"
+        placeholder="Select Enterprise">
+      </p-dropdown>
+    }
+
+    @if (userEmail) {
+      <span class="user-greeting">
+        <i class="pi pi-user-circle"></i> Hi, {{ userEmail }}
+      </span>
+    }
+
+    <button type="button"
+            class="logout-btn flex items-center gap-1.5 bg-transparent border border-white/40 text-white px-2.5 py-1 rounded text-xs font-medium cursor-pointer transition-colors hover:bg-white/10"
+            (click)="logoutClick.emit()"
+            title="Sign out">
+      <i class="pi pi-sign-out text-[0.8rem]"></i>
+      <span>Sign out</span>
+    </button>
+  </div>
+</header>

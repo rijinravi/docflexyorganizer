@@ -1,0 +1,46 @@
+@use '../../../styles/variables' as *;
+
+.sidebar {
+  background: $me-sidebar-gradient;
+  width: $me-sidebar-width;
+  transition: width 0.25s ease;
+
+  &.collapsed {
+    width: 56px;
+  }
+}
+
+.nav-item {
+  color: $me-sidebar-text;
+  gap: 10px;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+
+  &.active {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
+.toggle-btn {
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+  transition: background 0.15s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+  }
+}

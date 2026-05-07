@@ -1,0 +1,4 @@
+/* Tailwind v3 directives — PostCSS processes these into utility classes */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

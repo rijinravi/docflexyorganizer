@@ -1,0 +1,68 @@
+// ─── MedEvolve PM — Global Stylesheet ────────────────────────────────────
+@use 'variables' as *;
+@use 'mixins' as *;
+
+// ── Google Fonts ──────────────────────────────────────────────────────────
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+
+// ── Base Resets ───────────────────────────────────────────────────────────
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 14px; // 1rem = 14px throughout the app
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+  font-family: $me-font-family;
+  color: $me-text-primary;
+  background-color: $me-surface-ground;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 { margin: 0; }
+
+a {
+  color: $me-primary;
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+// ── Status Badges ─────────────────────────────────────────────────────────
+.badge-new-patient  { @include status-badge($me-status-new); }
+.badge-followup     { @include status-badge($me-status-followup); }
+.badge-annual-exam  { @include status-badge($me-status-annual); }
+.badge-blocked      { @include status-badge(#ffebee, #c62828); }
+.badge-open-slot    { @include status-badge(#e8f5e9, #2e7d32); }
+
+// ── Calendar Dots ─────────────────────────────────────────────────────────
+.cal-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin: 0 1px;
+
+  &.open    { background-color: $me-status-followup; }
+  &.filled  { background-color: $me-status-blocked; }
+  &.blocked { background-color: #9E9E9E; }
+  &.mixed   { background-color: $me-status-mixed; }
+}
+
+// ── PrimeNG Overrides ─────────────────────────────────────────────────────
+// Minimal targeted overrides — keep these to a minimum
+.p-button.p-button-primary {
+  background-color: $me-primary;
+  border-color: $me-primary;
+
+  &:hover {
+    background-color: $me-primary-dark;
+    border-color: $me-primary-dark;
+  }
+}

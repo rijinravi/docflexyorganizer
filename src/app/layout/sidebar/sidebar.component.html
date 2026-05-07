@@ -1,0 +1,45 @@
+<aside class="sidebar flex flex-col overflow-hidden flex-shrink-0 h-full"
+       [class.collapsed]="collapsed">
+
+  <!-- Brand bar -->
+  <div class="brand-bar flex items-center h-[42px] px-3.5 flex-shrink-0 bg-[var(--me-header-bar)]"
+       [class.justify-between]="!collapsed"
+       [class.justify-center]="collapsed">
+    @if (!collapsed) {
+      <span class="brand-logo text-base font-bold tracking-wide">
+        <span class="text-white">med</span><span class="text-[#f0a0a0]">:</span><span class="text-[#f0a0a0]">evolve</span>
+      </span>
+      <div class="flex items-center gap-2">
+        <span class="brand-tag text-[10px] font-semibold tracking-widest text-white opacity-60">PM</span>
+        <button type="button" class="toggle-btn" (click)="toggleCollapsed()" title="Collapse sidebar">
+          <i class="pi pi-angle-double-left"></i>
+        </button>
+      </div>
+    } @else {
+      <button type="button" class="toggle-btn" (click)="toggleCollapsed()" title="Expand sidebar">
+        <i class="pi pi-angle-double-right"></i>
+      </button>
+    }
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav flex-1 py-2 overflow-y-auto overflow-x-hidden" aria-label="Main navigation">
+    <ul class="list-none m-0 p-0">
+      @for (item of navItems; track item.route) {
+        <li class="nav-item flex items-center py-2.5 text-[0.929rem] font-medium select-none cursor-pointer transition-colors duration-150"
+            [class.px-4]="!collapsed"
+            [class.justify-center]="collapsed"
+            [class.active]="isActive(item.route)"
+            (click)="navigate(item.route)"
+            [attr.aria-current]="isActive(item.route) ? 'page' : null"
+            [title]="collapsed ? item.label : ''">
+          <i [class]="item.icon" class="text-[0.9rem] w-4 text-center flex-shrink-0" aria-hidden="true"></i>
+          @if (!collapsed) {
+            <span class="nav-label truncate">{{ item.label }}</span>
+          }
+        </li>
+      }
+    </ul>
+  </nav>
+
+</aside>

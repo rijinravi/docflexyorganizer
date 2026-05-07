@@ -1,0 +1,83 @@
+@use '../../../../../styles/variables' as *;
+
+// PrimeNG search input override
+.search-input {
+  font-size: $fs-sm !important;      // 12px — compact search field
+  padding: 5px 28px !important;
+  border-radius: $me-radius-sm !important;
+  border-color: $me-surface-border !important;
+
+  &:focus { border-color: $me-primary !important; }
+}
+
+// Mini calendar — force full-width and compact cells to fit 260px column
+:host ::ng-deep .mini-calendar {
+  display: block;
+  width: 100%;
+
+  // Target both p-calendar wrapper and the datepicker panel
+  p-calendar,
+  .p-calendar,
+  .p-datepicker,
+  .p-datepicker-panel {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .p-datepicker {
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .p-datepicker-header {
+    padding: 4px 2px;
+    font-size: $fs-body;             // 14px — month/year title
+
+    .p-datepicker-title { font-size: $fs-body; font-weight: 600; }
+    button { font-size: $fs-sm; }
+  }
+
+  // Calendar table — scale to available width
+  table,
+  .p-datepicker-calendar {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+    font-size: $fs-body;             // 14px — day numbers match body text
+
+    th {
+      padding: 3px 0;
+      text-align: center;
+      font-size: $fs-sm;             // 12px — Mon Tue Wed (minimum)
+      font-weight: 600;
+    }
+
+    td {
+      padding: 1px 0;
+      text-align: center;
+
+      > span, > a {
+        width: 26px;
+        height: 26px;
+        line-height: 26px;
+        font-size: $fs-body;         // 14px — day numbers
+        padding: 0;
+        margin: 0 auto;
+        display: block;
+      }
+    }
+
+    td.p-datepicker-today > span {
+      background: $me-primary;
+      color: #fff;
+      border-radius: 50%;
+    }
+
+    td > span.p-highlight {
+      background: $me-primary-light;
+      color: $me-primary;
+    }
+  }
+}

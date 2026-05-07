@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pmweb-service
+  namespace: pmweb
+  labels:
+    app: pmweb
+spec:
+  type: ClusterIP
+  selector:
+    app: pmweb
+  ports:
+  - name: http
+    protocol: TCP
+    port: 80
+    targetPort: 8080
+  sessionAffinity: None
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800
