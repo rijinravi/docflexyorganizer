@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web-ingress
+  namespace: pmweb
+  annotations:
+    # This annotation tells the controller to use the NGINX Ingress Controller
+    #kubernetes.io/ingress.class: "nginx"
+    # Recommended: Force HTTP to HTTPS redirection
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-passthrough: "false" # Ensure this is false if terminating at Ingress
+spec:
+  ingressClassName: nginx # This tells the controller "this rule is for you"
+  # tls:
+  # - hosts:
+  #     - web.internal.jivi.pvt.net # Your Private DNS Name
+  #   secretName: webapp-tls-secret
+  rules:
+  - host: pmweb.jividev.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: pmweb-service
+            port:
+              number: 80

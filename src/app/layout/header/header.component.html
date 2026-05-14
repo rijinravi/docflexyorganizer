@@ -5,27 +5,35 @@
 
   <div class="header-right flex items-center gap-3">
     @if (enterprises.length > 0) {
-      <p-dropdown 
-        [options]="enterprises" 
-        [(ngModel)]="selectedEnterprise" 
-        [filter]="true" 
-        filterPlaceholder="Search"
-        (onChange)="onEnterpriseChange($event)"
-        styleClass="h-[30px] flex items-center mr-2 text-sm"
+    <div class="flex items-center mr-2">
+      <p-dropdown [options]="enterprises" [(ngModel)]="selectedEnterprise" [filter]="true" filterPlaceholder="Search"
+        (onChange)="onEnterpriseChange($event)" styleClass="h-[30px] flex items-center text-sm"
         placeholder="Select Enterprise">
       </p-dropdown>
+
+      <button type="button"
+        class="bg-transparent border-none text-white cursor-pointer ml-2 hover:text-white/80 transition-colors flex items-center justify-center h-[30px] w-[30px] rounded hover:bg-white/10"
+        (click)="accountOp.toggle($event)" title="Account Information">
+        <i class="pi pi-user text-lg"></i>
+      </button>
+
+      <p-overlayPanel #accountOp [showCloseIcon]="true" [style]="{width: '450px', maxHeight: '80vh', overflow: 'auto'}">
+        <ng-template pTemplate="content">
+          <app-account-info></app-account-info>
+        </ng-template>
+      </p-overlayPanel>
+    </div>
     }
 
-    @if (userEmail) {
-      <span class="user-greeting">
-        <i class="pi pi-user-circle"></i> Hi, {{ userEmail }}
-      </span>
-    }
+    <!-- @if (userEmail) {
+    <span class="user-greeting">
+      <i class="pi pi-user-circle"></i> Hi, {{ userEmail }}
+    </span>
+    } -->
 
     <button type="button"
-            class="logout-btn flex items-center gap-1.5 bg-transparent border border-white/40 text-white px-2.5 py-1 rounded text-xs font-medium cursor-pointer transition-colors hover:bg-white/10"
-            (click)="logoutClick.emit()"
-            title="Sign out">
+      class="logout-btn flex items-center gap-1.5 bg-transparent border border-white/40 text-white px-2.5 py-1 rounded text-xs font-medium cursor-pointer transition-colors hover:bg-white/10"
+      (click)="logoutClick.emit()" title="Sign out">
       <i class="pi pi-sign-out text-[0.8rem]"></i>
       <span>Sign out</span>
     </button>

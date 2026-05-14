@@ -22,7 +22,7 @@ export class SidebarComponent implements OnInit {
 
   navItems: NavItem[] = [
     { label: 'Appointment Scheduler', icon: 'pi pi-calendar', route: '/appointments' },
-    { label: 'Account Information', icon: 'pi pi-user', route: '/account-info' },
+    // { label: 'Account Information', icon: 'pi pi-user', route: '/account-info' },
   ];
 
   constructor(private router: Router) { }

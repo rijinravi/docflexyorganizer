@@ -8,6 +8,7 @@ import { Appointment, FilterItem, SchedulerSummary } from '../../models/appointm
 import { AppointmentService } from '../../services/appointment.service';
 import { CalendarViewComponent } from '../calendar-view/calendar-view.component';
 import { WeeklyViewComponent } from '../weekly-view/weekly-view.component';
+import { ResourceCardViewComponent } from '../resource-card-view/resource-card-view.component';
 import { PaginatorModule } from 'primeng/paginator';
 
 interface DropdownOption { label: string; value: string; }
@@ -17,7 +18,7 @@ interface DropdownOption { label: string; value: string; }
   standalone: true,
   imports: [
     CommonModule, FormsModule, SelectModule, CalendarModule, TabViewModule, PaginatorModule,
-    CalendarViewComponent, WeeklyViewComponent,
+    CalendarViewComponent, WeeklyViewComponent, ResourceCardViewComponent
   ],
   templateUrl: './appointment-list.component.html',
   styleUrl: './appointment-list.component.scss'
@@ -40,6 +41,11 @@ export class AppointmentListComponent implements OnChanges {
   private svc = inject(AppointmentService);
 
   selectedResource = 'all';
+
+  /** Cached list of selected resources – only updated when `resources` input changes */
+  selectedResourcesList: FilterItem[] = [];
+  /** Cached list of selected location IDs – only updated when `locations` input changes */
+  selectedLocationIds: number[] = [];
   selectedLocation = 'all';
   selectedDate = new Date();
   activeTabIndex = 0;
@@ -91,6 +97,10 @@ export class AppointmentListComponent implements OnChanges {
     }
     if (changes['resources']) {
       const selectedRes = this.resources.filter(r => r.selected);
+      // Update cached list only when input changes – prevents getter from returning
+      // a new array reference on every change detection cycle (which would cause
+      // ResourceCardViewComponent to rebuild cards and re-call the API continuously).
+      this.selectedResourcesList = selectedRes;
       if (selectedRes.length === this.resources.length) this.selectedResource = 'all';
       else if (selectedRes.length === 1) this.selectedResource = String(selectedRes[0].id);
       else if (selectedRes.length === 0) this.selectedResource = 'none';
@@ -98,6 +108,7 @@ export class AppointmentListComponent implements OnChanges {
     }
     if (changes['locations']) {
       const selectedLoc = this.locations.filter(l => l.selected);
+      this.selectedLocationIds = selectedLoc.map(l => l.id);
       if (selectedLoc.length === this.locations.length) this.selectedLocation = 'all';
       else if (selectedLoc.length === 1) this.selectedLocation = String(selectedLoc[0].id);
       else if (selectedLoc.length === 0) this.selectedLocation = 'none';
@@ -122,6 +133,10 @@ export class AppointmentListComponent implements OnChanges {
       locId = Number(this.selectedLocation);
     }
 
+    // ── Immediately sync card-view state from the dropdown so cards update
+    //    without waiting for the parent to push a new `resources` @Input ──────
+    this.syncCardViewFromDropdown();
+
     this.filterChange.emit({
       resourceId: resId,
       locationId: locId,
@@ -131,6 +146,37 @@ export class AppointmentListComponent implements OnChanges {
       sortColumn: this.sortColumn,
       sortDirection: this.sortDirection
     });
+  }
+
+  /**
+   * Derives `selectedResourcesList` and `selectedLocationIds` directly from the
+   * current dropdown values so that the card view reacts immediately when the
+   * user changes either dropdown – no parent round-trip required.
+   */
+  private syncCardViewFromDropdown(): void {
+    // Resource dropdown → selectedResourcesList
+    if (this.selectedResource === 'all') {
+      this.selectedResourcesList = [...this.resources];
+    } else if (this.selectedResource === 'none') {
+      this.selectedResourcesList = [];
+    } else if (this.selectedResource === 'multiple') {
+      // Already managed by checkbox panel; leave as-is
+    } else {
+      const id = Number(this.selectedResource);
+      const match = this.resources.find(r => r.id === id);
+      this.selectedResourcesList = match ? [match] : [];
+    }
+
+    // Location dropdown → selectedLocationIds
+    if (this.selectedLocation === 'all') {
+      this.selectedLocationIds = this.locations.map(l => l.id);
+    } else if (this.selectedLocation === 'none') {
+      this.selectedLocationIds = [];
+    } else if (this.selectedLocation !== 'multiple') {
+      const id = Number(this.selectedLocation);
+      this.selectedLocationIds = [id];
+    }
+    // 'multiple' – already managed by checkbox panel; leave selectedLocationIds as-is
   }
 
   onPageChange(event: any) {
@@ -174,6 +220,12 @@ export class AppointmentListComponent implements OnChanges {
 
   get filteredAppointments(): Appointment[] {
     return this.appointments;
+  }
+
+
+  get shouldShowCardView(): boolean {
+    const count = this.selectedResourcesList.length;
+    return count >= 1 && count <= 6;
   }
 
   get activeSummary(): SchedulerSummary {

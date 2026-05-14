@@ -2,13 +2,15 @@ import { Component, Output, EventEmitter, Input, OnInit, inject } from '@angular
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
+import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { AccountInfoComponent } from '../../features/account/pages/account-info/account-info.component';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule],
+  imports: [CommonModule, FormsModule, DropdownModule, OverlayPanelModule, AccountInfoComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
 })

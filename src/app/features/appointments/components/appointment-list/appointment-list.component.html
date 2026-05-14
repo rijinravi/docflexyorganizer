@@ -52,6 +52,13 @@
 
   <!-- Daily View -->
   <p-tabPanel header="Daily View">
+    @if (shouldShowCardView) {
+      <app-resource-card-view
+        [resources]="selectedResourcesList"
+        [date]="currentDate"
+        [locationIds]="selectedLocationIds">
+      </app-resource-card-view>
+    } @else {
     <div class="appt-table-wrap bg-white border border-gray-200 rounded-md overflow-x-auto w-full">
       <table class="appt-table w-full border-collapse">
         <thead>
@@ -157,6 +164,7 @@
     </div>
     <p-paginator [first]="first" [rows]="pageSize" [totalRecords]="totalRecords" (onPageChange)="onPageChange($event)"
       [rowsPerPageOptions]="[10, 25, 50, 100]"></p-paginator>
+    }
   </p-tabPanel>
 
   <!-- Calendar View -->
