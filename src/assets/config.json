@@ -1,0 +1,11 @@
+{
+  "apiBaseUrl": "https://localhost:44303/",
+  "userProfileApiHost": "https://pmapi.jividev.com",
+  "azureTenantId": "e99855c3-aadc-4d98-a154-b73db5955909",
+  "azureClientId": "fe4cd3af-0b6b-4fc5-a321-6c4d46e5cc73",
+  "azureRedirectUri": "http://localhost:4200",
+  "redirectUriConfig": {
+    "localhost": "http://localhost:4200",
+    "default": "https://pmweb.jividev.com"
+  }
+}

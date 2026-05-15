@@ -1,12 +1,9 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: pmweb-config
-data:
-  # Azure AD Configuration - adjust based on your environment
-  AZURE_AUTH_ENABLED: "true"
-  AZURE_TENANT_ID: "YOUR_TENANT_ID"
-  AZURE_CLIENT_ID: "YOUR_CLIENT_ID"
-  AZURE_REDIRECT_URI: "https://yourdomain.com/auth/callback"
-  APP_ENVIRONMENT: "production"
-  LOG_LEVEL: "info"
+# This file is deprecated. Use environment-specific ConfigMaps instead:
+# - configmap-dev.yaml   (development)
+# - configmap-qa.yaml    (qa)
+# - configmap-prod.yaml  (production)
+#
+# Deploy the appropriate ConfigMap for your environment:
+# kubectl apply -f k8s/configmap-dev.yaml   # for dev
+# kubectl apply -f k8s/configmap-qa.yaml    # for qa
+# kubectl apply -f k8s/configmap-prod.yaml  # for prod

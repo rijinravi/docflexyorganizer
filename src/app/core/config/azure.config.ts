@@ -2,24 +2,30 @@
  * Azure Entra ID Configuration
  * 
  * This file contains the Azure application credentials and MSAL configuration.
- * Update the values below with your Azure AD application details from Azure Portal.
+ * These values are injected at runtime from the ConfigMap.
  * 
  * To get these credentials:
  * 1. Go to Azure Portal (https://portal.azure.com)
  * 2. Navigate to Azure Entra ID > App registrations
  * 3. Select your application
  * 4. Copy the Client ID and Tenant ID from Overview tab
- * 5. Go to Certificates & secrets and create a client secret for web apps
- *    (Note: Client secret is only needed for backend/server-side auth)
- * 
- * MULTI-TENANT SUPPORT:
- * - For single-tenant (only your organization): Use your specific Tenant ID
- * - For multi-tenant (any organization): Use 'common' or 'organizations'
  */
 
-// ============================================================================
-// CONFIGURATION: Choose Single or Multi-Tenant
-// ============================================================================
+declare global {
+  interface Window {
+    APP_CONFIG?: {
+      apiBaseUrl?: string;
+      userProfileApiHost?: string;
+      azureTenantId?: string;
+      azureClientId?: string;
+      azureRedirectUri?: string;
+      redirectUriConfig?: {
+        localhost: string;
+        default: string;
+      };
+    };
+  }
+}
 
 // Option 1: SINGLE TENANT (only your organization can sign in)
 const SINGLE_TENANT_CONFIG = {
@@ -29,49 +35,59 @@ const SINGLE_TENANT_CONFIG = {
 // Option 2: MULTI-TENANT (any organization can sign in)
 const MULTI_TENANT_CONFIG = {
   tenantId: 'common',  // Allows any Azure AD organization
-  // Alternative: tenantId: 'organizations',  // Only allows work/school accounts
+};
+
+// SELECT YOUR TENANT MODE HERE
+const ACTIVE_TENANT_CONFIG = MULTI_TENANT_CONFIG;
+
+// Default redirect URI configuration (fallback if ConfigMap doesn't provide it)
+const DEFAULT_REDIRECT_URI_CONFIG = {
+  localhost: 'http://localhost:4200',
+  default: 'https://pmweb.jividev.com',
 };
 
 // ============================================================================
-// SELECT YOUR TENANT MODE HERE
+// Redirect URI Configuration by Environment
 // ============================================================================
-// Change ACTIVE_TENANT_CONFIG to switch between single and multi-tenant
-//const ACTIVE_TENANT_CONFIG = SINGLE_TENANT_CONFIG;
- const ACTIVE_TENANT_CONFIG = MULTI_TENANT_CONFIG;  // Uncomment for multi-tenant
+// Read from ConfigMap if available, otherwise use defaults
+const getRedirectUriConfig = () => {
+  return window['APP_CONFIG']?.redirectUriConfig || DEFAULT_REDIRECT_URI_CONFIG;
+};
+
+// ============================================================================
+// Azure Application Configuration - Read from window.APP_CONFIG
 // ============================================================================
 
-// Azure Application Configuration
 // Determine the redirect URI based on environment
 const getRedirectUri = (): string => {
+  // If provided via ConfigMap, use it
+  if (window['APP_CONFIG']?.azureRedirectUri) {
+    return window['APP_CONFIG'].azureRedirectUri;
+  }
+
   if (typeof window === 'undefined') {
-    return 'http://pmweb-service.pmweb.svc.cluster.local';
+    return getRedirectUriConfig().default;
   }
   
-  const { protocol, hostname } = window.location;
+  const { hostname } = window.location;
   
-  // If running in Kubernetes cluster, use service DNS
-  if (hostname.includes('svc.cluster.local') || hostname.includes('service.')) {
-    return `${protocol}//${hostname}`;
-  }
-  
-  // If localhost, use localhost for development
+  // If running on localhost (local development)
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
-    return 'http://localhost:4200';
+    return getRedirectUriConfig().localhost;
   }
   
-  // For production domains, use the current origin
-  return window.location.origin;
+  // For all other environments (K8s, production, etc.)
+  return getRedirectUriConfig().default;
 };
 
 export const AZURE_CONFIG = {
-  // Azure AD Tenant ID - Navigate to Azure Entra ID > Overview in Azure Portal
-  tenantId: ACTIVE_TENANT_CONFIG.tenantId,
+  // Azure AD Tenant ID - Read from ConfigMap or use default
+  tenantId: window['APP_CONFIG']?.azureTenantId || ACTIVE_TENANT_CONFIG.tenantId,
   
-  // Application (Client) ID - Found in App registration > Overview
-  clientId: 'fe4cd3af-0b6b-4fc5-a321-6c4d46e5cc73',
+  // Application (Client) ID - Read from ConfigMap or use default
+  clientId: window['APP_CONFIG']?.azureClientId || 'fe4cd3af-0b6b-4fc5-a321-6c4d46e5cc73',
   
-  // Redirect URI - Must match the configured redirect URI in Azure Portal
-  // Dynamically determined based on deployment environment
+  // Redirect URI - Dynamically determined based on deployment environment
   redirectUri: getRedirectUri(),
   
   // Post logout redirect URI (optional)
