@@ -20,7 +20,7 @@ export class SubscribeComponent implements OnInit {
       }
     });
     this.emailForm=this.fb.nonNullable.group({email:['',[Validators.required,Validators.email]]});
-    this.enterpriseForm=this.fb.nonNullable.group({enterpriseName:['',[Validators.required,Validators.maxLength(200)]],addressLine1:[''],city:[''],state:[''],zip:[''],phone:['']});
+    this.enterpriseForm=this.fb.nonNullable.group({enterpriseName:['',[Validators.required,Validators.maxLength(200)]],addressLine1:[''],city:[''],state:[''],zip:['',[Validators.pattern(/^[1-9][0-9]{5}$/)]],phone:['',[Validators.required,Validators.pattern(/^[6-9][0-9]{9}$/)]]});
     this.emailForm.controls.email.valueChanges.subscribe(()=>{this.emailChecked=false;this.otpSent=false;this.otp='';});
   }
   ngOnInit(){
@@ -80,6 +80,18 @@ export class SubscribeComponent implements OnInit {
     }catch{
       sessionStorage.removeItem(this.recoveryKey);
     }
+  }
+  onEnterpriseZipInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const cleanedValue = input.value.replace(/[^0-9]/g, '').slice(0, 6);
+    input.value = cleanedValue;
+    this.enterpriseForm.controls.zip.setValue(cleanedValue);
+  }
+  onEnterprisePhoneInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const cleanedValue = input.value.replace(/[^0-9]/g, '').slice(0, 10);
+    input.value = cleanedValue;
+    this.enterpriseForm.controls.phone.setValue(cleanedValue);
   }
   clearPendingPaymentState(){sessionStorage.removeItem(this.recoveryKey);}
   private showRecoveryStatus(status?:string, requestStatus?:string, apiMessage?:string){

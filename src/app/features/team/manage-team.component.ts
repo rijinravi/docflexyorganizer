@@ -86,8 +86,8 @@ export class ManageTeamComponent implements OnInit {
     const normalizedMobile = (this.mobileNumber || '').trim();
     if (normalizedMobile) {
       const phoneDigits = normalizedMobile.replace(/\D/g, '');
-      if (phoneDigits.length < 7 || phoneDigits.length > 15) {
-        this.error = 'Enter a valid mobile number with 7 to 15 digits, or leave it blank.';
+      if (!/^[6-9][0-9]{9}$/.test(phoneDigits)) {
+        this.error = 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9, or leave it blank.';
         return;
       }
     }
@@ -112,7 +112,13 @@ export class ManageTeamComponent implements OnInit {
       },
       error: err => {
         this.saving = false;
-        this.error = err?.error?.message || 'Unable to invite this member.';
+        const code = err?.error?.code;
+        const conflictMessages: Record<string, string> = {
+          EMAIL_ALREADY_IN_ENTERPRISE: 'This email is already linked to your enterprise. Check the Team members list.',
+          EMAIL_ALREADY_REGISTERED: 'This email is already registered with another enterprise. A DocFlexly account can belong to only one enterprise.',
+          MOBILE_ALREADY_REGISTERED: 'This mobile number is already registered with DocFlexly. Each mobile number can belong to only one user account.'
+        };
+        this.error = err?.error?.message || conflictMessages[code] || 'Unable to invite this member.';
       }
     });
   }
