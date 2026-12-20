@@ -81,6 +81,12 @@ export class SubscribeComponent implements OnInit {
       sessionStorage.removeItem(this.recoveryKey);
     }
   }
+  onEnterprisePhoneInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const cleanedValue = input.value.replace(/[^0-9]/g, '').slice(0, 10);
+    input.value = cleanedValue;
+    this.enterpriseForm.controls.phone.setValue(cleanedValue);
+  }
   clearPendingPaymentState(){sessionStorage.removeItem(this.recoveryKey);}
   private showRecoveryStatus(status?:string, requestStatus?:string, apiMessage?:string){
     const normalized=([status,requestStatus].filter(Boolean).some(x=>['active','approved'].includes(String(x).toLowerCase())) ? 'active' : String(requestStatus||status||'EnterprisePending').toLowerCase());
