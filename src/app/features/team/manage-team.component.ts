@@ -86,8 +86,8 @@ export class ManageTeamComponent implements OnInit {
     const normalizedMobile = (this.mobileNumber || '').trim();
     if (normalizedMobile) {
       const phoneDigits = normalizedMobile.replace(/\D/g, '');
-      if (phoneDigits.length < 7 || phoneDigits.length > 15) {
-        this.error = 'Enter a valid mobile number with 7 to 15 digits, or leave it blank.';
+      if (!/^[6-9][0-9]{9}$/.test(phoneDigits)) {
+        this.error = 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9, or leave it blank.';
         return;
       }
     }
