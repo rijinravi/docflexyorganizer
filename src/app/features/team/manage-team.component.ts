@@ -27,6 +27,7 @@ export class ManageTeamComponent implements OnInit {
   name = '';
   email = '';
   mobileNumber = '';
+  showMobileNumber = false;
   selectedDepartmentIds: number[] = [];
   previewMember: any = null;
   startingPreview = false;
@@ -106,7 +107,7 @@ export class ManageTeamComponent implements OnInit {
       next: result => {
         this.saving = false;
         this.success = result?.message || 'Invitation processed.';
-        this.name = ''; this.email = ''; this.mobileNumber = ''; this.selectedDepartmentIds = [];
+        this.name = ''; this.email = ''; this.mobileNumber = ''; this.showMobileNumber = false; this.selectedDepartmentIds = [];
         this.load();
       },
       error: err => {
