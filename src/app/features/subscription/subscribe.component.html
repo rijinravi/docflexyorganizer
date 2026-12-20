@@ -38,7 +38,7 @@
 
       <div class="form-row" *ngIf="otpSent && !emailChecked">
         <label>Email verification code</label>
-        <div class="email-row">
+        <div class="email-row otp-row">
           <span class="sensitive-input-wrap otp-input-wrap">
             <input [value]="otp" (input)="otp=$any($event.target).value" [type]="showOtp ? 'text' : 'password'" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
             <button type="button" class="sensitive-toggle" (click)="showOtp = !showOtp" [attr.aria-label]="showOtp ? 'Hide verification code' : 'Show verification code'" [attr.aria-pressed]="showOtp"><i class="pi" [ngClass]="showOtp ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true"></i></button>
