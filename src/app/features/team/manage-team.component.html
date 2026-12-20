@@ -50,7 +50,7 @@
         <div class="form-grid">
           <label class="form-field"><span>Full name <b>*</b></span><input [(ngModel)]="name" name="name" autocomplete="name" placeholder="Enter full name"></label>
           <label class="form-field"><span>Work email <b>*</b></span><input [(ngModel)]="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="name@company.com"></label>
-          <label class="form-field field-full"><span>Mobile number <small>(optional)</small></span><span class="sensitive-input-wrap"><input [(ngModel)]="mobileNumber" name="mobile" [type]="showMobileNumber ? 'tel' : 'password'" autocomplete="off" inputmode="tel" maxlength="20" placeholder="Enter mobile number"><button type="button" class="sensitive-toggle" (click)="showMobileNumber = !showMobileNumber" [attr.aria-label]="showMobileNumber ? 'Hide mobile number' : 'Show mobile number'" [attr.aria-pressed]="showMobileNumber"><i class="pi" [ngClass]="showMobileNumber ? 'pi-eye-slash' : 'pi-eye'"></i></button></span></label>
+          <label class="form-field field-full"><span>Mobile number <small>(optional)</small></span><span class="sensitive-input-wrap"><input [(ngModel)]="mobileNumber" name="mobile" [type]="showMobileNumber ? 'tel' : 'password'" autocomplete="tel-national" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"><button type="button" class="sensitive-toggle" (click)="showMobileNumber = !showMobileNumber" [attr.aria-label]="showMobileNumber ? 'Hide mobile number' : 'Show mobile number'" [attr.aria-pressed]="showMobileNumber"><i class="pi" [ngClass]="showMobileNumber ? 'pi-eye-slash' : 'pi-eye'"></i></button></span></label>
         </div>
 
         <div class="department-section">
