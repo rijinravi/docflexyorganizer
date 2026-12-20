@@ -78,7 +78,7 @@
         </div>
         <div class="two">
           <div class="form-row"><label>PIN code</label><input formControlName="zip"></div>
-          <div class="form-row"><label>Phone</label><span class="sensitive-input-wrap"><input formControlName="phone" [type]="showEnterprisePhone ? 'tel' : 'password'" inputmode="tel" autocomplete="off"><button type="button" class="sensitive-toggle" (click)="showEnterprisePhone = !showEnterprisePhone" [attr.aria-label]="showEnterprisePhone ? 'Hide phone number' : 'Show phone number'" [attr.aria-pressed]="showEnterprisePhone"><i class="pi" [ngClass]="showEnterprisePhone ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true"></i></button></span></div>
+          <div class="form-row"><label>Mobile number *</label><span class="sensitive-input-wrap"><input formControlName="phone" [type]="showEnterprisePhone ? 'tel' : 'password'" inputmode="numeric" autocomplete="tel-national" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" (input)="$any($event.target).value = $any($event.target).value.replace(/[^0-9]/g, '').slice(0, 10)"><button type="button" class="sensitive-toggle" (click)="showEnterprisePhone = !showEnterprisePhone" [attr.aria-label]="showEnterprisePhone ? 'Hide mobile number' : 'Show mobile number'" [attr.aria-pressed]="showEnterprisePhone"><i class="pi" [ngClass]="showEnterprisePhone ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true"></i></button></span><small *ngIf="enterpriseForm.controls.phone.invalid && enterpriseForm.controls.phone.touched">Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.</small></div>
         </div>
         <button class="primary" [disabled]="busy">{{busy?'Submitting…':'Submit enterprise request'}}</button>
       </form>
