@@ -10,6 +10,7 @@ declare global { interface Window { Razorpay:any; } }
 export class SubscribeComponent implements OnInit {
   plans:SubscriptionPlan[]=[]; selectedPlan='GROWTH10'; readonly isDevelopmentMode = !environment.production; busy=false; message=''; error=''; emailChecked=false; otpSent=false; otp=''; paidSubscriptionId:number|null=null; paymentComplete=false; recovering=false; recoveryComplete=false; recoveryStatus=''; private readonly recoveryKey='DocFlexly.pendingSubscriptionPayment';
   emailForm; enterpriseForm;
+  showEnterprisePhone = false;
   constructor(private fb:FormBuilder,private service:SubscriptionService,private router:Router,private ngZone:NgZone){
     // A pending payment is valid only while the customer remains in the
     // subscription flow. Clear it when they navigate away (for example, back to login).
