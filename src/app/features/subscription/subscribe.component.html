@@ -75,7 +75,7 @@
         </div>
         <div class="two">
           <div class="form-row"><label>PIN code</label><input formControlName="zip"></div>
-          <div class="form-row"><label>Phone</label><span class="sensitive-input-wrap"><input formControlName="phone" [type]="showEnterprisePhone ? 'tel' : 'password'" inputmode="tel" autocomplete="off"><button type="button" class="sensitive-toggle" (click)="showEnterprisePhone = !showEnterprisePhone" [attr.aria-label]="showEnterprisePhone ? 'Hide phone number' : 'Show phone number'" [attr.aria-pressed]="showEnterprisePhone">{{ showEnterprisePhone ? 'Hide' : 'Show' }}</button></span></div>
+          <div class="form-row"><label>Phone</label><span class="sensitive-input-wrap"><input formControlName="phone" [type]="showEnterprisePhone ? 'tel' : 'password'" inputmode="tel" autocomplete="off"><button type="button" class="sensitive-toggle" (click)="showEnterprisePhone = !showEnterprisePhone" [attr.aria-label]="showEnterprisePhone ? 'Hide phone number' : 'Show phone number'" [attr.aria-pressed]="showEnterprisePhone"><i class="pi" [ngClass]="showEnterprisePhone ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true"></i></button></span></div>
         </div>
         <button class="primary" [disabled]="busy">{{busy?'Submitting…':'Submit enterprise request'}}</button>
       </form>
