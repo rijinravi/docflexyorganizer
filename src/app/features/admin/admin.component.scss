@@ -8,3 +8,11 @@
 .checkbox-field{justify-content:flex-end}.checkbox-control{display:flex;align-items:center;gap:8px;min-height:38px;font-weight:500}.checkbox-control input{width:16px;height:16px;accent-color:#00878a}
 
 .password-rules,.password-match{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--text-color-secondary,#64748b);padding:8px 2px;align-self:start}.password-rules strong{color:var(--text-color,#334155);font-size:12px}.password-rules span,.password-match span{display:flex;align-items:center;gap:7px}.password-rules span.met,.password-match span.met{color:#047857}.password-rules .pi-times-circle{color:#b91c1c}.user-form-grid input[aria-invalid="true"]{border-color:#dc2626;outline-color:#dc2626}
+
+
+/* Visibility controls for masked sensitive fields. */
+.sensitive-input-wrap{position:relative;display:block;width:100%}
+.sensitive-input-wrap>input{box-sizing:border-box;width:100%;padding-right:42px}
+.sensitive-toggle{position:absolute;top:50%;right:7px;transform:translateY(-50%);width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#718087;cursor:pointer}
+.sensitive-toggle:hover{background:rgba(0,135,138,.09);color:#00878a}
+.sensitive-toggle:focus-visible{outline:2px solid #00878a;outline-offset:2px}
