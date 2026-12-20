@@ -112,7 +112,13 @@ export class ManageTeamComponent implements OnInit {
       },
       error: err => {
         this.saving = false;
-        this.error = err?.error?.message || 'Unable to invite this member.';
+        const code = err?.error?.code;
+        const conflictMessages: Record<string, string> = {
+          EMAIL_ALREADY_IN_ENTERPRISE: 'This email is already linked to your enterprise. Check the Team members list.',
+          EMAIL_ALREADY_REGISTERED: 'This email is already registered with another enterprise. A DocFlexly account can belong to only one enterprise.',
+          MOBILE_ALREADY_REGISTERED: 'This mobile number is already registered with DocFlexly. Each mobile number can belong to only one user account.'
+        };
+        this.error = err?.error?.message || conflictMessages[code] || 'Unable to invite this member.';
       }
     });
   }
