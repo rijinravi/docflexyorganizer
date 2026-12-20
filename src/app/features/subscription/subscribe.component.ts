@@ -20,7 +20,7 @@ export class SubscribeComponent implements OnInit {
       }
     });
     this.emailForm=this.fb.nonNullable.group({email:['',[Validators.required,Validators.email]]});
-    this.enterpriseForm=this.fb.nonNullable.group({enterpriseName:['',[Validators.required,Validators.maxLength(200)]],addressLine1:[''],city:[''],state:[''],zip:[''],phone:['']});
+    this.enterpriseForm=this.fb.nonNullable.group({enterpriseName:['',[Validators.required,Validators.maxLength(200)]],addressLine1:[''],city:[''],state:[''],zip:[''],phone:['',[Validators.required,Validators.pattern(/^[6-9][0-9]{9}$/)]]});
     this.emailForm.controls.email.valueChanges.subscribe(()=>{this.emailChecked=false;this.otpSent=false;this.otp='';});
   }
   ngOnInit(){
