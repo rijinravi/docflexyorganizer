@@ -83,3 +83,11 @@
 @keyframes removeModalIn{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:480px){.remove-modal{padding:21px;border-radius:15px}.remove-modal h2{font-size:19px}.remove-modal-actions{flex-direction:column-reverse}.remove-modal-actions button{width:100%}}
 @media(prefers-reduced-motion:reduce){.remove-modal-backdrop,.remove-modal{animation:none}.remove-modal-actions button{transition:none}}
+
+
+/* Visibility control for the masked mobile number field. */
+.sensitive-input-wrap{position:relative;display:block;width:100%}
+.sensitive-input-wrap>input{box-sizing:border-box;width:100%;padding-right:42px}
+.sensitive-toggle{position:absolute;top:50%;right:7px;transform:translateY(-50%);width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#718087;cursor:pointer}
+.sensitive-toggle:hover{background:rgba(0,135,138,.09);color:#00878a}
+.sensitive-toggle:focus-visible{outline:2px solid #00878a;outline-offset:2px}
