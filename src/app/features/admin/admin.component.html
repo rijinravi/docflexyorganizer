@@ -104,10 +104,16 @@
               <input [(ngModel)]="newUserEmail" name="newUserEmail" type="email" autocomplete="off" placeholder="user@company.com" />
             </label>
             <label>Password
-              <input [(ngModel)]="newUserPassword" name="newUserPassword" type="password" autocomplete="new-password" placeholder="Create a strong password" [attr.aria-invalid]="newUserPassword.length > 0 && !passwordMeetsPolicy" />
+              <span class="sensitive-input-wrap">
+                <input [(ngModel)]="newUserPassword" name="newUserPassword" [type]="showNewUserPassword ? 'text' : 'password'" autocomplete="new-password" placeholder="Create a strong password" [attr.aria-invalid]="newUserPassword.length > 0 && !passwordMeetsPolicy" />
+                <button type="button" class="sensitive-toggle" (click)="showNewUserPassword = !showNewUserPassword" [attr.aria-label]="showNewUserPassword ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showNewUserPassword"><i class="pi" [ngClass]="showNewUserPassword ? 'pi-eye-slash' : 'pi-eye'"></i></button>
+              </span>
             </label>
             <label>Confirm password
-              <input [(ngModel)]="confirmUserPassword" name="confirmUserPassword" type="password" autocomplete="new-password" placeholder="Re-enter password" [attr.aria-invalid]="confirmUserPassword.length > 0 && !passwordsMatch" />
+              <span class="sensitive-input-wrap">
+                <input [(ngModel)]="confirmUserPassword" name="confirmUserPassword" [type]="showConfirmUserPassword ? 'text' : 'password'" autocomplete="new-password" placeholder="Re-enter password" [attr.aria-invalid]="confirmUserPassword.length > 0 && !passwordsMatch" />
+                <button type="button" class="sensitive-toggle" (click)="showConfirmUserPassword = !showConfirmUserPassword" [attr.aria-label]="showConfirmUserPassword ? 'Hide confirmation' : 'Show confirmation'" [attr.aria-pressed]="showConfirmUserPassword"><i class="pi" [ngClass]="showConfirmUserPassword ? 'pi-eye-slash' : 'pi-eye'"></i></button>
+              </span>
             </label>
             <div class="password-rules" aria-live="polite">
               <strong>Password must contain:</strong>
@@ -121,7 +127,10 @@
               <span [class.met]="passwordsMatch"><i class="pi" [ngClass]="passwordsMatch ? 'pi-check-circle' : 'pi-times-circle'"></i> {{ passwordsMatch ? 'Passwords match' : 'Passwords do not match' }}</span>
             </div>
             <label>Mobile number
-              <input [(ngModel)]="newUserMobileNumber" name="newUserMobileNumber" type="tel" inputmode="tel" maxlength="30" placeholder="Mobile number" />
+              <span class="sensitive-input-wrap">
+                <input [(ngModel)]="newUserMobileNumber" name="newUserMobileNumber" [type]="showNewUserMobileNumber ? 'tel' : 'password'" inputmode="tel" autocomplete="off" maxlength="30" placeholder="Mobile number" />
+                <button type="button" class="sensitive-toggle" (click)="showNewUserMobileNumber = !showNewUserMobileNumber" [attr.aria-label]="showNewUserMobileNumber ? 'Hide mobile number' : 'Show mobile number'" [attr.aria-pressed]="showNewUserMobileNumber"><i class="pi" [ngClass]="showNewUserMobileNumber ? 'pi-eye-slash' : 'pi-eye'"></i></button>
+              </span>
             </label>
             <label class="checkbox-field">
               <span>Special user / administrator</span>
