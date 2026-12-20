@@ -1,0 +1,69 @@
+.file-viewer-container {
+  .notes-dialog {
+    .p-dialog-content {
+      padding-bottom: 1.5rem;
+    }
+  }
+
+  // To make sure ejs pdfviewer and spreadsheet take full height
+  .e-pdfviewer {
+    height: 100% !important;
+
+    // Hide search, annotation edit, form designer, print, and download buttons from toolbar
+    .e-pv-text-search-container,
+    .e-pv-annotation-container,
+    .e-pv-formdesigner-container,
+    .e-pv-print-document-container,
+    .e-pv-download-document-container,
+    #pdfViewer_search,
+    #pdfViewer_annotation,
+    #pdfViewer_formdesigner,
+    #pdfViewer_print,
+    #pdfViewer_download {
+      display: none !important;
+    }
+  }
+  
+  .e-spreadsheet {
+    height: 100% !important;
+  }
+
+  .notes-list {
+    /* Custom scrollbar for notes list */
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1; 
+      border-radius: 4px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: #cbd5e1; 
+      border-radius: 4px;
+    }
+    &::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8; 
+    }
+  }
+}
+
+
+/* Shared voice-search controls for PDF and Excel viewers */
+.file-viewer-container {
+  .voice-listening {
+    background: #b91c1c !important;
+    animation: voice-search-pulse 1.4s ease-in-out infinite;
+  }
+  .voice-search-panel { min-height: 48px; }
+  .voice-nav-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.4rem 0.65rem; border: 1px solid #cbd5e1;
+    border-radius: 0.5rem; background: #fff; color: #334155;
+    font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  }
+  .voice-nav-btn:hover { border-color: #0d9488; color: #0f766e; }
+}
+@keyframes voice-search-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.25); }
+  50% { box-shadow: 0 0 0 5px rgba(185, 28, 28, 0.08); }
+}

@@ -1,41 +1,340 @@
-<header class="app-header flex items-center justify-between h-[42px] px-4 flex-shrink-0 bg-[var(--me-header-bar)]">
-  <span class="app-title text-sm font-semibold tracking-wide text-white">
-    <!-- MedEvolve PM -->
-  </span>
+<header
+  class="app-header flex items-center justify-between h-[48px] px-5 flex-shrink-0 shadow-sm">
 
-  <div class="header-right flex items-center gap-3">
-    @if (enterprises.length > 0) {
-    <div class="flex items-center mr-2">
-      <p-dropdown [options]="enterprises" [(ngModel)]="selectedEnterprise" [filter]="true" filterPlaceholder="Search"
-        (onChange)="onEnterpriseChange($event)" styleClass="h-[30px] flex items-center text-sm"
-        placeholder="Select Enterprise">
-      </p-dropdown>
+  <!-- Left Side: Brand Logo + Selected Enterprise Badge + Action Icons -->
+  <div class="header-left flex items-center gap-3">
+    <!-- Brand Logo -->
+    <div class="brand-logo flex items-center gap-2 cursor-pointer" [routerLink]="isSuperAdmin ? '/product-subscriptions' : '/dashboard'">
+      <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none">
+        <rect x="4" y="10" width="18" height="20" rx="3" fill="var(--me-primary, #00878a)" fill-opacity="0.3" />
+        <rect x="8" y="7" width="18" height="20" rx="3" fill="var(--me-primary-dark, #005a5c)" fill-opacity="0.7" />
+        <rect x="12" y="4" width="18" height="20" rx="3" fill="var(--me-primary, #00878a)" />
+        <circle cx="26" cy="24" r="8" fill="var(--me-primary, #00878a)" stroke="#ffffff" stroke-width="2" />
+        <path d="M22 20L28 26M28 26V21M28 26H23" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <span class="brand-title text-lg font-bold tracking-tight">Doc<span
+          class="brand-accent font-normal">Flexy</span></span>
+    </div>
 
-      <button type="button"
-        class="bg-transparent border-none text-white cursor-pointer ml-2 hover:text-white/80 transition-colors flex items-center justify-center h-[30px] w-[30px] rounded hover:bg-white/10"
-        (click)="accountOp.toggle($event)" title="Account Information">
-        <i class="pi pi-user text-lg"></i>
+    <!-- Selected Enterprise Badge -->
+    <div *ngIf="!isSuperAdmin"
+      class="selected-enterprise-badge px-3 py-1 flex items-center gap-2">
+      <span class="text-xs font-bold whitespace-nowrap">
+        {{ selectedEnterprise || 'Select enterprise' }}
+      </span>
+    </div>
+
+    
+
+    <!-- Vertical Divider -->
+    <div class="header-divider"></div>
+
+    <!-- Action Icons Group (Moved to Left Side) -->
+    <div class="header-action-icons flex items-center gap-2">
+
+      <!-- Switch Enterprise Icon Button -->
+      <a *ngIf="!isSuperAdmin" routerLink="/enterprise-selection"
+        routerLinkActive="active"
+        class="header-icon-btn switch-project-btn no-underline"
+        title="Select or switch enterprise">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+      </a>
+
+      <!-- Organization-scoped navigation appears only after an enterprise is selected. -->
+      <ng-container *ngIf="hasSelectedEnterprise && !isAdminUser">
+        <!-- Departments -->
+
+      <button
+  type="button"
+  class="header-icon-btn"
+  (click)="openDepartments()"
+  title="Departments">
+
+  <i class="pi pi-folder"></i>
+
+</button>
+
+
+      <!-- Global Search Icon Button -->
+      <div class="relative flex items-center">
+        <button type="button"
+          class="header-icon-btn"
+          [class.active]="activeSearchQuery"
+          (click)="openSearchDialog()"
+          [title]="activeSearchQuery ? 'Active Search: ' + activeSearchQuery : 'Global Search'">
+          <i class="pi pi-search"></i>
+          <span *ngIf="activeSearchQuery" class="search-active-dot"></span>
+        </button>
+        <button *ngIf="activeSearchQuery" type="button"
+          class="search-clear-btn ml-0.5"
+          (click)="clearGlobalSearch($event)" title="Clear Search Filter">
+          <i class="pi pi-times text-xs"></i>
+        </button>
+      </div>
+
+     
+
+      <!--Meeting Recordings -->
+      <button
+        type="button"
+        class="header-icon-btn meeting-btn"
+        [class.active]="isMeetingActive"
+        (click)="openLiveMeeting()"
+        title="Recordings">
+        <i class="pi pi-video"></i>
+        <!-- Red indicator when meeting is live -->
+        <span
+          *ngIf="liveMeeting?.isLive"
+          class="absolute top-0.5 right-0.5 w-2 h-2 bg-red-600 rounded-full border border-white">
+        </span>
       </button>
 
-      <p-overlayPanel #accountOp [showCloseIcon]="true" [style]="{width: '450px', maxHeight: '80vh', overflow: 'auto'}">
-        <ng-template pTemplate="content">
-          <app-account-info></app-account-info>
-        </ng-template>
-      </p-overlayPanel>
-    </div>
-    }
+      </ng-container>
 
-    <!-- @if (userEmail) {
-    <span class="user-greeting">
-      <i class="pi pi-user-circle"></i> Hi, {{ userEmail }}
-    </span>
-    } -->
+      <!-- Product Admin: global enterprise subscription management -->
+      <button
+        *ngIf="isSuperAdmin"
+        type="button"
+        class="header-icon-btn"
+        [class.active]="isProductSubscriptionsActive"
+        (click)="openProductSubscriptions()"
+        title="Enterprise Subscriptions"
+        aria-label="Enterprise Subscriptions">
+        <i class="pi pi-credit-card"></i>
+      </button>
+
+      <!-- Team membership is managed by the primary subscriber. -->
+      <button
+        *ngIf="hasSelectedEnterprise && !isSuperAdmin && isTeamOwner"
+        type="button"
+        class="header-icon-btn"
+        [class.active]="isManageTeamActive"
+        (click)="openManageTeam()"
+        title="Manage Team"
+        aria-label="Manage Team">
+        <i class="pi pi-users"></i>
+      </button>
+
+      <!-- All customer users can manage department names, colours and visibility in their linked enterprises. -->
+      <button
+        *ngIf="!isSuperAdmin"
+        type="button"
+        class="header-icon-btn"
+        [class.active]="isDepartmentSettingsActive"
+        (click)="openDepartmentSettings()"
+        title="Department Settings"
+        aria-label="Department Settings">
+        <i class="pi pi-sitemap"></i>
+      </button>
+
+      <!-- Product Admin retains the global approval queue. -->
+      <button
+        *ngIf="isSuperAdmin"
+        type="button"
+        class="header-icon-btn"
+        [class.active]="isSubscriptionAdminActive"
+        (click)="openSubscriptionApprovals()"
+        title="Approval Requests"
+        aria-label="Approval Requests">
+        <i class="pi pi-check-circle"></i>
+      </button>
+
+      <!-- Search analytics remains a Product Admin capability in the two-role model. -->
+      <button
+        *ngIf="isSuperAdmin"
+        type="button"
+        class="header-icon-btn"
+        [class.active]="isSearchAnalyticsActive"
+        (click)="openSearchAnalytics()"
+        title="Search Analytics"
+        aria-label="Search Analytics">
+        <i class="pi pi-chart-bar"></i>
+      </button>
+
+      <!-- Enterprise and department management is reserved for Super Admin. -->
+      <button
+        *ngIf="isSuperAdmin"
+        type="button"
+        class="header-icon-btn"
+        [class.active]="isAdminActive"
+        (click)="openAdmin()"
+        title="Enterprise Manager"
+        aria-label="Enterprise Manager">
+        <i class="pi pi-cog"></i>
+      </button>
+
+    </div>
+  </div>
+
+
+   
+
+  <!-- Right Side: User Account Dropdown (includes Sign Out) -->
+  <div class="header-right flex items-center gap-3">
+
+    <!-- Theme Switcher -->
+      <button type="button"
+        class="header-icon-btn"
+        (click)="toggleTheme()" [title]="isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'">
+        <i class="pi" [ngClass]="isDarkTheme ? 'pi-sun' : 'pi-moon'"></i>
+      </button>
+
 
     <button type="button"
-      class="logout-btn flex items-center gap-1.5 bg-transparent border border-white/40 text-white px-2.5 py-1 rounded text-xs font-medium cursor-pointer transition-colors hover:bg-white/10"
-      (click)="logoutClick.emit()" title="Sign out">
-      <i class="pi pi-sign-out text-[0.8rem]"></i>
-      <span>Sign out</span>
+      class="user-dropdown-btn"
+      (click)="accountOp.toggle($event)"
+      [title]="userDisplayName || 'Account Information'"
+      aria-label="Account Information">
+      <div class="user-avatar-circle">
+        <i class="pi pi-user"></i>
+      </div>
+      <i class="pi pi-chevron-down dropdown-arrow"></i>
     </button>
+
+    <p-overlayPanel #accountOp [showCloseIcon]="true" [style]="{width: '360px', 'max-width': '90vw'}" styleClass="account-overlay-panel">
+      <ng-template pTemplate="content">
+        <div class="user-dropdown-container">
+          <app-user-info></app-user-info>
+          <div class="subscription-menu-section" *ngIf="isSuperAdmin">
+            <button type="button" class="subscription-menu-link"
+              (click)="openDowntimeAlert(accountOp)" title="Publish a service downtime announcement and email users">
+              <span class="subscription-menu-icon"><i class="pi pi-megaphone"></i></span>
+              <span class="subscription-menu-copy">
+                <span class="subscription-menu-title">Send Downtime Alert</span>
+                <span class="subscription-menu-description">Publish a login notice and email all users</span>
+              </span>
+              <i class="pi pi-chevron-right subscription-menu-chevron"></i>
+            </button>
+          </div>
+          <div class="subscription-menu-section" *ngIf="!isSuperAdmin">
+            <button type="button" class="subscription-menu-link"
+              (click)="openMySubscription(accountOp)" title="Manage subscription and renew plan">
+              <span class="subscription-menu-icon"><i class="pi pi-credit-card"></i></span>
+              <span class="subscription-menu-copy">
+                <span class="subscription-menu-title">My Subscription</span>
+                <span class="subscription-menu-description">View plan, payments &amp; renew</span>
+              </span>
+              <i class="pi pi-chevron-right subscription-menu-chevron"></i>
+            </button>
+          </div>
+          <div class="user-dropdown-footer">
+            <button type="button" class="dropdown-logout-btn" (click)="handleLogout(accountOp)" title="Sign out" aria-label="Sign out">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" class="logout-icon">
+                <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                <line x1="12" y1="2" x2="12" y2="12"></line>
+              </svg>
+              <span>Sign out</span>
+            </button>
+          </div>
+        </div>
+      </ng-template>
+    </p-overlayPanel>
   </div>
 </header>
+
+
+<p-dialog header="Send Downtime Alert" [(visible)]="showDowntimeAlertDialog"
+  [modal]="true" [closable]="!isSendingDowntimeAlert" [style]="{width: '520px', 'max-width': '94vw'}">
+  <div class="downtime-alert-form">
+    <p class="downtime-alert-help">This publishes a notice on the login screen and emails all active users with an email address.</p>
+    <label for="downtimeSubject">Email subject</label>
+    <input id="downtimeSubject" type="text" pInputText [(ngModel)]="downtimeSubject" maxlength="180" />
+    <label for="downtimeMessage">Message for users</label>
+    <textarea id="downtimeMessage" pInputTextarea [(ngModel)]="downtimeMessage"
+      rows="5" maxlength="4000" placeholder="Describe the downtime, affected services and expected recovery (if known)."></textarea>
+    <div class="downtime-time-range">
+      <div>
+        <label for="downtimeStart">Downtime starts</label>
+        <input id="downtimeStart" type="datetime-local" [(ngModel)]="downtimeStartLocal" />
+      </div>
+      <div>
+        <label for="downtimeEnd">Downtime ends</label>
+        <input id="downtimeEnd" type="datetime-local" [(ngModel)]="downtimeEndLocal" />
+      </div>
+    </div>
+    <small>Select the planned start and end date/time. The login notice remains visible until the scheduled end time.</small>
+    <div *ngIf="downtimeAlertError" class="downtime-alert-error" role="alert">{{ downtimeAlertError }}</div>
+    <div *ngIf="downtimeAlertSuccess" class="downtime-alert-success" role="status">{{ downtimeAlertSuccess }}</div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" class="p-button-text"
+      [disabled]="isSendingDowntimeAlert" (click)="showDowntimeAlertDialog = false"></button>
+    <button pButton type="button" label="Publish and Email All Users" icon="pi pi-send"
+      [loading]="isSendingDowntimeAlert" [disabled]="isSendingDowntimeAlert"
+      (click)="sendDowntimeAlert()"></button>
+  </ng-template>
+</p-dialog>
+
+<div *ngIf="isViewAsSession" class="view-as-banner" role="status">
+  <div class="view-as-banner-copy">
+    <i class="pi pi-eye"></i>
+    <span><strong>Read-only preview</strong> — You are viewing the workspace as <strong>{{ userDisplayName }}</strong>.</span>
+  </div>
+  <button type="button" class="view-as-return-btn" (click)="returnToMyAccount()">
+    <i class="pi pi-arrow-left"></i> Return to my account
+  </button>
+</div>
+
+
+
+<p-dialog header="Global Search" [(visible)]="displaySearchDialog" [modal]="true"
+  [style]="{width: '600px'}" (onHide)="stopVoiceSearch()">
+  <div class="flex flex-col gap-5 py-2">
+    <div class="flex flex-col gap-1.5">
+      <label class="text-sm font-medium text-gray-700">Search Query</label>
+      <div class="global-search-query">
+        <input type="text" pInputText [ngModel]="searchQuery" (ngModelChange)="onSearchQueryChange($event)" (keyup.enter)="executeSearch()"
+          placeholder="Enter keywords to search..." class="w-full p-inputtext-sm" />
+        <button
+          type="button"
+          class="voice-search-button"
+          [class.listening]="isListening"
+          (click)="startVoiceSearch()"
+          [attr.aria-label]="isListening ? 'Stop voice search' : 'Start voice search'"
+          [title]="isListening ? 'Stop listening' : 'Search using your voice'">
+          <i class="pi" [ngClass]="isListening ? 'pi-microphone' : 'pi-microphone'"></i>
+        </button>
+      </div>
+      <div class="voice-search-status" *ngIf="isListening" aria-live="polite">
+        <span class="voice-search-pulse"></span>
+        Listening… Please tell me what you’re looking for.
+      </div>
+      <div class="voice-search-error" *ngIf="voiceError" role="status" aria-live="polite">
+        {{ voiceError }}
+      </div>
+    </div>
+
+    <div class="flex gap-4">
+      <div class="flex flex-col gap-1.5 flex-1">
+        <label class="text-sm font-medium text-gray-700">Departments</label>
+        <p-multiSelect [options]="departmentOptions" [(ngModel)]="selectedDepartments" optionLabel="DepartmentName"
+          optionValue="DepartmentId" placeholder="Select Departments" styleClass="w-full p-multiselect-sm"
+          [filter]="true" [maxSelectedLabels]="3" appendTo="body"></p-multiSelect>
+      </div>
+      <div class="flex flex-col gap-1.5 flex-1">
+        <label class="text-sm font-medium text-gray-700">Search In</label>
+        <p-multiSelect [options]="searchTypeOptions" [(ngModel)]="selectedSearchTypes" optionLabel="label"
+          optionValue="value" placeholder="Select Fields" styleClass="w-full p-multiselect-sm"
+          appendTo="body"></p-multiSelect>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5 w-1/2 pr-2">
+      <label class="text-sm font-medium text-gray-700">Date Range</label>
+      <p-dropdown [options]="dateFilterOptions" [(ngModel)]="selectedDateFilter"
+        styleClass="w-full p-dropdown-sm" appendTo="body"></p-dropdown>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-text p-button-sm p-button-secondary"
+      (click)="displaySearchDialog = false"></button>
+    <button pButton type="button" label="Search" icon="pi pi-search" class="p-button-sm" (click)="executeSearch()"
+      [disabled]="!searchQuery || !searchQuery.trim()"></button>
+  </ng-template>
+</p-dialog>

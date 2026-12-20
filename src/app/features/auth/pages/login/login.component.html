@@ -1,56 +1,163 @@
-<div class="login-wrapper">
-  <!-- Top Section: Teal Header -->
-  <div class="top-section">
-    <div class="logo-container">
-      <h1 class="logo">
-        <span class="med">med</span><span class="colon">:</span><span class="evolve">evolve</span>
-      </h1>
-      <p class="subtitle">Practice Management System</p>
-    </div>
-  </div>
+<div class="login-page-wrapper">
+  <div class="login-card">
+    
+    <!-- Left Hero Side -->
+    <div class="hero-side">
+      <div class="hero-bg-image" style="background-image: url('assets/images/login-bg.png');"></div>
+      <div class="hero-overlay"></div>
 
-  <!-- Middle Section: Image Strip -->
-  <div class="image-strip">
-    <div class="image-box">
-      <img src="assets/img1.png" alt="Medical Reception" />
-    </div>
-    <div class="image-box">
-      <img src="assets/img2.png" alt="Medical Call Center" />
-    </div>
-    <div class="image-box">
-      <img src="assets/img3.png" alt="Medical Interaction" />
-    </div>
-  </div>
+      <div class="hero-content">
+        <!-- Top Logo -->
+        <div class="brand-logo">
+          <svg class="brand-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Stacked Pages -->
+            <rect x="4" y="10" width="20" height="22" rx="3" fill="#ffffff" fill-opacity="0.3"/>
+            <rect x="8" y="7" width="20" height="22" rx="3" fill="#ffffff" fill-opacity="0.6"/>
+            <rect x="12" y="4" width="20" height="22" rx="3" fill="#ffffff"/>
+            <!-- Cursor / Search Circle -->
+            <circle cx="26" cy="24" r="9" fill="#0db1d4" stroke="#ffffff" stroke-width="2"/>
+            <path d="M22 20L28 26M28 26V21M28 26H23" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-title">Doc<span class="brand-highlight">Flexy</span></span>
+        </div>
 
-  <!-- Bottom Section: Hero Login -->
-  <div class="hero-section">
-    <div class="pattern-overlay"></div>
-    <div class="hero-content">
-      <h2 class="greeting">{{ greeting }}</h2>
-      <p class="welcome-text">Welcome to the PM System</p>
+        <!-- Main Headline -->
+        <h1 class="hero-headline">
+          Document Finding<br />Friendly
+        </h1>
 
-      <!-- Error Message Display -->
-      <div *ngIf="errorMessage" class="error-message">
-        {{ errorMessage }}
+        <!-- Bottom Feature Badges -->
+        <div class="feature-badges">
+          <div class="badge-item">
+            <svg class="badge-icon" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M6 10L9 13L14 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Secure</span>
+          </div>
+          <div class="badge-item">
+            <svg class="badge-icon" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M6 10L9 13L14 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Protected</span>
+          </div>
+          <div class="badge-item">
+            <svg class="badge-icon" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M6 10L9 13L14 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Verified</span>
+          </div>
+        </div>
       </div>
-
-      <!-- Loading Spinner or Button -->
-      <button 
-        class="ms-login-btn" 
-        (click)="loginWithMicrosoft()"
-        [disabled]="isLoading"
-        type="button">
-        <span *ngIf="isLoading" class="spinner"></span>
-        <img *ngIf="!isLoading" src="assets/microsoft-logo.svg" alt="Microsoft Logo" class="ms-icon" />
-        <span>{{ isLoading ? 'Signing in...' : 'Sign in with Microsoft' }}</span>
-      </button>
     </div>
-  </div>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <a href="#" class="privacy-link">Privacy Policy</a>
-    <span class="separator">|</span>
-    <span class="copyright">2026 All Rights Reserved.</span>
-  </footer>
+    <!-- Right Form Side -->
+    <div class="form-side">
+      <div class="form-content">
+        
+        <!-- Center Icon Logo -->
+        <div class="form-brand-icon">
+          <svg viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="14" width="24" height="26" rx="4" fill="#0d6a80" fill-opacity="0.3"/>
+            <rect x="11" y="10" width="24" height="26" rx="4" fill="#0985a3" fill-opacity="0.7"/>
+            <rect x="16" y="6" width="24" height="26" rx="4" fill="#0faecf"/>
+            <circle cx="32" cy="30" r="11" fill="#0db1d4" stroke="#ffffff" stroke-width="2.5"/>
+            <path d="M27 25L34 32M34 32V26M34 32H28" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <h2 class="welcome-heading">Welcome!</h2>
+        <p class="welcome-subtext">Enter your registered email id</p>
+
+        <div *ngIf="hasServiceNotice || statusCheckFailed"
+             class="service-status-banner" role="status" aria-live="polite">
+          <strong *ngIf="announcementSubject">{{ announcementSubject }}</strong>
+          <p *ngIf="serviceStatusMessage">{{ serviceStatusMessage }}</p>
+          <p *ngIf="announcementMessage">{{ announcementMessage }}</p>
+          <p *ngIf="statusCheckFailed">We are unable to check service availability right now. If login fails, please try again shortly.</p>
+        </div>
+
+        <!-- Error Notification -->
+        <div *ngIf="errorMessage" class="error-banner">
+          {{ errorMessage }}
+        </div>
+
+        <div *ngIf="enterprisePending" class="enterprise-pending-card" role="status" aria-live="polite">
+          <div class="enterprise-pending-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+          </div>
+          <div class="enterprise-pending-content">
+            <h3>Enterprise approval pending</h3>
+            <p>{{ enterprisePendingMessage }}</p>
+            <!-- <a routerLink="/subscribe">View subscription and request status</a> -->
+          </div>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="login()" class="login-form">
+          <!-- Email / Username Input -->
+          <div class="input-group">
+            <label for="username">Email</label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="username"
+                formControlName="username"
+                placeholder="Enter your registered email id"
+                autocomplete="email"
+              />
+            </div>
+            <div *ngIf="loginForm.get('username')?.invalid && loginForm.get('username')?.touched" class="field-error">
+              Email or Username is required.
+            </div>
+          </div>
+
+          <!-- Password Input -->
+          <div class="input-group">
+            <label for="password">Password</label>
+            <div class="password-input-wrapper">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="password"
+                formControlName="password"
+                placeholder="••••••••••••"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+              >
+                <svg *ngIf="!showPassword" class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg *ngIf="showPassword" class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              </button>
+            </div>
+            <div *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" class="field-error">
+              Password is required.
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="login-submit-btn" [disabled]="isLoading">
+            <span *ngIf="isLoading" class="btn-spinner"></span>
+            <span>{{ isLoading ? 'Logging in...' : 'Login' }}</span>
+          </button>
+        </form>
+        <div class="subscribe-link"><span>New to DocFlexly?</span> <a routerLink="/subscribe">Choose a subscription</a></div>
+
+      </div>
+    </div>
+
+  </div>
 </div>

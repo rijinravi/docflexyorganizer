@@ -1,0 +1,10 @@
+We need to Below screen exactly matching with control inputs and launch on that action
+Add Account information in sidebar with "Locations,Providers.Appointment" sub nav in tree view
+
+we also need to have the tree view on left side for now we will have 3 items "Locations,Providers.Appointments" under with we are going to display the patient related locations,providers and appointments
+as of today they see below serach popup once they click on account label or they keep cursor inside the account text box and click enter
+we will have same concept once they enter cursor into account box and click enter they will see the serach popup wich you already designed
+we also need to have some where on the top of the below screen to serach the patients
+the selected patient data will automatically populate into the newly designed screen
+The requirement is searching the patient and viewing its information
+Here is the sub tabs View - Provider, Locations, Other, Dates, Custom

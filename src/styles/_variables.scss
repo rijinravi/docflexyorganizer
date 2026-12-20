@@ -33,12 +33,22 @@ $me-text-secondary: #6c757d;
 $me-text-muted:     #9ca3af;
 
 // Type scale (base: 14px = 1rem) — minimum is 12px
-// 14px = 1rem      → body / table rows / form fields
-// 13px = 0.929rem  → nav items, secondary labels
 // 12px = 0.857rem  → column headers, badges, legend, calendar — MINIMUM
-$fs-body:   1rem;       // 14px
+// 13px = 0.929rem  → nav items, secondary labels
+// 14px = 1rem      → body / table rows / form fields
+// 16px = 1.143rem  → medium text / titles
+// 20px = 1.429rem  → large icons, section headers
+$fs-xs:     0.75rem;    // 12px
+$fs-sm:     0.857rem;   // 12px
 $fs-sec:    0.929rem;   // 13px
-$fs-sm:     0.857rem;   // 12px — nothing goes below this
+$fs-body:   1rem;       // 14px
+$fs-md:     1.143rem;   // 16px
+$fs-lg:     1.429rem;   // 20px
+
+// Icon size tokens
+$me-icon-sm: 14px;
+$me-icon-md: 16px;
+$me-icon-lg: 20px;
 
 // ── Spacing ────────────────────────────────────────────────────────────────
 $me-radius-sm:  4px;
@@ -82,4 +92,28 @@ $bp-xxl: 1400px;
   --me-status-followup: #{$me-status-followup};
   --me-status-annual:   #{$me-status-annual};
   --me-status-blocked:  #{$me-status-blocked};
+  --me-icon-sm:         #{$me-icon-sm};
+  --me-icon-md:         #{$me-icon-md};
+  --me-icon-lg:         #{$me-icon-lg}; // 20px
+  --me-fs-xs:           #{$fs-xs};
+  --me-fs-sm:           #{$fs-sm};
+  --me-fs-sec:          #{$fs-sec};
+  --me-fs-body:         #{$fs-body};
+  --me-fs-md:           #{$fs-md};
+  --me-fs-lg:           #{$fs-lg}; // 20px
+}
+
+.dark {
+  --me-surface-ground:  #1C1C1E; // Apple System Grouped Background Primary
+  --me-surface-card:    #2C2C2E; // Apple System Grouped Background Secondary
+  --me-surface-border:  #38383A; // Apple System Separator
+  --me-text-primary:    #FFFFFF; // Apple Primary Text
+  --me-text-secondary:  #AEAEB2; // Apple Secondary Text Gray
+  --me-text-muted:      #8E8E93; // Apple Placeholder Gray
+  --me-header-bg:       #1E1E1E; // Apple top bar dark grey/black
+  --me-sidebar-bg:      #09090b; // Match Apple darker sidebar/brand shade
+  --me-sidebar-brand-bg: #1E1E1E; // Brand logo container background in dark mode (matches top header bg)
+  --me-sidebar-gradient: none;
+  --me-sidebar-text:    #AEAEB2; // Apple secondary gray text
+  --me-primary-light:   rgba(0, 135, 138, 0.15); // dark teal backdrop
 }

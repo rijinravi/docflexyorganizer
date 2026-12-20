@@ -1,0 +1,44 @@
+<div class="flex flex-col">
+
+  <!-- Avatar banner (Existing layout) -->
+  <div class="flex items-center gap-3 px-5 py-4" style="background: linear-gradient(135deg, var(--me-primary-dark, #005a5c) 0%, var(--me-primary, #00878a) 100%);">
+    <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+      <i class="pi pi-user text-white text-2xl"></i>
+    </div>
+    <div class="min-w-0">
+      <p class="m-0 text-white font-bold text-[0.857rem] truncate">{{ displayName }}</p>
+      <p class="m-0 text-white/70 text-[0.857rem] truncate">{{ enterprise }}</p>
+    </div>
+  </div>
+
+  <!-- Fields are populated from the authenticated user's local session. -->
+  <div class="divide-y divide-gray-100">
+
+      <!-- Email Address -->
+      <div class="flex items-start gap-2.5 px-5 py-2.5">
+        <i class="pi pi-envelope text-[var(--me-primary,#00878a)] text-sm mt-0.5 flex-shrink-0"></i>
+        <div class="flex flex-col min-w-0">
+          <span class="text-[0.75rem] font-semibold text-gray-500 uppercase tracking-wider">Email Address</span>
+          <span class="text-[0.857rem] text-gray-800 font-medium break-all select-all">{{ email }}</span>
+        </div>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="flex items-start gap-2.5 px-5 py-2.5">
+        <i class="pi pi-building text-[var(--me-primary,#00878a)] text-sm mt-0.5 flex-shrink-0"></i>
+        <div class="flex flex-col min-w-0">
+          <span class="text-[0.75rem] font-semibold text-gray-500 uppercase tracking-wider">Enterprise</span>
+          <span class="text-[0.857rem] text-gray-800 font-medium">{{ enterprise }}</span>
+        </div>
+      </div>
+
+  </div>
+
+  <div class="px-5 py-3 user-account-actions">
+    <a routerLink="/change-password" class="account-action-link">
+      <i class="pi pi-lock"></i><span>Change password</span>
+      <i class="pi pi-chevron-right action-chevron"></i>
+    </a>
+  </div>
+
+</div>

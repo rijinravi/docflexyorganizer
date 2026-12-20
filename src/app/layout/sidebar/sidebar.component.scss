@@ -1,7 +1,7 @@
 @use '../../../styles/variables' as *;
 
 .sidebar {
-  background: $me-sidebar-gradient;
+  background: var(--me-sidebar-bg, var(--me-sidebar-gradient, #{$me-sidebar-gradient}));
   width: $me-sidebar-width;
   transition: width 0.25s ease;
 
@@ -11,7 +11,7 @@
 }
 
 .nav-item {
-  color: $me-sidebar-text;
+  color: var(--me-sidebar-text, #{$me-sidebar-text});
   gap: 10px;
 
   &:hover {

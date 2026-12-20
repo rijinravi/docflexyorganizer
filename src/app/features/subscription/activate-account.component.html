@@ -1,0 +1,85 @@
+<div class="activation-page">
+  <main class="activation-card" aria-labelledby="activation-title">
+    <a class="brand" routerLink="/login" aria-label="DocFlexly home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M8 4.75h10.5L25 11.2v14.05A2.75 2.75 0 0 1 22.25 28H8a2.75 2.75 0 0 1-2.75-2.75V7.5A2.75 2.75 0 0 1 8 4.75Z" stroke="currentColor" stroke-width="2"/>
+          <path d="M18 5v6.5h6.5M10 17h10M10 21h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span>Doc<span>Flexy</span></span>
+    </a>
+
+    <div class="intro-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M7 10V7a5 5 0 0 1 10 0v3M5.5 10h13v10h-13V10Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 14v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <p class="eyebrow">ACCOUNT SETUP</p>
+    <h1 id="activation-title">Set your DocFlexly password</h1>
+    <p class="subtitle">Create a secure password to activate your account and get started.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="new-password">New password</label>
+        <div class="password-wrap">
+          <input id="new-password" [type]="showPassword ? 'text' : 'password'" formControlName="password"
+                 autocomplete="new-password" placeholder="At least 10 characters"
+                 [class.invalid]="form.controls.password.touched && form.controls.password.invalid">
+          <button class="visibility-button" type="button" (click)="showPassword = !showPassword"
+                  [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.7"/>
+              <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+          </button>
+        </div>
+        <small class="field-hint">Use at least 10 characters.</small>
+      </div>
+
+      <div class="field">
+        <label for="confirm-password">Confirm password</label>
+        <div class="password-wrap">
+          <input id="confirm-password" [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirm"
+                 autocomplete="new-password" placeholder="Re-enter your password"
+                 [class.invalid]="form.controls.confirm.touched && (form.controls.confirm.invalid || form.controls.confirm.errors?.['mismatch'] )">
+          <button class="visibility-button" type="button" (click)="showConfirmPassword = !showConfirmPassword"
+                  [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.7"/>
+              <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="password-guidance">
+        <span class="guidance-check" aria-hidden="true">✓</span>
+        <span>Your password must contain at least 10 characters.</span>
+      </div>
+
+      <button class="submit-button" type="submit" [disabled]="busy">
+        <span *ngIf="!busy">Activate account</span>
+        <span *ngIf="busy" class="loading-label"><span class="spinner"></span> Activating account…</span>
+        <svg *ngIf="!busy" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </form>
+
+    <div *ngIf="message" class="alert success" role="status">
+      <span class="alert-icon">✓</span><span>{{ message }}</span>
+    </div>
+    <div *ngIf="error" class="alert error" role="alert">
+      <span class="alert-icon">!</span><span>{{ error }}</span>
+    </div>
+
+    <div class="card-footer">
+      <span>Already activated?</span>
+      <a routerLink="/login">Go to login <span aria-hidden="true">→</span></a>
+    </div>
+  </main>
+  <p class="page-note">Secure document management for your organization.</p>
+</div>

@@ -1,0 +1,624 @@
+<div class="file-viewer-container h-full flex flex-col bg-white">
+
+  <!-- ========================================================= -->
+  <!-- TOOLBAR -->
+  <!-- ========================================================= -->
+
+  <div
+    class="toolbar flex items-center justify-between
+           px-6 py-3
+           border-b border-gray-200
+           bg-gray-50/50
+           shrink-0">
+
+
+    <!-- ======================================================= -->
+    <!-- BREADCRUMB -->
+    <!-- ======================================================= -->
+
+    <div
+      class="breadcrumb text-sm
+             font-medium
+             tracking-wide
+             flex items-center
+             min-w-0">
+
+      <!-- Enterprise -->
+      <span class="text-gray-400 font-medium">
+        Enterprise
+      </span>
+
+
+      <!-- Separator -->
+      <i
+        class="pi pi-angle-right
+               text-gray-300
+               text-xs
+               mx-2">
+      </i>
+
+
+      <!-- Enterprise Name -->
+      <span
+        class="text-gray-700
+               font-semibold
+               whitespace-nowrap">
+
+        {{ enterpriseName }}
+
+      </span>
+
+
+      <!-- =================================================== -->
+      <!-- Department -->
+      <!-- =================================================== -->
+
+      <ng-container *ngIf="departmentName">
+
+        <i
+          class="pi pi-angle-right
+                 text-gray-300
+                 text-xs
+                 mx-2">
+        </i>
+
+
+        <span
+          class="text-gray-600
+                 font-medium
+                 cursor-pointer
+                 hover:text-teal-700
+                 transition-colors
+                 whitespace-nowrap"
+          (click)="goBack()"
+          title="Back to department">
+
+          {{ departmentName }}
+
+        </span>
+
+      </ng-container>
+
+
+      <!-- =================================================== -->
+      <!-- File -->
+      <!-- =================================================== -->
+
+      <i
+        class="pi pi-angle-right
+               text-gray-300
+               text-xs
+               mx-2">
+      </i>
+
+
+      <span
+        class="text-teal-700
+               font-semibold
+               truncate
+               max-w-[400px]"
+        [title]="fileName">
+
+        {{ fileName }}
+
+      </span>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- ACTION BUTTONS -->
+    <!-- ======================================================= -->
+
+    <div
+      class="actions flex items-center
+             gap-2
+             shrink-0">
+
+
+      <!-- Download -->
+      <button
+        *ngIf="!isReadOnlyPreview"
+        pButton
+        type="button"
+        icon="pi pi-download"
+        label="Download"
+        class="p-button-primary
+               bg-teal-600
+               hover:bg-teal-700
+               text-white
+               border-none
+               h-[36px]
+               px-3.5
+               rounded-lg
+               flex items-center
+               gap-2
+               text-sm
+               font-semibold
+               shadow-sm
+               transition-all
+               cursor-pointer
+               disabled:opacity-50
+               disabled:cursor-not-allowed"
+        (click)="downloadFile()"
+        [disabled]="isLoading || !hasDocumentContent">
+      </button>
+
+
+      <!-- Print -->
+      <button
+        *ngIf="!isReadOnlyPreview"
+        pButton
+        type="button"
+        icon="pi pi-print"
+        label="Print"
+        class="p-button-primary
+               bg-teal-600
+               hover:bg-teal-700
+               text-white
+               border-none
+               h-[36px]
+               px-3.5
+               rounded-lg
+               flex items-center
+               gap-2
+               text-sm
+               font-semibold
+               shadow-sm
+               transition-all
+               cursor-pointer
+               disabled:opacity-50
+               disabled:cursor-not-allowed"
+        (click)="printFile()"
+        [disabled]="isLoading || !hasDocumentContent">
+      </button>
+
+
+      <!-- Voice Search (PDF and Excel) -->
+      <button
+        pButton
+        type="button"
+        [icon]="'pi pi-microphone'"
+        [label]="isVoiceListening ? 'Listening...' : 'Voice assistant'"
+        [class.voice-listening]="isVoiceListening"
+        class="p-button-primary bg-teal-600 hover:bg-teal-700 text-white border-none h-[36px] px-3.5 rounded-lg flex items-center gap-2 text-sm font-semibold shadow-sm transition-all cursor-pointer"
+        (click)="startVoiceSearch()"
+        [disabled]="isLoading || (!isPdf && !isExcel)"
+        [attr.aria-pressed]="isVoiceListening"
+        title="Use voice commands to search this document or navigate PDF pages">
+      </button>
+
+      <!-- Extract Insights -->
+      <button
+        *ngIf="isPdf"
+        pButton
+        type="button"
+        icon="pi pi-bolt"
+        label="Extract Insights"
+        class="p-button-primary bg-indigo-600 hover:bg-indigo-700 text-white border-none h-[36px] px-3.5 rounded-lg flex items-center gap-2 text-sm font-semibold shadow-sm transition-all cursor-pointer"
+        (click)="extractInsights()"
+        [disabled]="isLoading || isExtractingInsights">
+      </button>
+
+      <!-- Notes -->
+      <button
+        *ngIf="!isReadOnlyPreview"
+        pButton
+        type="button"
+        icon="pi pi-book"
+        label="Notes"
+        class="p-button-primary
+               bg-teal-600
+               hover:bg-teal-700
+               text-white
+               border-none
+               h-[36px]
+               px-3.5
+               rounded-lg
+               flex items-center
+               gap-2
+               text-sm
+               font-semibold
+               shadow-sm
+               transition-all
+               cursor-pointer"
+        (click)="openNotes()">
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- Voice search status and match navigation -->
+  <div
+    *ngIf="voiceSearchMessage || voiceSearchText"
+    class="voice-search-panel flex items-center justify-between gap-3 px-6 py-2 border-b border-teal-100 bg-teal-50 shrink-0">
+    <div class="min-w-0">
+      <div class="text-sm font-semibold text-gray-800" *ngIf="voiceSearchText">
+        Searching for: <span class="text-teal-700">{{ voiceSearchText }}</span>
+      </div>
+      <div class="text-xs text-gray-600" aria-live="polite">{{ voiceSearchMessage }}</div>
+      <div
+        *ngIf="voiceSearchResultCount !== null"
+        class="inline-flex items-center mt-1 px-2 py-0.5 rounded-full text-xs font-semibold"
+        [ngClass]="voiceSearchResultCount > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'">
+        {{ voiceSearchResultCount > 0 ? (voiceSearchResultCount + ' total matches found') : 'No search results found' }}
+      </div>
+      <div class="text-[11px] text-gray-500 mt-1" *ngIf="!voiceSearchMessage">Try “Find Finance”, “Next page”, “Previous page”, or “Go to page 3”.</div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0" *ngIf="voiceSearchText">
+      <button type="button" class="voice-nav-btn" (click)="previousVoiceMatch()" title="Previous match">
+        <i class="pi pi-chevron-up"></i><span>Previous</span>
+      </button>
+      <button type="button" class="voice-nav-btn" (click)="nextVoiceMatch()" title="Next match">
+        <i class="pi pi-chevron-down"></i><span>Next</span>
+      </button>
+      <button type="button" class="voice-nav-btn" (click)="clearVoiceSearch()" title="Clear search">
+        <i class="pi pi-times"></i><span>Clear</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- DOCUMENT INSIGHTS PANEL -->
+  <section *ngIf="showInsightsPanel" class="shrink-0 border-b border-indigo-100 bg-white px-6 py-4 max-h-[42vh] overflow-y-auto">
+    <div class="flex items-center justify-between gap-3 mb-3">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-bolt text-indigo-600"></i>
+        <h3 class="font-semibold text-gray-800">Document Insights</h3>
+      </div>
+      <button type="button" class="text-gray-500 hover:text-gray-800" (click)="showInsightsPanel = false" aria-label="Close insights"><i class="pi pi-times"></i></button>
+    </div>
+
+    <div *ngIf="isExtractingInsights" class="flex items-center gap-3 py-4 text-sm text-gray-600" aria-live="polite">
+      <i class="pi pi-spin pi-spinner text-indigo-600 text-xl"></i> Extracting text and identifying important information...
+    </div>
+
+    <div *ngIf="insightsError" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ insightsError }}</div>
+
+    <ng-container *ngIf="documentInsights as insights">
+      <div *ngIf="!insights.IsSearchable" class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900" role="alert">
+        <div class="flex items-start gap-2">
+          <i class="pi pi-exclamation-triangle mt-0.5 text-amber-700"></i>
+          <div>
+            <div class="font-semibold">This PDF is not searchable</div>
+            <p class="mt-1">{{ insights.Message }}</p>
+            <p class="mt-2 text-sm">Pages checked: {{ insights.TotalPages }}. No extractable text was found. OCR is required to recognize text in the page images.</p>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="insights.IsSearchable" class="space-y-3">
+        <div class="rounded-lg border p-3 text-sm" [ngClass]="insights.Status === 'Searchable' ? 'border-green-200 bg-green-50 text-green-800' : 'border-amber-200 bg-amber-50 text-amber-900'">
+          <div class="font-semibold">{{ insights.Status === 'Searchable' ? 'Searchable PDF' : 'Partially searchable PDF' }}</div>
+          <p>{{ insights.Message }}</p>
+          <p class="mt-1 text-xs">{{ insights.PagesWithText }} of {{ insights.TotalPages }} pages contain extractable text<span *ngIf="insights.PagesWithoutText > 0">. Pages needing OCR: {{ insights.NonSearchablePages.join(', ') }}</span>.</p>
+        </div>
+
+        <div *ngIf="insights.ImportantInformation.length" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div *ngFor="let item of insights.ImportantInformation" class="rounded-lg border border-gray-200 p-3">
+            <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ item.Label }}</div>
+            <div *ngFor="let value of item.Values" class="mt-1 break-words text-sm text-gray-800">{{ value }}</div>
+          </div>
+        </div>
+
+        <div *ngIf="insights.KeyPoints.length" class="rounded-lg border border-gray-200 p-3">
+          <div class="mb-2 font-semibold text-gray-800">Potentially important statements</div>
+          <ul class="list-disc pl-5 space-y-1 text-sm text-gray-700"><li *ngFor="let point of insights.KeyPoints">{{ point }}</li></ul>
+        </div>
+        <!-- <details class="rounded-lg border border-gray-200 p-3">
+          <summary class="cursor-pointer text-sm font-semibold text-gray-700">View extracted text</summary>
+          <pre class="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-xs text-gray-600">{{ insights.ExtractedText }}</pre>
+        </details> -->
+      </div>
+    </ng-container>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEWER CONTENT -->
+  <!-- ========================================================= -->
+
+  <div
+    class="viewer-content
+           flex-1
+           min-h-0
+           overflow-hidden
+           relative
+           bg-gray-100">
+
+
+    <!-- ======================================================= -->
+    <!-- LOADING -->
+    <!-- ======================================================= -->
+
+    <div
+      *ngIf="isLoading"
+      class="absolute inset-0
+             flex items-center
+             justify-center
+             bg-white/80
+             z-10">
+
+      <div class="flex flex-col items-center">
+
+        <i
+          class="pi pi-spin
+                 pi-spinner
+                 text-teal-600
+                 text-4xl
+                 mb-4">
+        </i>
+
+        <span class="text-gray-500 font-medium">
+          Loading file...
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- PDF VIEWER -->
+    <!-- ======================================================= -->
+
+    <div
+      *ngIf="!isLoading && isPdf"
+      class="h-full w-full">
+
+      <ejs-pdfviewer
+        #pdfviewer
+        id="pdfViewer"
+        [documentPath]="pdfDocumentPath"
+        [toolbarSettings]="toolbarSettings"
+        resourceUrl="https://cdn.syncfusion.com/ej2/33.2.15/dist/ej2-pdfviewer-lib"
+        style="height:100%;width:100%;display:block">
+
+      </ejs-pdfviewer>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- EXCEL VIEWER -->
+    <!-- ======================================================= -->
+
+    <div
+      *ngIf="!isLoading && isExcel"
+      class="h-full w-full">
+
+      <ejs-spreadsheet
+        #spreadsheet
+        id="spreadsheet"
+        [allowOpen]="true"
+        [openUrl]="spreadsheetOpenUrl"
+        (created)="onSpreadsheetCreated()"
+        (openComplete)="onSpreadsheetOpenComplete()"
+        style="height:100%;width:100%">
+
+      </ejs-spreadsheet>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- UNSUPPORTED FILE -->
+    <!-- ======================================================= -->
+
+    <div
+      *ngIf="!isLoading && !isPdf && !isExcel"
+      class="absolute inset-0
+             flex items-center
+             justify-center
+             bg-white
+             z-10">
+
+      <div class="text-center max-w-md">
+
+        <i
+          class="pi pi-file-excel
+                 text-gray-300
+                 text-6xl
+                 mb-4">
+        </i>
+
+        <h3
+          class="text-xl
+                 font-medium
+                 text-gray-700">
+
+          Unsupported File Type
+
+        </h3>
+
+        <p
+          class="text-gray-500
+                 mt-2">
+
+          Cannot preview this file type directly
+          in the browser. Please use the download
+          button to view it locally.
+
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- NOTES DIALOG -->
+  <!-- ========================================================= -->
+
+  <p-dialog
+    *ngIf="!isReadOnlyPreview"
+    header="File Notes"
+    [(visible)]="showNotesDialog"
+    [modal]="true"
+    [style]="{
+      width: '500px',
+      'max-height': '80vh'
+    }"
+    [draggable]="false"
+    [resizable]="false"
+    class="notes-dialog">
+
+
+    <div class="flex flex-col gap-4 mt-2">
+
+
+      <!-- ===================================================== -->
+      <!-- ADD NOTE -->
+      <!-- ===================================================== -->
+
+      <div class="flex flex-col gap-2">
+
+        <label class="text-sm font-semibold text-gray-700">
+          Add a Note
+        </label>
+
+
+        <textarea
+          pInputTextarea
+          [(ngModel)]="newNoteText"
+          rows="3"
+          placeholder="Type your note here..."
+          class="w-full
+                 resize-none
+                 p-2
+                 border border-gray-300
+                 rounded-md
+                 focus:border-teal-500
+                 focus:ring-1
+                 focus:ring-teal-500">
+        </textarea>
+
+
+        <div class="flex justify-end">
+
+          <button
+            pButton
+            type="button"
+            label="Save Note"
+            icon="pi pi-check"
+            [loading]="isSavingNote"
+            (click)="saveNote()"
+            class="p-button-sm
+                   p-button-primary
+                   bg-teal-600
+                   hover:bg-teal-700
+                   border-none"
+            [disabled]="!newNoteText.trim()">
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <hr class="border-gray-200">
+
+
+      <!-- ===================================================== -->
+      <!-- PREVIOUS NOTES -->
+      <!-- ===================================================== -->
+
+      <div
+        class="notes-list
+               flex flex-col
+               gap-3
+               overflow-y-auto
+               pr-2"
+        style="max-height:300px;">
+
+
+        <label class="text-sm font-semibold text-gray-700">
+          Previous Notes
+        </label>
+
+
+        <!-- Loading Notes -->
+        <div
+          *ngIf="isLoadingNotes"
+          class="flex justify-center py-4">
+
+          <i
+            class="pi pi-spin
+                   pi-spinner
+                   text-teal-600
+                   text-2xl">
+          </i>
+
+        </div>
+
+
+        <!-- No Notes -->
+        <div
+          *ngIf="
+            !isLoadingNotes &&
+            notesList.length === 0
+          "
+          class="text-center
+                 py-4
+                 text-gray-500
+                 text-sm
+                 italic">
+
+          No notes have been added
+          to this file yet.
+
+        </div>
+
+
+        <!-- Notes -->
+        <div
+          *ngFor="let note of notesList"
+          class="note-card
+                 bg-yellow-50
+                 p-3
+                 rounded-lg
+                 border border-yellow-100
+                 shadow-sm
+                 relative">
+
+
+          <div
+            class="text-xs
+                   text-gray-500
+                   mb-1
+                   flex items-center
+                   justify-between">
+
+            <span class="font-medium text-gray-700">
+              User
+            </span>
+
+            <span>
+              {{ note.CreateDate | date:'medium' }}
+            </span>
+
+          </div>
+
+
+          <p
+            class="text-gray-800
+                   text-sm
+                   whitespace-pre-wrap">
+
+            {{ note.FileNotes }}
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+  </p-dialog>
+
+</div>

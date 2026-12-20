@@ -1,20 +1,23 @@
 // ─── User Models ──────────────────────────────────────────────────────────
 
-export interface AzureUser {
-  id: string;
-  displayName: string;
-  mail: string;
-  userPrincipalName: string;
+export interface User {
+  userid?: number;
+  username?: string;
+  isSpecialUser?: boolean;
+  isSuperAdmin?: boolean;
+  IsSuperAdmin?: boolean;
+  IsSpecialUser?: boolean;
+  token?: string;
+  expiration?: string;
+
+  id?: string;
+  displayName?: string;
+  mail?: string;
+  userPrincipalName?: string;
   accessToken?: string;
   tenantId?: string;
   enterprises?: string[];
   selectedEnterprise?: string;
-  enterpriseProfiles?: { enterprise: string; profiles: UserProfile[] }[];
+  selectedEnterpriseId?: string;
 }
 
-export interface UserProfile {
-  userEmail: string;
-  tenantID: string;
-  country: string;
-  createdAt: string;
-}

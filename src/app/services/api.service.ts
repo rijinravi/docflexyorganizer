@@ -7,7 +7,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { GlobalService } from './global.service';
-import { API_CONFIG } from '../core/config/api.config';
+import { environment } from '../../environments/environment';
 
 const jsonHeaders = () =>
   new HttpHeaders({ 'Content-Type': 'application/json', micro: 'false' });
@@ -20,7 +20,6 @@ const defaultOptions = () => ({
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private baseUrl: string;
-  private userProfileApiHost = API_CONFIG.userProfileApiHost;
 
   /** HTTP client that bypasses interceptors (e.g. for public endpoints) */
   readonly bypassedClient: HttpClient;
@@ -31,73 +30,66 @@ export class ApiService {
     private httpBackend: HttpBackend,
     private router: Router
   ) {
-    this.baseUrl = this.globalService.microServiceUrl();
+    this.baseUrl = (this.globalService.microServiceUrl() || '').replace(/\/+$/, '');
     this.bypassedClient = new HttpClient(httpBackend);
   }
 
-  // ── Auth / Profile ─────────────────────────────────────────────────────
-
-  getUserProfile(tenantId: string, userEmail: string): Observable<any> {
-    return this.http
-      .post(`${this.userProfileApiHost}/auth/api/userprofiles`, { tenantId, userEmail })
-      .pipe(catchError(this.handleError));
-  }
-
-  getEnterprises(): Observable<{ enterprises: string[] }> {
-    return this.postShared<{ enterprises: string[] }>('User/getenterprises');
-  }
-
-  getEnterpriseProfiles(enterprise: string): Observable<any[]> {
-    return this.postShared<any[]>('User/enterpriseprofiles', { enterprise });
-  }
-
-  // ── Shared API (https://localhost:5001) ──────────────────────────────
+  // ── Shared API ─────────────────────────────────────────────────────────
   // TenantId & UserEmail are injected automatically by lookupBodyInterceptor.
 
   postShared<T>(path: string, body: any = {}): Observable<T> {
     return this.http
-      .post<T>(`${this.userProfileApiHost}/${path}`, body, defaultOptions())
+      .post<T>(`${this.baseUrl}/${path}`, body, defaultOptions())
       .pipe(map(r => (r as any).body ?? r as any), catchError(this.handleError));
   }
 
   getShared<T>(path: string): Observable<T> {
     return this.http
-      .get<T>(`${this.userProfileApiHost}/${path}`, defaultOptions())
+      .get<T>(`${this.baseUrl}/${path}`, defaultOptions())
+      .pipe(map(r => (r as any).body ?? r as any), catchError(this.handleError));
+  }
+
+  deleteShared<T>(path: string, body: any = {}): Observable<T> {
+    return this.http
+      .delete<T>(`${this.baseUrl}/${path}`, { headers: jsonHeaders(), observe: 'response', body })
       .pipe(map(r => (r as any).body ?? r as any), catchError(this.handleError));
   }
 
   // ── Generic CRUD ───────────────────────────────────────────────────────
 
+  private buildUrl(url: string, id?: any): string {
+    const base = (this.baseUrl || '').replace(/\/+$/, '');
+    const cleanUrl = url.startsWith('/') ? url : `/${url}`;
+    return id !== undefined ? `${base}${cleanUrl}/${id}` : `${base}${cleanUrl}`;
+  }
+
   getAll<T>(url: string): Observable<any> {
     return this.http
-      .get<T>(this.baseUrl + url, defaultOptions())
+      .get<T>(this.buildUrl(url), defaultOptions())
       .pipe(tap(r => r), catchError(this.handleError));
   }
 
   get<T>(url: string, id?: any): Observable<any> {
-    const endpoint = id
-      ? `${this.baseUrl}${url}/${id}`
-      : `${this.baseUrl}${url}`;
     return this.http
-      .get<T>(endpoint, defaultOptions())
+      .get<T>(this.buildUrl(url, id), defaultOptions())
       .pipe(tap(r => r), catchError(this.handleError));
   }
 
   post<T>(url: string, body: any): Observable<any> {
     return this.http
-      .post<T>(this.baseUrl + url, body, defaultOptions())
+      .post<T>(this.buildUrl(url), body, defaultOptions())
       .pipe(tap(r => r), catchError(this.handleError));
   }
 
   put<T>(url: string, body: any): Observable<any> {
     return this.http
-      .put<T>(this.baseUrl + url, body, defaultOptions())
+      .put<T>(this.buildUrl(url), body, defaultOptions())
       .pipe(tap(r => r), catchError(this.handleError));
   }
 
   delete<T>(url: string, id: any): Observable<any> {
     return this.http
-      .delete<T>(`${this.baseUrl}${url}/${id}`, defaultOptions())
+      .delete<T>(this.buildUrl(url, id), defaultOptions())
       .pipe(tap(r => r), catchError(this.handleError));
   }
 

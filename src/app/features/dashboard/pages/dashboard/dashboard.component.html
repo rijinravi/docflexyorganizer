@@ -1,0 +1,890 @@
+<div class="dashboard-container h-full flex flex-col px-6 py-4">
+
+  <!-- ========================================================= -->
+  <!-- BREADCRUMB -->
+  <!-- ========================================================= -->
+
+  <div class="breadcrumb-container flex items-center mb-5">
+
+    <!-- Back button only when inside a department -->
+    <button
+      *ngIf="departmentId || isGlobalSearchMode"
+      type="button"
+      class="back-btn flex items-center justify-center
+             w-7 h-7 rounded-full
+             hover:bg-gray-200
+             transition-colors
+             mr-3
+             text-gray-600
+             cursor-pointer
+             border-none
+             bg-transparent"
+      (click)="goBack()"
+      title="Back to enterprise overview">
+
+      <i class="pi pi-arrow-left text-sm"></i>
+
+    </button>
+
+
+    <!-- Enterprise Breadcrumb -->
+    <div class="flex items-center gap-2 text-sm">
+
+      <span class="text-gray-400 font-medium">
+        Enterprise
+      </span>
+
+      <i class="pi pi-angle-right text-gray-300 text-xs"></i>
+
+      <span class="text-gray-700 font-semibold">
+        {{ enterpriseName }}
+      </span>
+
+
+      <!-- Department -->
+      <ng-container *ngIf="departmentName">
+
+        <i class="pi pi-angle-right text-gray-300 text-xs"></i>
+
+        <span class="text-teal-700 font-semibold">
+          {{ departmentName }}
+        </span>
+
+      </ng-container>
+
+    </div>
+
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- DOCUMENTS / GLOBAL SEARCH -->
+  <!-- ========================================================= -->
+
+  <div
+    *ngIf="departmentId || isGlobalSearchMode; else noDepartmentSelected"
+    class="flex-1 flex flex-col min-h-0
+           bg-white rounded-xl
+           shadow-sm border border-gray-100
+           overflow-hidden">
+
+
+    <!-- ======================================================= -->
+    <!-- TOOLBAR -->
+    <!-- ======================================================= -->
+
+    <div
+      *ngIf="!isGlobalSearchMode"
+      class="toolbar flex items-center justify-end
+             gap-3 p-4
+             border-b border-gray-100
+             bg-gray-50/50">
+
+      <!-- Search -->
+      <div class="search-box relative w-72 h-[38px]">
+
+        <i
+          class="pi pi-search absolute
+                 left-3 top-1/2
+                 -translate-y-1/2
+                 text-gray-400
+                 z-10 text-sm">
+        </i>
+
+        <input
+          type="text"
+          pInputText
+          [(ngModel)]="searchQuery"
+          (keyup.enter)="onSearch()"
+          placeholder="Search files..."
+          class="w-full pl-9 h-full rounded-lg" />
+
+      </div>
+
+
+      <!-- Date Filter -->
+      <p-dropdown
+        [options]="dateFilterOptions"
+        [(ngModel)]="selectedDateFilter"
+        (onChange)="onFilterChange()"
+        styleClass="w-40 h-[38px] flex items-center"
+        appendTo="body">
+      </p-dropdown>
+
+      <!-- Delete Option -->
+
+      <button *ngIf="!isSpecialUser && !isReadOnlyPreview"
+  pButton
+  type="button"
+  [label]="isDeleteMode ? 'Delete Selected' : 'Delete'"
+  [icon]="isDeleteMode ? 'pi pi-trash' : 'pi pi-trash'"
+  class="h-[38px] px-4 rounded-lg flex items-center gap-2
+         text-sm font-semibold border-none"
+  [ngClass]="isDeleteMode
+    ? 'bg-red-600 hover:bg-red-700 text-white'
+    : 'p-button-danger'"
+  [disabled]="isDeleteMode && selectedFiles.length === 0"
+  (click)="onDeleteButtonClick()">
+</button>
+
+      <!-- Custom Date -->
+      <div
+        *ngIf="selectedDateFilter === 'date'"
+        class="custom-date-picker h-[38px]">
+
+        <ejs-daterangepicker
+          id="daterangepicker"
+          placeholder="Select a Date Range"
+          (change)="onCustomDateSelect($event)">
+        </ejs-daterangepicker>
+
+      </div>
+
+
+      <!-- Upload -->
+      <button *ngIf="!isSpecialUser && !isReadOnlyPreview"
+        pButton
+        type="button"
+        label="Upload"
+        icon="pi pi-file-arrow-up"
+        class="p-button-primary
+               bg-teal-600
+               hover:bg-teal-700
+               text-white
+               border-none
+               h-[38px]
+               px-4
+               rounded-lg
+               flex items-center
+               gap-2
+               text-sm
+               font-semibold
+               shadow-sm
+               transition-all
+               cursor-pointer"
+        (click)="openUploadModal()">
+      </button>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- TABLE CONTENT -->
+    <!-- ======================================================= -->
+
+    <div class="table-container flex-1 overflow-auto relative">
+
+      <p-table
+        #filesTable
+        [value]="files"
+        [paginator]="true"
+        [rows]="pageSize"
+        [totalRecords]="totalRecords"
+        [lazy]="true"
+        (onLazyLoad)="onPage($event)"
+        [loading]="isLoading"
+        dataKey="FileContentID"
+        styleClass="p-datatable-striped p-datatable-sm"
+        [showCurrentPageReport]="true"
+        [(selection)]="selectedFiles"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        [rowsPerPageOptions]="[10,20,50]"
+        paginatorDropdownAppendTo="body">
+
+
+        <!-- TABLE HEADER -->
+        <ng-template pTemplate="header">
+
+          <tr>
+
+            <!--
+            <th class="w-16">
+              ID
+            </th>
+            -->
+
+             <th
+      *ngIf="isDeleteMode"
+      class="w-12 text-center">
+
+      <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+
+    </th>
+
+            <th>
+              Title
+            </th>
+
+            <th
+              class="w-48 whitespace-nowrap"
+              *ngIf="isGlobalSearchMode">
+
+              Department
+
+            </th>
+
+            <!--
+            <th class="w-32">
+              Page Count
+            </th>
+            -->
+
+            <th class="w-48 whitespace-nowrap">
+              Created Date
+            </th>
+
+            <th class="w-40 whitespace-nowrap">
+              Size (MB)
+            </th>
+
+          </tr>
+
+        </ng-template>
+
+
+        <!-- TABLE BODY -->
+        <ng-template
+          pTemplate="body"
+          let-file>
+
+          <tr
+            class="cursor-pointer hover:bg-gray-50"
+            (click)="onRowClick(file)">
+
+            <!--
+            <td class="font-medium text-gray-500">
+              {{ file.FileContentID }}
+            </td>
+            -->
+
+             <!-- Selection checkbox -->
+    <td
+      *ngIf="isDeleteMode"
+      class="w-12 text-center"
+      (click)="$event.stopPropagation()">
+
+      <p-tableCheckbox
+        [value]="file">
+      </p-tableCheckbox>
+
+    </td>
+
+
+            <td class="font-semibold text-gray-800">
+              {{ file.FileTitle }}
+            </td>
+
+
+            <!-- Global Search Department -->
+            <td
+              *ngIf="isGlobalSearchMode"
+              class="whitespace-nowrap">
+
+              <span
+                class="inline-flex items-center
+                       px-2.5 py-0.5
+                       rounded
+                       text-xs
+                       font-semibold
+                       bg-teal-50
+                       text-teal-700
+                       border
+                       border-teal-200">
+
+                {{ getFileDepartmentName(file) }}
+
+              </span>
+
+            </td>
+
+
+            <!--
+            <td>
+
+              <span
+                class="inline-flex items-center
+                       px-2 py-0.5
+                       rounded
+                       text-xs
+                       font-medium
+                       bg-blue-100
+                       text-blue-800">
+
+                {{ file.FilePageCount }}
+
+              </span>
+
+            </td>
+            -->
+
+
+            <!-- Created Date -->
+            <td class="text-gray-500 whitespace-nowrap">
+
+              {{ file.Createddate | date:'MM-dd-yyyy' }}
+
+            </td>
+
+
+            <!-- File Size -->
+            <td class="text-gray-500 whitespace-nowrap">
+
+              {{ (file.FileSizeKB / 1024) | number:'1.2-2' }}
+
+            </td>
+
+          </tr>
+
+        </ng-template>
+
+
+        <!-- EMPTY MESSAGE -->
+        <ng-template pTemplate="emptymessage">
+
+          <tr>
+
+            <td
+              [attr.colspan]="isGlobalSearchMode ? 5 : 4"
+              class="text-center py-8 text-gray-500">
+
+              <ng-container *ngIf="isGlobalSearchMode; else noFilesInDepartment">
+                <div class="font-semibold text-gray-700">No documents found for your search.</div>
+                <div class="mt-1 text-sm text-gray-500">Try different keywords or adjust your search filters.</div>
+              </ng-container>
+              <ng-template #noFilesInDepartment>No files found matching the criteria.</ng-template>
+
+            </td>
+
+          </tr>
+
+        </ng-template>
+
+      </p-table>
+
+    </div>
+
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- DEPARTMENT SELECTION -->
+  <!-- ========================================================= -->
+
+  <ng-template #noDepartmentSelected>
+
+    <div
+      class="flex-1 flex flex-col
+             p-6
+             bg-white
+             rounded-xl
+             shadow-sm
+             border border-gray-100
+             overflow-y-auto">
+
+
+      <!-- ======================================================= -->
+      <!-- DEPARTMENT HEADER -->
+      <!-- ======================================================= -->
+
+      <div
+        class="department-section-header flex items-center
+               justify-between
+               mb-6">
+
+        <div>
+
+          <h2 class="text-2xl font-semibold text-gray-800">
+            Departments
+          </h2>
+
+          <p class="text-sm text-gray-500 mt-0.5">
+            Select a department folder to view its documents
+          </p>
+
+        </div>
+
+
+        <!-- Upload File -->
+        <button *ngIf="!isSpecialUser && !isReadOnlyPreview"
+          pButton
+          type="button"
+          label="Upload File"
+          icon="pi pi-file-arrow-up"
+          class="p-button-primary
+                 bg-teal-600
+                 hover:bg-teal-700
+                 text-white
+                 border-none
+                 h-[38px]
+                 px-4
+                 rounded-lg
+                 flex items-center
+                 gap-2
+                 text-sm
+                 font-semibold
+                 shadow-sm
+                 transition-all
+                 cursor-pointer"
+          (click)="openUploadModal()">
+        </button>
+
+      </div>
+
+
+      <!-- ======================================================= -->
+      <!-- DEPARTMENT CARDS -->
+      <!-- ======================================================= -->
+
+      <div
+        class="grid
+               grid-cols-1
+               sm:grid-cols-2
+               md:grid-cols-3
+               lg:grid-cols-4
+               gap-6">
+
+
+        <!-- Department -->
+        <div
+          *ngFor="let dept of departments"
+          class="dept-folder-card group"
+          [style.--dept-color]="getDepartmentColor(dept)"
+          (click)="navigateToDepartment(dept.DepartmentId)"
+          tabindex="0"
+          (keyup.enter)="navigateToDepartment(dept.DepartmentId)"
+          [title]="'Open ' + dept.DepartmentName + ' documents'">
+
+
+          <!-- Top Accent Color Bar -->
+          <div
+            class="dept-card-accent"
+            [style.backgroundColor]="getDepartmentColor(dept)">
+          </div>
+
+
+          <!-- ================================================= -->
+          <!-- FOLDER GRAPHIC -->
+          <!-- ================================================= -->
+
+          <div class="dept-folder-wrapper">
+
+            <div class="folder-graphic">
+
+              <!-- Folder Tab -->
+              <div
+                class="folder-tab"
+                [style.backgroundColor]="getDepartmentColor(dept)">
+              </div>
+
+
+              <!-- Folder Back -->
+              <div
+                class="folder-back"
+                [style.backgroundColor]="getDepartmentColor(dept)">
+              </div>
+
+
+              <!-- Back Document Sheet -->
+              <div class="doc-sheet doc-back">
+
+                <div class="doc-line doc-line-title"></div>
+
+                <div class="doc-line doc-line-sm"></div>
+
+                <div class="doc-line doc-line-md"></div>
+
+              </div>
+
+
+              <!-- Front Document Sheet -->
+              <div class="doc-sheet doc-front">
+
+                <div
+                  class="doc-badge"
+                  [style.backgroundColor]="getDepartmentColor(dept)">
+                </div>
+
+                <div class="doc-line doc-line-title"></div>
+
+                <div class="doc-line doc-line-lg"></div>
+
+                <div class="doc-line doc-line-md"></div>
+
+                <div class="doc-corner-fold"></div>
+
+              </div>
+
+
+              <!-- Folder Front -->
+              <div
+                class="folder-front"
+                [style.backgroundColor]="getDepartmentColor(dept)">
+
+                <div class="folder-front-shine"></div>
+
+                <div class="folder-front-icon">
+
+                  <i class="pi pi-file"></i>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- ================================================= -->
+          <!-- DEPARTMENT INFORMATION -->
+          <!-- ================================================= -->
+
+          <div class="dept-info">
+
+            <h3 class="dept-title">
+              {{ dept.DepartmentName }}
+            </h3>
+
+
+            <div class="dept-storage-summary">
+              <span>{{ (dept.TotalStorageMB || 0) | number:'1.2-2' }} MB used</span>
+              <span>{{ dept.DocumentCount || 0 }} files</span>
+            </div>
+
+            <div class="dept-action-row">
+
+              <span class="dept-action-text">
+                View Documents
+              </span>
+
+              <span class="dept-arrow-badge">
+
+                <i class="pi pi-arrow-right"></i>
+
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ======================================================= -->
+      <!-- NO DEPARTMENTS -->
+      <!-- ======================================================= -->
+
+      <div
+        *ngIf="departments.length === 0"
+        class="text-center mt-10">
+
+        <p class="text-gray-500">
+          No departments found for this enterprise.
+        </p>
+
+      </div>
+
+    </div>
+
+  </ng-template>
+
+
+  <!-- ========================================================= -->
+  <!-- UPLOAD FILE DIALOG -->
+  <!-- ========================================================= -->
+
+  <p-dialog
+    *ngIf="!isSpecialUser && !isReadOnlyPreview"
+    header="Upload File"
+    [(visible)]="showUploadDialog"
+    [modal]="true"
+    [style]="{ width: '520px' }"
+    [draggable]="false"
+    [resizable]="false"
+    styleClass="upload-dialog"
+    (onHide)="closeUploadModal()">
+
+
+    <div class="flex flex-col gap-4 py-2">
+
+
+      <!-- ===================================================== -->
+      <!-- ERROR BANNER -->
+      <!-- ===================================================== -->
+
+      <div
+        *ngIf="uploadError"
+        class="p-3
+               bg-red-50
+               text-red-700
+               text-xs
+               rounded-lg
+               border border-red-200
+               flex items-center
+               gap-2">
+
+        <i
+          class="pi pi-exclamation-circle
+                 text-red-500
+                 text-base
+                 flex-shrink-0">
+        </i>
+
+        <span>
+          {{ uploadError }}
+        </span>
+
+      </div>
+
+
+      <!-- ===================================================== -->
+      <!-- DEPARTMENT INFO -->
+      <!-- ===================================================== -->
+
+      <div
+        *ngIf="departmentId"
+        class="flex items-center
+               justify-between
+               p-2.5
+               bg-teal-50/70
+               border border-teal-100
+               rounded-lg">
+
+        <span class="text-xs font-medium text-teal-800">
+          Department:
+        </span>
+
+        <span class="text-xs font-bold text-teal-700">
+          {{ departmentName }}
+        </span>
+
+      </div>
+
+
+      <!-- ===================================================== -->
+      <!-- DEPARTMENT SELECTOR -->
+      <!-- ===================================================== -->
+
+      <div
+        *ngIf="!departmentId"
+        class="flex flex-col gap-1.5">
+
+        <label class="text-sm font-semibold text-gray-700">
+
+          Department
+
+          <span class="text-red-500">
+            *
+          </span>
+
+        </label>
+
+        <p-dropdown
+          [options]="departments"
+          [(ngModel)]="uploadDepartmentId"
+          optionLabel="DepartmentName"
+          optionValue="DepartmentId"
+          placeholder="Select Department"
+          styleClass="w-full"
+          [filter]="true"
+          appendTo="body">
+        </p-dropdown>
+
+      </div>
+
+
+      <!-- ===================================================== -->
+      <!-- TITLE -->
+      <!-- ===================================================== -->
+
+      <div class="flex flex-col gap-1.5">
+
+        <label class="text-sm font-semibold text-gray-700">
+
+          Title
+
+          <span class="text-red-500">
+            *
+          </span>
+
+        </label>
+
+        <input
+          type="text"
+          pInputText
+          [(ngModel)]="uploadTitle"
+          placeholder="Enter file title..."
+          class="w-full h-[38px] rounded-lg"
+          [class.p-invalid]="
+            uploadSubmitted &&
+            (!uploadTitle || !uploadTitle.trim())
+          " />
+
+
+        <span
+          *ngIf="
+            uploadSubmitted &&
+            (!uploadTitle || !uploadTitle.trim())
+          "
+          class="text-xs text-red-500">
+
+          Title is required.
+
+        </span>
+
+      </div>
+
+
+      <!-- ===================================================== -->
+      <!-- FILE UPLOADER -->
+      <!-- ===================================================== -->
+
+      <div class="flex flex-col gap-1.5">
+
+        <div class="flex items-center justify-between">
+
+          <label class="text-sm font-semibold text-gray-700">
+
+            File
+
+            <span class="text-red-500">
+              *
+            </span>
+
+          </label>
+
+          <span class="text-xs text-gray-500">
+            PDF, Excel, CSV · Max 1 GB per file
+          </span>
+
+        </div>
+
+
+        <div
+          id="uploaderDropArea"
+          class="uploader-wrapper">
+
+          <ejs-uploader
+            #uploadObj
+            [autoUpload]="false"
+            [multiple]="false"
+            [allowedExtensions]="allowedExtensions"
+            [maxFileSize]="maxFileSizeBytes"
+            dropArea="#uploaderDropArea"
+            (selected)="onFileSelect($event)"
+            (removing)="onFileRemove($event)"
+            [buttons]="{ browse: 'Choose File' }">
+
+          </ejs-uploader>
+
+        </div>
+
+
+        <span
+          *ngIf="uploadSubmitted && !selectedFile"
+          class="text-xs text-red-500">
+
+          File is required.
+          Allowed types: .pdf, .xlsx, .xls, .csv.
+
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- DIALOG FOOTER -->
+    <!-- ======================================================= -->
+
+    <ng-template pTemplate="footer">
+
+      <div *ngIf="isUploading" class="upload-progress-panel" aria-live="polite">
+        <div class="upload-progress-label">
+          <span>Uploading document...</span>
+          <strong>{{ uploadProgress }}%</strong>
+        </div>
+        <div class="upload-progress-track">
+          <div class="upload-progress-value" [style.width.%]="uploadProgress"></div>
+        </div>
+        <small>Search indexing continues in the background after upload.</small>
+      </div>
+
+      <div
+        class="flex items-center
+               justify-end
+               gap-2
+               pt-2
+               border-t border-gray-100">
+
+
+        <!-- Cancel -->
+        <button
+          pButton
+          type="button"
+          label="Cancel"
+          icon="pi pi-times"
+          class="p-button-text
+                 p-button-secondary
+                 p-button-sm"
+          (click)="closeUploadModal()"
+          [disabled]="isUploading">
+        </button>
+
+
+        <!-- Submit -->
+        <button
+          pButton
+          type="button"
+          label="Submit"
+          icon="pi pi-check"
+          class="p-button-primary
+                 bg-teal-600
+                 hover:bg-teal-700
+                 text-white
+                 border-none
+                 p-button-sm"
+          (click)="submitUpload()"
+          [loading]="isUploading"
+          [disabled]="isUploading">
+        </button>
+
+      </div>
+
+    </ng-template>
+
+  </p-dialog>
+
+
+  <p-confirmDialog
+  [style]="{ width: '420px' }"
+  [closable]="false"
+  [draggable]="false"
+  [dismissableMask]="true"
+  styleClass="delete-confirm-dialog">
+
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-3">
+      <div
+        class="flex items-center justify-center
+               w-10 h-10
+               rounded-full
+               bg-red-50
+               text-red-600">
+
+        <i class="pi pi-trash text-lg"></i>
+
+      </div>
+
+      <span class="text-lg font-semibold text-gray-800">
+        Delete Documents
+      </span>
+    </div>
+  </ng-template>
+  </p-confirmDialog>
+  
+
+</div>

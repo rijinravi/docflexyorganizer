@@ -1,14 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../../services/auth.service';
-import { ApiService } from '../../../../services/api.service';
-import { firstValueFrom } from 'rxjs';
+import { ServiceStatusService, ServiceStatus } from '../../../../services/service-status.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })
@@ -16,18 +17,68 @@ export class LoginComponent implements OnInit {
   greeting = 'Good morning';
   isLoading = false;
   errorMessage = '';
+  enterprisePending = false;
+  enterprisePendingMessage = '';
+  loginForm: FormGroup;
+  showPassword = false;
+  serviceStatus: ServiceStatus | null = null;
+  statusCheckFailed = false;
+  private serviceStatusService = inject(ServiceStatusService);
+
+  // Only show the status banner when the API supplies meaningful text. Some
+  // healthy-status responses may contain an empty message or an empty
+  // announcement object; treating those as truthy objects caused a blank banner.
+  get serviceStatusMessage(): string {
+    return (this.serviceStatus?.message || '').trim();
+  }
+
+  get announcementSubject(): string {
+    return (this.serviceStatus?.announcement?.subject || '').trim();
+  }
+
+  get announcementMessage(): string {
+    return (this.serviceStatus?.announcement?.message || '').trim();
+  }
+
+  get hasServiceNotice(): boolean {
+    return !!(this.serviceStatusMessage || this.announcementSubject || this.announcementMessage);
+  }
+
+  private route = inject(ActivatedRoute);
 
   constructor(
     private authService: AuthService,
     private router: Router,
-    private apiService: ApiService
-  ) { }
+    private fb: FormBuilder
+  ) {
+    this.loginForm = this.fb.group({
+      username: ['', Validators.required],
+      password: ['', Validators.required]
+    });
+  }
 
   ngOnInit() {
-    this.authService.initializeAuth().catch(err =>
+    this.authService.initializeAuth().then(() => {
+      if (this.authService.isAuthenticated()) {
+        const returnUrl = this.route.snapshot.queryParams['returnUrl'];
+        const user = this.authService.getCurrentUser();
+        if (returnUrl && returnUrl !== '/login') {
+          this.router.navigateByUrl(returnUrl);
+        } else if (user?.selectedEnterprise) {
+          this.router.navigate(['/dashboard']);
+        } else {
+          this.router.navigate(['/enterprise-selection']);
+        }
+      }
+    }).catch(err =>
       console.error('[Login] Auth init error:', err)
     );
     this.setGreeting();
+    // One lightweight status request when the login page opens; no polling.
+    this.serviceStatusService.getStatus().subscribe({
+      next: status => { this.serviceStatus = status || null; this.statusCheckFailed = false; },
+      error: () => { this.statusCheckFailed = true; }
+    });
   }
 
   private setGreeting() {
@@ -37,48 +88,48 @@ export class LoginComponent implements OnInit {
     else this.greeting = 'Good evening';
   }
 
-  async loginWithMicrosoft() {
+  togglePasswordVisibility() {
+    this.showPassword = !this.showPassword;
+  }
+
+  login() {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
+
     this.isLoading = true;
     this.errorMessage = '';
+    this.enterprisePending = false;
+    this.enterprisePendingMessage = '';
 
-    try {
-      const success = await this.authService.loginWithAzure();
+    const credentials = this.loginForm.value;
 
-      if (success) {
-        let user = this.authService.getCurrentUser();
-        if (!user) {
-          // Give MSAL one tick to propagate user state
-          await new Promise(r => setTimeout(r, 500));
-          user = this.authService.getCurrentUser();
-        }
-
-        if (user) {
-          try {
-            const entData = await firstValueFrom(this.apiService.postShared<any[]>('User/getenterpriseswithprofiles'));
-            if (entData && entData.length > 0) {
-              const enterprises = entData.map((e: any) => e.enterprise);
-              const selectedEnterprise = enterprises[0];
-              this.authService.updateEnterprises(enterprises, selectedEnterprise, entData);
-              const found = entData.find((e: any) => e.enterprise === selectedEnterprise);
-              // if (found && found.profiles && found.profiles.length > 0 && found.profiles[0].tenantID) {
-              //   this.authService.updateTenantId(found.profiles[0].tenantID);
-              // }
-            }
-          } catch (err) {
-            console.error('[Login] Failed to load enterprises/profiles during login:', err);
-          }
-          await new Promise(r => setTimeout(r, 500));
-          this.router.navigate(['/appointments']);
+    this.authService.login(credentials).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        // A new login must select an organization for this session.
+        localStorage.removeItem('SelectedEnterpriseId');
+        localStorage.removeItem('SelectedEnterpriseName');
+        // Redirect to enterprise selection
+        this.router.navigate(['/enterprise-selection']);
+      },
+      error: (err) => {
+        this.isLoading = false;
+        const apiError = err?.error;
+        if (apiError?.code === 'enterprise_pending') {
+          this.enterprisePending = true;
+          this.enterprisePendingMessage = apiError.message ||
+            'Your enterprise registration is awaiting administrator approval. We will notify you by email when it has been reviewed.';
+          this.errorMessage = '';
         } else {
-          this.errorMessage = 'Login succeeded but user profile could not be loaded.';
+          this.enterprisePending = false;
+          this.enterprisePendingMessage = '';
+          this.errorMessage = apiError?.message ||
+            'Login failed. Please check your credentials and try again.';
         }
-      } else {
-        this.errorMessage = 'Login failed. Please try again.';
+        console.error('[Login] error:', err);
       }
-    } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : String(error);
-    } finally {
-      this.isLoading = false;
-    }
+    });
   }
 }

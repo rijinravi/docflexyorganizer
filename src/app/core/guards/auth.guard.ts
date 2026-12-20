@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
-export const authGuard: CanActivateFn = () => {
+export const authGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
   const authService = inject(AuthService);
   const router      = inject(Router);
 
@@ -10,11 +10,11 @@ export const authGuard: CanActivateFn = () => {
     return true;
   }
 
-  // On page refresh, MSAL may not have rehydrated yet but the user
-  // still has a valid session stored. Attempt silent reinitialization
-  // before blocking access.
+  // On page refresh, rehydrate auth session from storage before blocking access
   return authService.initializeAuth().then(() => {
-    if (authService.isAuthenticated()) return true;
-    return router.createUrlTree(['/login']);
+    if (authService.isAuthenticated()) {
+      return true;
+    }
+    return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
   });
 };

@@ -1,0 +1,180 @@
+<section class="team-page">
+  <header class="page-header">
+    <div class="heading-copy">
+      <div class="eyebrow"><i class="pi pi-users"></i><span>WORKSPACE SETTINGS</span></div>
+      <h1>Manage your team</h1>
+      <p>Invite colleagues, assign department access and manage your shared workspace.</p>
+    </div>
+    <button type="button" class="btn btn-outline refresh-btn" (click)="load()" [disabled]="loading">
+      <i class="pi pi-refresh" [class.pi-spin]="loading"></i><span>Refresh</span>
+    </button>
+  </header>
+
+  <div *ngIf="error" class="alert alert-error" role="alert"><i class="pi pi-exclamation-circle"></i><span>{{ error }}</span></div>
+  <div *ngIf="success" class="alert alert-success" role="status"><i class="pi pi-check-circle"></i><span>{{ success }}</span></div>
+
+  <div *ngIf="loading && !team" class="loading-panel"><i class="pi pi-spin pi-spinner"></i><span>Loading your team…</span></div>
+
+  <ng-container *ngIf="team && !loading">
+    <section class="overview-grid" aria-label="Team subscription overview">
+      <article class="metric-card metric-primary">
+        <div class="metric-icon"><i class="pi pi-users"></i></div>
+        <div class="metric-content"><span class="metric-label">Team members</span><strong>{{ team.memberCount }}<small> / {{ team.memberLimit }}</small></strong><span class="metric-note">Including the primary subscriber</span></div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-icon icon-mint"><i class="pi pi-user-plus"></i></div>
+        <div class="metric-content"><span class="metric-label">Available seats</span><strong>{{ team.remainingSlots }}</strong><span class="metric-note">Invitations you can still send</span></div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-icon icon-violet"><i class="pi pi-box"></i></div>
+        <div class="metric-content"><span class="metric-label">Shared plan</span><strong class="plan-value">{{ team.planCode || '—' }}</strong><span class="metric-note">One plan for your entire team</span></div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-icon icon-amber"><i class="pi pi-calendar"></i></div>
+        <div class="metric-content"><span class="metric-label">Subscription expiry</span><strong class="date-value">{{ team.periodEndUtc ? (team.periodEndUtc | date:'dd MMM yyyy') : '—' }}</strong><span class="metric-note">Shared subscription end date</span></div>
+      </article>
+    </section>
+
+    <div class="content-grid">
+      <section class="surface-card invite-card">
+        <div class="section-heading">
+          <div class="section-icon"><i class="pi pi-user-plus"></i></div>
+          <div><h2>Invite a colleague</h2><p>Add a teammate to your DocFlexly workspace.</p></div>
+        </div>
+        <div class="seat-notice" [class.seat-full]="team.remainingSlots <= 0">
+          <i class="pi" [ngClass]="team.remainingSlots > 0 ? 'pi-info-circle' : 'pi-lock'"></i>
+          <span *ngIf="team.remainingSlots > 0">You can invite <strong>{{ team.remainingSlots }}</strong> more {{ team.remainingSlots === 1 ? 'person' : 'people' }} on your current plan.</span>
+          <span *ngIf="team.remainingSlots <= 0">All team seats are currently in use.</span>
+        </div>
+
+        <div class="form-grid">
+          <label class="form-field"><span>Full name <b>*</b></span><input [(ngModel)]="name" name="name" autocomplete="name" placeholder="Enter full name"></label>
+          <label class="form-field"><span>Work email <b>*</b></span><input [(ngModel)]="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="name@company.com"></label>
+          <label class="form-field field-full"><span>Mobile number <small>(optional)</small></span><input [(ngModel)]="mobileNumber" name="mobile" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Enter mobile number"></label>
+        </div>
+
+        <div class="department-section">
+          <div class="field-heading"><span>Department access <b>*</b></span><small>Select at least one department</small></div>
+          <div class="department-list" *ngIf="departments.length; else noDepartments">
+            <label class="department-chip" *ngFor="let department of departments" [class.selected]="selectedDepartmentIds.includes(department.departmentId)">
+              <input type="checkbox" [checked]="selectedDepartmentIds.includes(department.departmentId)" (change)="toggleDepartment(department.departmentId, $any($event.target).checked)">
+              <span class="custom-check"><i class="pi pi-check"></i></span>
+              <span>{{ department.departmentName }}</span>
+            </label>
+          </div>
+          <ng-template #noDepartments><p class="empty-departments">No active departments are available to assign.</p></ng-template>
+        </div>
+
+        <button class="btn btn-primary invite-btn" type="button" (click)="invite()" [disabled]="saving || team.remainingSlots <= 0 || !departments.length">
+          <i class="pi" [ngClass]="saving ? 'pi-spin pi-spinner' : 'pi-send'"></i>
+          <span>{{ saving ? 'Sending invitation…' : 'Send invitation' }}</span>
+        </button>
+        <p class="helper-text"><i class="pi pi-shield"></i> Your colleague will receive an activation email and create their own password. Team members cannot manage billing or subscription settings.</p>
+      </section>
+
+      <section class="surface-card members-card">
+        <div class="members-heading">
+          <div class="section-heading compact-heading">
+            <div class="section-icon icon-mint"><i class="pi pi-users"></i></div>
+            <div><h2>Team members</h2><p>People who have access to this enterprise.</p></div>
+          </div>
+          <span class="member-count">{{ team.members?.length || 0 }} people</span>
+        </div>
+
+        <div class="member-list" *ngIf="team.members?.length; else noMembers">
+          <article class="member-row" *ngFor="let member of team.members">
+            <div class="member-avatar" [class.owner-avatar]="member.isOwner">{{ (member.name || member.email || '?').charAt(0) | uppercase }}</div>
+            <div class="member-main">
+              <div class="member-name-line"><strong>{{ member.name || member.email }}</strong><span *ngIf="member.isOwner" class="owner-pill">Owner</span></div>
+              <span class="member-email">{{ member.email }}</span>
+              <div class="member-meta"><span class="status-pill" [class.status-pending]="!member.isActive"><i class="pi" [ngClass]="member.isActive ? 'pi-check-circle' : 'pi-clock'"></i>{{ member.isActive ? 'Active' : 'Invitation pending' }}</span><span *ngIf="member.isOwner" class="primary-label">Primary subscriber</span></div>
+            </div>
+            <div class="member-controls" *ngIf="!member.isOwner">
+              <div class="assignment-label">
+                <div class="assignment-heading"><span>Department access</span><small>Select all that apply</small></div>
+                <div class="member-department-list" [attr.aria-label]="'Departments for ' + (member.name || member.email)">
+                  <label class="member-department-chip" *ngFor="let department of departments" [class.selected]="isDepartmentSelected(member, department.departmentId)">
+                    <input type="checkbox" [checked]="isDepartmentSelected(member, department.departmentId)" (change)="toggleMemberDepartment(member, department.departmentId, $any($event.target).checked)">
+                    <span class="member-check"><i class="pi pi-check"></i></span>
+                    <span>{{ department.departmentName }}</span>
+                  </label>
+                </div>
+              </div>
+              <div class="member-actions"><button *ngIf="member.isActive" class="btn btn-outline btn-small" type="button" (click)="viewAs(member)"><i class="pi pi-eye"></i> View as member</button><button *ngIf="!member.isActive" class="btn btn-outline btn-small" type="button" (click)="resend(member)"><i class="pi pi-envelope"></i> Resend</button><button class="btn btn-remove btn-small" type="button" (click)="remove(member)"><i class="pi pi-user-minus"></i> Remove</button></div>
+            </div>
+          </article>
+        </div>
+        <ng-template #noMembers><div class="empty-state"><div class="empty-icon"><i class="pi pi-user-plus"></i></div><strong>No team members yet</strong><p>Send an invitation to add your first colleague.</p></div></ng-template>
+        <footer class="members-footer"><i class="pi pi-info-circle"></i><span>Removing a member revokes their enterprise access. Standalone team accounts are deleted; enterprise documents are always retained.</span></footer>
+      </section>
+    </div>
+  </ng-container>
+</section>
+
+<!-- Branded confirmation dialog for read-only team member preview. -->
+<div class="preview-modal-backdrop" *ngIf="previewMember" (click)="cancelViewAs()" (keydown.escape)="cancelViewAs()">
+  <section class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title" aria-describedby="preview-modal-description" (click)="$event.stopPropagation()" (keydown.escape)="cancelViewAs()" tabindex="-1">
+    <div class="preview-modal-topline">
+      <div class="preview-modal-icon"><i class="pi pi-eye"></i></div>
+      <span class="preview-mode-pill"><i class="pi pi-lock"></i> READ-ONLY PREVIEW</span>
+    </div>
+    <h2 id="preview-modal-title">View as team member?</h2>
+    <p class="preview-modal-intro">You are about to preview this member's DocFlexly workspace.</p>
+    <div class="preview-member-summary">
+      <div class="preview-member-avatar">{{ (previewMember?.name || previewMember?.email || '?').charAt(0) | uppercase }}</div>
+      <div class="preview-member-details">
+        <strong>{{ previewMember?.name || previewMember?.email }}</strong>
+        <span>{{ previewMember?.email }}</span>
+      </div>
+      <i class="pi pi-check-circle preview-member-check"></i>
+    </div>
+    <div class="preview-notice">
+      <i class="pi pi-info-circle"></i>
+      <p>You can view the departments and documents this member can access. Uploading, editing and deleting will remain unavailable.</p>
+    </div>
+    <div class="preview-modal-actions">
+      <button type="button" class="preview-cancel-btn" (click)="cancelViewAs()" [disabled]="startingPreview">Cancel</button>
+      <button type="button" class="preview-confirm-btn" (click)="confirmViewAs()" [disabled]="startingPreview">
+        <i class="pi" [ngClass]="startingPreview ? 'pi-spin pi-spinner' : 'pi-eye'"></i>
+        {{ startingPreview ? 'Opening preview…' : 'Continue to preview' }}
+      </button>
+    </div>
+  </section>
+</div>
+
+
+<!-- Branded, explicit confirmation for removing a team member. -->
+<div class="remove-modal-backdrop" *ngIf="removeMember" (click)="cancelRemove()">
+  <section class="remove-modal" role="alertdialog" aria-modal="true"
+    aria-labelledby="remove-modal-title" aria-describedby="remove-modal-description"
+    (click)="$event.stopPropagation()" (keydown.escape)="cancelRemove()" tabindex="-1">
+    <div class="remove-modal-icon"><i class="pi pi-user-minus"></i></div>
+    <span class="remove-modal-eyebrow">TEAM ACCESS</span>
+    <h2 id="remove-modal-title">Remove this team member?</h2>
+    <p class="remove-modal-intro">You are about to remove this person from your DocFlexly enterprise.</p>
+
+    <div class="remove-member-summary">
+      <div class="remove-member-avatar">{{ (removeMember?.name || removeMember?.email || '?').charAt(0) | uppercase }}</div>
+      <div class="remove-member-details">
+        <strong>{{ removeMember?.name || removeMember?.email }}</strong>
+        <span>{{ removeMember?.email }}</span>
+      </div>
+    </div>
+
+    <div class="remove-modal-info">
+      <div><i class="pi pi-check-circle"></i><span>Their access to this enterprise and its departments will be revoked.</span></div>
+      <div><i class="pi pi-folder-open"></i><span>Documents they uploaded will be retained in the enterprise.</span></div>
+      <div><i class="pi pi-user-minus"></i><span>Their DocFlexly login will also be permanently deleted if they do not belong to another enterprise and do not own a subscription.</span></div>
+    </div>
+
+    <p class="remove-modal-warning"><i class="pi pi-exclamation-triangle"></i>This action cannot be undone for a standalone team account.</p>
+
+    <div class="remove-modal-actions">
+      <button type="button" class="remove-cancel-btn" (click)="cancelRemove()" [disabled]="removingMember">Keep member</button>
+      <button type="button" class="remove-confirm-btn" (click)="confirmRemove()" [disabled]="removingMember">
+        <i class="pi" [ngClass]="removingMember ? 'pi-spin pi-spinner' : 'pi-user-minus'"></i>
+        {{ removingMember ? 'Removing…' : 'Remove member' }}
+      </button>
+    </div>
+  </section>
+</div>

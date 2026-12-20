@@ -1,0 +1,10 @@
+:host { display:block; }
+.user-account-actions { display:flex; flex-direction:column; gap:8px; }
+.account-action-link {
+ display:flex; align-items:center; gap:10px; min-height:42px; padding:10px 12px;
+ color:var(--me-primary,#00878a); text-decoration:none; font-size:.84rem; font-weight:600;
+ border:1px solid #e2e8f0; border-radius:9px; background:#fff;
+ transition:background .18s,border-color .18s;
+}
+.account-action-link:hover { background:#effafa; border-color:var(--me-primary,#00878a); }
+.account-action-link .action-chevron { margin-left:auto; font-size:.72rem; color:#94a3b8; }

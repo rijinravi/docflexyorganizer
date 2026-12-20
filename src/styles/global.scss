@@ -5,6 +5,18 @@
 // ── Google Fonts ──────────────────────────────────────────────────────────
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+// ── Syncfusion Styles ─────────────────────────────────────────────────────
+@import "../../node_modules/@syncfusion/ej2-base/styles/material.css";
+@import "../../node_modules/@syncfusion/ej2-buttons/styles/material.css";
+@import "../../node_modules/@syncfusion/ej2-inputs/styles/material.css";
+@import "../../node_modules/@syncfusion/ej2-popups/styles/material.css";
+@import "../../node_modules/@syncfusion/ej2-lists/styles/material.css";
+@import "../../node_modules/@syncfusion/ej2-calendars/styles/material.css";
+@import "../../node_modules/@syncfusion/ej2-dropdowns/styles/material.css";
+@import "../../node_modules/@syncfusion/ej2-navigations/styles/material.css";
+@import "../../node_modules/@syncfusion/ej2-splitbuttons/styles/material.css";
+@import "../../node_modules/@syncfusion/ej2-angular-pdfviewer/styles/material.css";
+@import "../../node_modules/@syncfusion/ej2-angular-spreadsheet/styles/material.css";
 
 // ── Base Resets ───────────────────────────────────────────────────────────
 *, *::before, *::after {
@@ -19,9 +31,9 @@ body {
   margin: 0;
   padding: 0;
   font-size: 1rem;
-  font-family: $me-font-family;
-  color: $me-text-primary;
-  background-color: $me-surface-ground;
+  font-family: var(--me-font-family);
+  color: var(--me-text-primary);
+  background-color: var(--me-surface-ground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -66,3 +78,653 @@ a {
     border-color: $me-primary-dark;
   }
 }
+
+// ── Dark Mode Class Overrides ──────────────────────────────────────────────
+
+.dark {
+  // Component typography text/icon readability overrides
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--me-text-primary) !important;
+  }
+
+  // Tailwind framework background color overrides
+  .bg-white {
+    background-color: var(--me-surface-card) !important;
+  }
+  .bg-gray-50 {
+    background-color: var(--me-surface-ground) !important;
+  }
+  .bg-gray-100 {
+    background-color: var(--me-surface-ground) !important;
+  }
+  .bg-teal-50 {
+    background-color: var(--me-primary-light) !important;
+  }
+  
+  // Tailwind framework border overrides
+  .border-gray-100,
+  .border-gray-200 {
+    border-color: var(--me-surface-border) !important;
+  }
+
+  // Tailwind framework text overrides
+  .text-gray-900,
+  .text-gray-800,
+  .text-gray-700,
+  .text-gray-600 {
+    color: var(--me-text-primary) !important;
+  }
+  .text-gray-500,
+  .text-gray-400 {
+    color: var(--me-text-secondary) !important;
+  }
+
+  // Native input controls override
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    background-color: var(--me-surface-card) !important;
+    color: var(--me-text-primary) !important;
+    border-color: var(--me-surface-border) !important;
+  }
+
+  // Appointment row overrides for dark mode
+  .appt-row {
+    &:hover          { background: rgba(0, 135, 138, 0.12) !important; }
+    &.row-open       { background: rgba(76, 175, 80, 0.06) !important; &:hover { background: rgba(76, 175, 80, 0.12) !important; } }
+    &.row-blocked    { background: rgba(244, 67, 54, 0.06) !important; &:hover { background: rgba(244, 67, 54, 0.12) !important; } }
+    &.row-pending    { background: rgba(255, 152, 0, 0.06) !important; &:hover { background: rgba(255, 152, 0, 0.12) !important; } }
+    &.row-highlighted {
+      background: rgba(0, 135, 138, 0.18) !important;
+      outline: 2px solid var(--me-primary) !important;
+      outline-offset: -2px;
+      &:hover { background: rgba(0, 135, 138, 0.25) !important; }
+    }
+  }
+
+  // Override patient search loading backdrops
+  .bg-white\/80 {
+    background-color: rgba(30, 41, 59, 0.8) !important;
+  }
+
+  // Force all unchecked/checkbox label text to remain white/light in dark mode
+  label:not([style*="color"]) {
+    color: var(--me-text-primary) !important;
+  }
+
+  // PrimeNG TabView overrides globally for dark mode
+  .p-tabview-nav {
+    background-color: var(--me-surface-card) !important;
+    border-color: var(--me-surface-border) !important;
+  }
+  .p-tabview-nav-link {
+    background-color: transparent !important;
+    color: var(--me-text-secondary) !important;
+    border-color: transparent !important;
+    
+    &:hover {
+      color: var(--me-text-primary) !important;
+    }
+  }
+  .p-tabview-selected .p-tabview-nav-link {
+    color: var(--me-primary) !important;
+    border-color: var(--me-primary) !important;
+  }
+
+  // PrimeNG Paginator dark styling overrides
+  .p-paginator {
+    background-color: var(--me-surface-card) !important;
+    border-color: var(--me-surface-border) !important;
+    color: var(--me-text-primary) !important;
+    
+    .p-paginator-current {
+      color: var(--me-text-secondary) !important;
+    }
+    
+    .p-paginator-element {
+      color: var(--me-text-secondary) !important;
+      
+      &:hover:not(.p-disabled) {
+        background-color: var(--me-surface-ground) !important;
+      }
+      
+      &.p-highlight {
+        background-color: var(--me-primary-light) !important;
+        color: var(--me-primary) !important;
+      }
+    }
+  }
+
+  // Fix focused button harsh borders/outlines in dark mode popups
+  button:focus,
+  button:focus-visible,
+  .p-button:focus,
+  .p-button:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 2px var(--me-surface-card), 0 0 0 4px var(--me-primary) !important;
+  }
+
+  // Tailwind list hovers and row selection overrides in dark mode
+  .hover\:bg-blue-50:hover,
+  .hover\:bg-gray-50:hover,
+  .hover\:bg-gray-100:hover {
+    background-color: var(--me-primary-light) !important;
+  }
+  tr.selected-row td,
+  .selected-row {
+    background-color: var(--me-primary-light) !important;
+  }
+}
+
+
+
+/* ==========================================================================
+   Responsive application layout
+   These overrides keep the desktop layout intact and progressively reflow
+   the header, dashboards, forms, tables and dialogs on tablets/phones.
+   ========================================================================== */
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  -webkit-text-size-adjust: 100%;
+}
+
+app-root {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.shell-wrapper {
+  width: 100%;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.main-area,
+.page-content,
+router-outlet {
+  min-width: 0;
+}
+
+.page-content {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .admin-page {
+    padding: 20px;
+  }
+
+  .dashboard-container {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .top-header {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  .main-canvas {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .projects-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  /* App header: allow actions to wrap instead of squeezing off-screen. */
+  .app-header {
+    position: relative;
+    height: auto !important;
+    min-height: 56px;
+    padding: 8px 12px !important;
+    align-items: flex-start !important;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .app-header .header-left {
+    width: 100%;
+    min-width: 0;
+    padding-right: 82px;
+    flex-wrap: wrap;
+    gap: 8px !important;
+  }
+
+  .app-header .brand-logo {
+    flex: 0 0 auto;
+  }
+
+  .app-header .brand-title {
+    font-size: 1rem !important;
+  }
+
+  .app-header .selected-enterprise-badge {
+    min-width: 0;
+    max-width: calc(100% - 120px);
+    padding: 4px 8px !important;
+  }
+
+  .app-header .selected-enterprise-badge span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-header .header-divider {
+    display: none;
+  }
+
+  .app-header .header-action-icons {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 6px !important;
+  }
+
+  .app-header .header-right {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    gap: 6px !important;
+  }
+
+  .app-header .header-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .app-header .user-dropdown-btn {
+    height: 34px;
+    padding: 2px 5px;
+  }
+
+  /* Main document dashboard */
+  .dashboard-container {
+    height: auto !important;
+    min-height: 100%;
+    padding: 12px !important;
+  }
+
+  .dashboard-container .breadcrumb-container {
+    margin-bottom: 12px !important;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: thin;
+  }
+
+  .dashboard-container .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start !important;
+    align-items: stretch;
+    gap: 8px !important;
+    padding: 12px !important;
+  }
+
+  .dashboard-container .toolbar .search-box {
+    flex: 1 1 100%;
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  .dashboard-container .toolbar > p-dropdown,
+  .dashboard-container .toolbar .p-dropdown,
+  .dashboard-container .toolbar .custom-date-picker {
+    flex: 1 1 145px;
+    width: auto !important;
+    min-width: 0;
+  }
+
+  .dashboard-container .toolbar > button,
+  .dashboard-container .toolbar button[pButton] {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .dashboard-container .table-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dashboard-container .p-datatable-wrapper {
+    overflow-x: auto !important;
+  }
+
+  .dashboard-container .p-datatable table {
+    min-width: 560px;
+  }
+
+  .dashboard-container .p-paginator {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 4px;
+  }
+
+  .dashboard-container .p-paginator-current {
+    flex: 1 1 100%;
+    text-align: center;
+    margin: 0 0 6px;
+  }
+
+  /* Admin workspace and user rows */
+  .admin-page {
+    padding: 14px;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px;
+  }
+
+  .enterprise-panel,
+  .details-panel,
+  .create-panel {
+    min-width: 0;
+    padding: 14px;
+  }
+
+  .page-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .page-heading > button,
+  .page-heading .primary-btn {
+    align-self: flex-start;
+  }
+
+  .section-title {
+    flex-wrap: wrap;
+  }
+
+  .inline-form {
+    flex-wrap: wrap;
+  }
+
+  .inline-form input:not([type=color]) {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+
+  .user-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .user-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  /* Enterprise selection */
+  .top-header {
+    padding: 12px 14px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header-left,
+  .header-right {
+    min-width: 0;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .header-right {
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .search-box {
+    flex: 1 1 180px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .user-email-badge {
+    max-width: calc(100% - 44px);
+  }
+
+  .main-canvas {
+    padding: 16px 14px;
+  }
+
+  .projects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .project-card {
+    min-width: 0;
+    padding: 1.25rem 0.85rem;
+  }
+
+  /* Login screen */
+  .login-page-wrapper {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 16px;
+  }
+
+  .login-card {
+    max-width: 520px;
+    min-height: 0;
+  }
+
+  .hero-side {
+    min-height: 170px;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .hero-headline {
+    font-size: 1.4rem;
+    margin: 1rem 0;
+  }
+
+  .feature-badges {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .form-side {
+    padding: 1.75rem 1.5rem;
+  }
+
+  /* Dialogs and overlays should fit within the viewport. */
+  body .p-dialog {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    margin: 12px;
+  }
+
+  body .p-dialog .p-dialog-content {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  body .p-overlaypanel {
+    max-width: calc(100vw - 20px) !important;
+  }
+
+  .live-meeting-page {
+    height: auto !important;
+    min-height: calc(100dvh - 60px);
+    overflow: visible !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 7px 9px !important;
+  }
+
+  .app-header .header-left {
+    padding-right: 76px;
+  }
+
+  .app-header .selected-enterprise-badge {
+    max-width: 100%;
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .app-header .header-action-icons {
+    order: 4;
+  }
+
+  .app-header .header-right {
+    right: 9px;
+    top: 7px;
+  }
+
+  .dashboard-container {
+    padding: 9px !important;
+  }
+
+  .dashboard-container .toolbar {
+    padding: 9px !important;
+  }
+
+  .dashboard-container .toolbar > button,
+  .dashboard-container .toolbar button[pButton] {
+    flex: 1 1 calc(50% - 8px);
+    font-size: 0.8rem !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .admin-page {
+    padding: 10px;
+  }
+
+  .enterprise-panel,
+  .details-panel,
+  .create-panel {
+    padding: 11px;
+    border-radius: 10px;
+  }
+
+  .form-grid,
+  .user-form-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .form-actions {
+    flex-wrap: wrap;
+  }
+
+  .form-actions button {
+    flex: 1 1 120px;
+  }
+
+  .projects-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-card {
+    min-height: 180px;
+  }
+
+  .top-header {
+    padding: 10px;
+  }
+
+  .main-canvas {
+    padding: 12px 10px;
+  }
+
+  .login-page-wrapper {
+    padding: 10px;
+  }
+
+  .login-card {
+    border-radius: 12px;
+  }
+
+  .hero-side {
+    min-height: 145px;
+    padding: 1rem 1.1rem;
+  }
+
+  .brand-title {
+    font-size: 1.2rem;
+  }
+
+  .hero-headline {
+    font-size: 1.2rem;
+    margin: 0.75rem 0;
+  }
+
+  .form-side {
+    padding: 1.4rem 1.1rem;
+  }
+
+  .welcome-heading {
+    font-size: 1.55rem;
+  }
+
+  .feature-badges {
+    gap: 0.5rem;
+  }
+
+  .feature-badges .badge-item {
+    font-size: 0.7rem;
+  }
+
+  body .p-dialog {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    margin: 8px;
+  }
+
+  body .p-dialog .p-dialog-header,
+  body .p-dialog .p-dialog-content,
+  body .p-dialog .p-dialog-footer {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+/* Touch devices do not have a meaningful hover state. */
+@media (hover: none) and (pointer: coarse) {
+  .dept-folder-card:hover {
+    transform: none;
+  }
+}
+

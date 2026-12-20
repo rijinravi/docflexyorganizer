@@ -1,19 +1,15 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { PublicClientApplication, AuthenticationResult, AuthError } from '@azure/msal-browser';
-import { MSAL_CONFIG, LOGIN_REQUEST, GRAPH_ENDPOINTS } from '../core/config/azure.config';
-import { BehaviorSubject } from 'rxjs';
-import { AzureUser } from '../core/models/user.model';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable, tap, catchError, throwError } from 'rxjs';
+import { User } from '../core/models/user.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
 
-  private msalApplication: PublicClientApplication;
-  private isInitialized = false;
   private accessToken: string | null = null;
-
-  private currentUserSubject = new BehaviorSubject<AzureUser | null>(null);
+  private currentUserSubject = new BehaviorSubject<User | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
 
   private isAuthenticatedSubject = new BehaviorSubject<boolean>(false);
@@ -24,186 +20,209 @@ export class AuthService {
   public enterpriseChanged$ = this.enterpriseChangedSubject.asObservable();
 
   constructor() {
-    this.msalApplication = new PublicClientApplication(MSAL_CONFIG);
-    this.initializeMsal();
+    this.loadUserFromStorage();
   }
 
-  private async initializeMsal(): Promise<void> {
-    try {
-      await this.msalApplication.initialize();
-    } catch (error) {
-      console.error('[AuthService] MSAL initialization error:', error);
+  private loadUserFromStorage() {
+    const user = this.getCurrentUser();
+    const token = user ? (user.token || user.accessToken || (user as any)?.Token || (user as any)?.token) : null;
+    if (user && token) {
+      this.accessToken = token;
+      this.currentUserSubject.next(user);
+      this.isAuthenticatedSubject.next(true);
     }
   }
 
+  // Initialize Auth rehydrates user state from localStorage
   async initializeAuth(): Promise<void> {
-    try {
-      let attempts = 0;
-      while (!this.msalApplication.getAllAccounts && attempts < 20) {
-        await this.delay(100);
-        attempts++;
-      }
-
-      const result = await this.msalApplication.handleRedirectPromise();
-      if (result?.accessToken) {
-        this.accessToken = result.accessToken;
-        await this.fetchUserProfile();
-        this.isAuthenticatedSubject.next(true);
-      }
-
-      const accounts = this.msalApplication.getAllAccounts();
-      if (accounts.length > 0) {
-        await this.acquireTokenSilently(accounts[0]);
-      }
-
-      this.isInitialized = true;
-    } catch (error) {
-      console.error('[AuthService] initializeAuth error:', error);
-      this.isInitialized = true;
-    }
+    this.loadUserFromStorage();
   }
 
-  async loginWithAzure(): Promise<boolean> {
-    try {
-      const loginResult: AuthenticationResult =
-        await this.msalApplication.loginPopup(LOGIN_REQUEST);
+  login(credentials: any): Observable<any> {
+    const baseUrl = (environment.apiBaseUrl || '').replace(/\/+$/, '');
+    const loginApi = `${baseUrl}/Loginaccount/Authenticate`;
+    const payload = {
+      loginAccountID: 0,
+      username: credentials.username,
+      password: credentials.password,
+      emailAddress: '', // placeholder as required by the API
+      isActive: true,
+      createdDate: new Date().toISOString()
+    };
 
-      if (loginResult?.accessToken) {
-        this.accessToken = loginResult.accessToken;
-        await this.fetchUserProfile();
-        this.isAuthenticatedSubject.next(true);
-        return true;
-      }
-
-      return false;
-    } catch (error) {
-      console.error('[AuthService] Login error:', error);
-      if (error instanceof AuthError) {
-        console.error('[AuthService] AuthError code:', error.errorCode);
-      }
-      return false;
-    }
-  }
-
-  private fetchUserProfile(): Promise<void> {
-    return new Promise((resolve, reject) => {
-      if (!this.accessToken) {
-        reject(new Error('No access token'));
-        return;
-      }
-
-      const headers = new HttpHeaders({
-        Authorization: `Bearer ${this.accessToken}`,
-        'Content-Type': 'application/json'
-      });
-
-      this.http.get<AzureUser>(GRAPH_ENDPOINTS.meWithSelect, { headers }).subscribe({
-        next: (profile) => {
-          profile.accessToken = this.accessToken!;
-
+    return this.http.post<any>(loginApi, payload).pipe(
+      tap(response => {
+        const token = response?.token || response?.Token || response?.accessToken || response?.data?.token;
+        if (response && token) {
+          this.accessToken = token;
+          const user: User = {
+            userid: response.userid ?? response.userId ?? response.loginAccountID,
+            username: response.username ?? response.userName,
+            isSpecialUser: this.toBooleanFlag(response.isSpecialUser ?? response.IsSpecialUser),
+            isSuperAdmin: this.toBooleanFlag(response.isSuperAdmin ?? response.IsSuperAdmin),
+            token: token,
+            accessToken: token,
+            expiration: response.expiration
+          };
+          this.currentUserSubject.next(user);
+          this.isAuthenticatedSubject.next(true);
           try {
-            const accounts: any[] = this.msalApplication.getAllAccounts();
-            if (accounts.length > 0) {
-              const acct = accounts[0] as any;
-              // profile.mail = "srikanth.kusumba@jiviconsulting.com";
-              profile.tenantId = acct?.idTokenClaims?.tid || acct?.tenantId;
-            }
-          } catch { }
-
-          this.currentUserSubject.next(profile);
-          localStorage.setItem('CurrentUser', JSON.stringify(profile));
-          resolve();
-        },
-        error: (err) => {
-          console.error('[AuthService] Graph API error:', err);
-          reject(err);
+            localStorage.setItem('CurrentUser', JSON.stringify(user));
+          } catch (e) {
+            console.error('[AuthService] Error storing CurrentUser:', e);
+          }
         }
-      });
-    });
+      }),
+      catchError(err => throwError(() => err))
+    );
   }
 
-  private async acquireTokenSilently(account: any): Promise<void> {
-    try {
-      const result = await this.msalApplication.acquireTokenSilent({
-        ...LOGIN_REQUEST,
-        account
-      });
-      if (result?.accessToken) {
-        this.accessToken = result.accessToken;
-        this.isAuthenticatedSubject.next(true);
-      }
-    } catch (error) {
-      console.error('[AuthService] Silent token error:', error);
-    }
+
+  changePassword(payload: { currentPassword: string; newPassword: string; confirmPassword: string }): Observable<any> {
+    const baseUrl = (environment.apiBaseUrl || '').replace(/\/+$/, '');
+    return this.http.post(`${baseUrl}/Loginaccount/ChangePassword`, payload);
   }
 
-  getCurrentUser(): AzureUser | null {
-    const json = localStorage.getItem('CurrentUser');
-    if (!json) return null;
+  private toBooleanFlag(value: unknown): boolean {
+    return value === true || value === 1 ||
+      (typeof value === 'string' && value.trim().toLowerCase() === 'true');
+  }
+
+  getCurrentUser(): User | null {
     try {
-      return JSON.parse(json) as AzureUser;
+      const json = localStorage.getItem('CurrentUser');
+      if (!json) return null;
+      const user = JSON.parse(json) as User;
+      // Accept both camelCase and PascalCase API/session payloads.
+      user.isSpecialUser = this.toBooleanFlag(
+        (user as any).isSpecialUser ?? (user as any).IsSpecialUser
+      );
+      user.isSuperAdmin = this.toBooleanFlag(
+        (user as any).isSuperAdmin ?? (user as any).IsSuperAdmin
+      );
+      return user;
     } catch {
       return null;
     }
   }
 
-  updateTenantId(tenantId: string): void {
-    const user = this.getCurrentUser();
-    if (user) {
-      user.tenantId = tenantId;
-      localStorage.setItem('CurrentUser', JSON.stringify(user));
-      this.currentUserSubject.next(user);
-    }
-  }
-
-  updateEnterprises(enterprises: string[], selectedEnterprise: string, enterpriseProfiles?: any[]): void {
+  updateEnterprises(enterprises: string[], selectedEnterprise: string, selectedEnterpriseId?: string): void {
     const user = this.getCurrentUser();
     if (user) {
       user.enterprises = enterprises;
       user.selectedEnterprise = selectedEnterprise;
-      if (enterpriseProfiles !== undefined) {
-        user.enterpriseProfiles = enterpriseProfiles;
+      if (selectedEnterpriseId !== undefined) {
+        user.selectedEnterpriseId = selectedEnterpriseId;
       }
-      localStorage.setItem('CurrentUser', JSON.stringify(user));
+      try {
+        localStorage.setItem('CurrentUser', JSON.stringify(user));
+      } catch (e) {
+        console.error('[AuthService] Error updating CurrentUser:', e);
+      }
       this.currentUserSubject.next(user);
       // Notify all subscribers that the active enterprise has changed.
       this.enterpriseChangedSubject.next(selectedEnterprise);
     }
   }
 
+  clearSelectedEnterprise(): void {
+    localStorage.removeItem('SelectedEnterpriseId');
+    localStorage.removeItem('SelectedEnterpriseName');
+
+    const user = this.getCurrentUser();
+    if (user) {
+      user.enterprises = [];
+      user.selectedEnterprise = undefined;
+      user.selectedEnterpriseId = undefined;
+      try {
+        localStorage.setItem('CurrentUser', JSON.stringify(user));
+      } catch (e) {
+        console.error('[AuthService] Error clearing selected enterprise:', e);
+      }
+      this.currentUserSubject.next(user);
+    }
+
+    this.enterpriseChangedSubject.next(null);
+  }
+
   getAccessToken(): string | null {
-    return this.accessToken;
+    const user = this.getCurrentUser();
+    return user ? (user.token || user.accessToken || (user as any)?.Token || (user as any)?.token || this.accessToken) : this.accessToken;
   }
 
   isAuthenticated(): boolean {
-    // Check MSAL accounts (persisted in localStorage by MSAL) OR cached user profile.
-    // Do NOT require in-memory accessToken — it is lost on page refresh.
-    try {
-      if (this.msalApplication.getAllAccounts().length > 0) return true;
-    } catch { }
-    return !!localStorage.getItem('CurrentUser');
+    const user = this.getCurrentUser();
+    return !!(user && (user.token || user.accessToken || (user as any)?.Token || (user as any)?.token));
   }
 
-  async logout(): Promise<void> {
-    localStorage.removeItem('CurrentUser');
-    this.accessToken = null;
-    this.currentUserSubject.next(null);
-    this.isAuthenticatedSubject.next(false);
+  isViewAsSession(): boolean {
+    const user: any = this.getCurrentUser();
+    return user?.isViewAsSession === true || user?.readOnlyViewAs === true;
+  }
 
-    const accounts = this.msalApplication.getAllAccounts();
-    if (accounts.length > 0) {
-      await this.msalApplication.logout({
-        account: accounts[0],
-        onRedirectNavigate: () => false
-      });
+  beginViewAsSession(response: any): void {
+    const current = this.getCurrentUser();
+    if (!current || !response?.token) throw new Error('Unable to start the preview session.');
+
+    // Preserve the subscriber session only for this browser tab.
+    sessionStorage.setItem('DocFlexy.ViewAs.OriginalUser', JSON.stringify(current));
+    sessionStorage.setItem('DocFlexy.ViewAs.EnterpriseId', localStorage.getItem('SelectedEnterpriseId') || '');
+
+    const viewUser: any = {
+      ...current,
+      userid: response.userid,
+      username: response.username,
+      displayName: response.displayName || response.username,
+      emailAddress: response.email,
+      token: response.token,
+      accessToken: response.token,
+      selectedEnterpriseId: response.enterpriseId,
+      selectedEnterprise: response.enterpriseName,
+      isViewAsSession: true,
+      readOnlyViewAs: true,
+      viewedBy: response.viewedBy,
+      viewAsExpiresAt: response.expiration,
+      viewAsDepartmentIds: response.departmentIds || []
+    };
+    localStorage.setItem('CurrentUser', JSON.stringify(viewUser));
+    localStorage.setItem('SelectedEnterpriseId', String(response.enterpriseId));
+    localStorage.setItem('SelectedEnterpriseName', response.enterpriseName || '');
+    this.accessToken = response.token;
+    this.currentUserSubject.next(viewUser);
+    this.isAuthenticatedSubject.next(true);
+    this.enterpriseChangedSubject.next(response.enterpriseName || null);
+  }
+
+  returnFromViewAs(): boolean {
+    const original = sessionStorage.getItem('DocFlexy.ViewAs.OriginalUser');
+    if (!original) return false;
+    try {
+      const user = JSON.parse(original);
+      localStorage.setItem('CurrentUser', JSON.stringify(user));
+      const enterpriseId = sessionStorage.getItem('DocFlexy.ViewAs.EnterpriseId') || user.selectedEnterpriseId || '';
+      if (enterpriseId) localStorage.setItem('SelectedEnterpriseId', enterpriseId);
+      else localStorage.removeItem('SelectedEnterpriseId');
+      if (user.selectedEnterprise) localStorage.setItem('SelectedEnterpriseName', user.selectedEnterprise);
+      sessionStorage.removeItem('DocFlexy.ViewAs.OriginalUser');
+      sessionStorage.removeItem('DocFlexy.ViewAs.EnterpriseId');
+      this.accessToken = user.token || user.accessToken || null;
+      this.currentUserSubject.next(user);
+      this.isAuthenticatedSubject.next(!!this.accessToken);
+      this.enterpriseChangedSubject.next(user.selectedEnterprise || null);
+      return true;
+    } catch {
+      return false;
     }
   }
 
-  getMsalApplication(): PublicClientApplication {
-    return this.msalApplication;
-  }
-
-  private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
+  async logout(): Promise<void> {
+    sessionStorage.removeItem('DocFlexy.ViewAs.OriginalUser');
+    sessionStorage.removeItem('DocFlexy.ViewAs.EnterpriseId');
+    localStorage.removeItem('CurrentUser');
+    localStorage.removeItem('SelectedEnterpriseId');
+    localStorage.removeItem('SelectedEnterpriseName');
+    this.accessToken = null;
+    this.currentUserSubject.next(null);
+    this.isAuthenticatedSubject.next(false);
   }
 }

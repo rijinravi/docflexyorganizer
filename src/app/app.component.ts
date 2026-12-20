@@ -10,19 +10,28 @@ import { filter } from 'rxjs/operators';
   styleUrl: './app.component.css'
 })
 export class AppComponent implements OnInit {
-  title = 'PMWEB';
+  title = 'DocFlexly';
   
   private authService = inject(AuthService);
   private router = inject(Router);
 
   ngOnInit() {
+    const theme = localStorage.getItem('theme');
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
     this.authService.enterpriseChanged$
       .pipe(filter(e => e !== null))
       .subscribe(() => {
         const currentUrl = this.router.url;
-        this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-          this.router.navigate([currentUrl]);
-        });
+        if (!currentUrl.includes('enterprise-selection') && !currentUrl.includes('login') && currentUrl !== '/') {
+          this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+            this.router.navigate([currentUrl]);
+          });
+        }
       });
   }
 }

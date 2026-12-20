@@ -15,7 +15,6 @@ declare global {
   interface Window {
     APP_CONFIG?: {
       apiBaseUrl?: string;
-      userProfileApiHost?: string;
       azureTenantId?: string;
       azureClientId?: string;
       azureRedirectUri?: string;
@@ -34,7 +33,7 @@ const SINGLE_TENANT_CONFIG = {
 
 // Option 2: MULTI-TENANT (any organization can sign in)
 const MULTI_TENANT_CONFIG = {
-  tenantId: 'common',  // Allows any Azure AD organization
+  tenantId: 'common',  // Allows any Azure AD 
 };
 
 // SELECT YOUR TENANT MODE HERE
@@ -120,26 +119,8 @@ export const GRAPH_SCOPES = {
   // Required scopes for user authentication
   authScopes: ['openid', 'profile', 'email', 'offline_access'],
   
-  // User.Read scope to read user profile
-  userRead: ['User.Read'],
-  
-  // Combine all required scopes
-  allScopes: ['openid', 'profile', 'email', 'offline_access', 'User.Read']
-};
-
-/**
- * Microsoft Graph Endpoints
- * API endpoints used to fetch user information
- */
-export const GRAPH_ENDPOINTS = {
-  // Get current user profile information
-  me: 'https://graph.microsoft.com/v1.0/me',
-  
-  // Get user with specific properties
-  meWithSelect: 'https://graph.microsoft.com/v1.0/me?$select=displayName,mail,userPrincipalName,id',
-  
-  // Get organization information
-  organization: 'https://graph.microsoft.com/v1.0/organization'
+  // Authentication scopes only; no Microsoft Graph profile permission is requested.
+  allScopes: ['openid', 'profile', 'email', 'offline_access']
 };
 
 /**

@@ -1,0 +1,104 @@
+<div class="subscription-page">
+  <div class="subscription-card">
+    <div class="topline">
+      <div class="support-menu-wrap">
+        <details class="support-menu">
+          <summary aria-label="Open help and support menu">
+            <span class="menu-symbol" aria-hidden="true">☰</span>
+            <span>Help &amp; Support</span>
+          </summary>
+          <nav class="support-menu-panel" aria-label="Help and support">
+            <a routerLink="/help-support" fragment="tutorials"><span aria-hidden="true">▶</span> Demo &amp; Training</a>
+            <a routerLink="/help-support" fragment="user-guide"><span aria-hidden="true">▤</span> User Guide</a>
+            <a routerLink="/help-support" fragment="faq"><span aria-hidden="true">?</span> Frequently Asked Questions</a>
+            <a href="mailto:info@rijintech.com?subject=DocFlexly%20Support%20Request"><span aria-hidden="true">✉</span> Contact Us</a>
+          </nav>
+        </details>
+        <a class="back-login" routerLink="/login" (click)="clearPendingPaymentState()">← Back to login</a>
+      </div>
+      <span class="brand-wordmark">DocFlexly</span>
+    </div>
+
+    <ng-container *ngIf="!paymentComplete && !recoveryComplete">
+      <h1>Choose your DocFlexly plan</h1>
+      <p class="muted">Secure document management for your organization.</p>
+      <p class="muted" *ngIf="isDevelopmentMode" style="font-size:12px">Development environment: test plans may be displayed.</p>
+
+      <div class="form-row">
+        <label>Email address</label>
+        <div class="email-row">
+          <input type="email" [formControl]="emailForm.controls.email" placeholder="you@company.com">
+          <button type="button" (click)="checkEmail()" [disabled]="busy">{{busy?'Checking…':'Validate email'}}</button>
+        </div>
+        <div class="recovery-row">
+          <button type="button" class="resend" (click)="recoverPaidSubscription()" [disabled]="busy">Already paid? Recover payment</button>
+        </div>
+        <small *ngIf="emailForm.controls.email.invalid && emailForm.controls.email.touched">Enter a valid email address.</small>
+      </div>
+
+      <div class="form-row" *ngIf="otpSent && !emailChecked">
+        <label>Email verification code</label>
+        <div class="email-row">
+          <input [value]="otp" (input)="otp=$any($event.target).value" placeholder="6-digit code">
+          <button type="button" (click)="verifyOtp()" [disabled]="busy">Verify code</button>
+          <button type="button" class="resend" (click)="resendOtp()" [disabled]="busy">Resend code</button>
+        </div>
+      </div>
+
+      <div class="plans">
+        <button type="button" class="plan" *ngFor="let p of plans"
+                [class.selected]="selectedPlan===p.code" [disabled]="!emailChecked"
+                (click)="selectedPlan=p.code">
+          <strong>{{p.name}} <small *ngIf="p.code === 'DEV10MB'">DEV ONLY</small></strong><b>{{p.storageMb ? (p.storageMb + ' MB') : (p.storageGb + ' GB')}}</b>
+          <span>₹{{p.amountPaise/100 | number:'1.0-0'}} / month</span>
+        </button>
+      </div>
+
+      <div class="total" *ngIf="selected">
+        <span>Monthly plan total</span>
+        <strong>₹{{total | number:'1.0-2'}} <small>+ applicable GST</small></strong>
+      </div>
+      <button class="primary" type="button" (click)="pay()" [disabled]="busy||!emailChecked||!selected">
+        {{busy?'Please wait…':'Continue to secure payment'}}
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="paymentComplete">
+      <h1>Request your enterprise</h1>
+      <p class="muted">Payment is verified. Submit your organization details for manual approval.</p>
+      <form [formGroup]="enterpriseForm" (ngSubmit)="submitEnterprise()">
+        <div class="form-row"><label>Enterprise name *</label><input formControlName="enterpriseName"></div>
+        <div class="form-row"><label>Address</label><input formControlName="addressLine1"></div>
+        <div class="two">
+          <div class="form-row"><label>City</label><input formControlName="city"></div>
+          <div class="form-row"><label>State</label><input formControlName="state"></div>
+        </div>
+        <div class="two">
+          <div class="form-row"><label>PIN code</label><input formControlName="zip"></div>
+          <div class="form-row"><label>Phone</label><input formControlName="phone"></div>
+        </div>
+        <button class="primary" [disabled]="busy">{{busy?'Submitting…':'Submit enterprise request'}}</button>
+      </form>
+    </ng-container>
+
+    <ng-container *ngIf="recoveryComplete">
+      <div class="recovery-status" [class.account-active]="recoveryStatus==='active'">
+        <div class="status-icon" aria-hidden="true">{{recoveryStatus==='active'?'✓':'✓'}}</div>
+        <p class="eyebrow">{{recoveryStatus==='active'?'ACCOUNT ACTIVE':'PAYMENT RECOVERED'}}</p>
+        <h1>{{recoveryStatus==='active'?'Your enterprise is ready':'Your request is submitted'}}</h1>
+        <p class="muted" *ngIf="recoveryStatus==='active'">
+          Your enterprise account is active. Sign in to continue to DocFlexly.
+        </p>
+        <p class="muted" *ngIf="recoveryStatus!=='active'">
+          Your payment is verified and your enterprise request has already been submitted.
+          We will notify you when the review is complete. You do not need to submit it again.
+        </p>
+        <a class="primary status-link" routerLink="/login">Go to login</a>
+      </div>
+    </ng-container>
+
+    <div class="error" *ngIf="error">{{error}}</div>
+    <div class="success" *ngIf="message && !recoveryComplete">{{message}}</div>
+    <p class="foot" *ngIf="!recoveryComplete">Already have an account? <a routerLink="/login">Sign in</a></p>
+  </div>
+</div>

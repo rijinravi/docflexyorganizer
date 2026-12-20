@@ -1,0 +1,2 @@
+1.⁠ ⁠Update the Edit appointment screen to include the patient's Info data
+2. On the Appointment schedule screen, we need an option for Remove Appointment Slot too

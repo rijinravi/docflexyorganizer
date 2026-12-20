@@ -1,0 +1,76 @@
+<main class="help-page">
+  <header class="help-topbar">
+    <a class="brand" routerLink="/subscribe" aria-label="DocFlexly subscription page"><span class="brand-mark">D</span><span>DocFlexly</span></a>
+    <a class="back-link" routerLink="/subscribe">← Back to subscription</a>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">DocFlexly SUPPORT</p>
+      <h1>Learn DocFlexly, step by step.</h1>
+      <p class="hero-description">Explore short walkthroughs, learn the key features and find answers to common questions. Our support team is here when you need help.</p>
+      <div class="hero-actions">
+        <a class="primary-link" href="#tutorials">Explore tutorials <span aria-hidden="true">→</span></a>
+        <a class="secondary-link" href="mailto:info@rijintech.com?subject=DocFlexly%20Support%20Request">Contact support</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-window">
+        <div class="art-window-bar"><i></i><i></i><i></i><span>DocFlexly Workspace</span></div>
+        <div class="art-content">
+          <div class="art-sidebar"><b></b><i></i><i></i><i></i></div>
+          <div class="art-main"><div class="art-line"></div><div class="art-line short"></div><div class="art-folder-row"><span>▰</span><span>▰</span><span>▰</span></div><div class="art-doc"></div></div>
+        </div>
+      </div>
+      <div class="play-orb">▶</div>
+    </div>
+  </section>
+
+  <section id="tutorials" class="section-block">
+    <div class="section-heading">
+      <div><p class="eyebrow">VIDEO LIBRARY</p><h2>Demo &amp; Training</h2><p>Follow the tutorials in order, or jump directly to the feature you need.</p></div>
+      <span class="count-pill">5 learning modules</span>
+    </div>
+    <div class="tutorial-grid">
+      <article class="tutorial-card" *ngFor="let tutorial of tutorials">
+        <div class="video-placeholder">
+          <span class="video-number">{{ tutorial.number }}</span>
+          <span class="play-button" aria-hidden="true">▶</span>
+          <span class="coming-soon">VIDEO COMING SOON</span>
+        </div>
+        <div class="tutorial-content">
+          <span class="module-label">{{ tutorial.duration }}</span>
+          <h3>{{ tutorial.title }}</h3>
+          <p>{{ tutorial.description }}</p>
+          <ul><li *ngFor="let topic of tutorial.topics">{{ topic }}</li></ul>
+          <div class="tutorial-footer"><span><span aria-hidden="true">◷</span> Video will be added</span><span class="placeholder-link">Watch tutorial <span aria-hidden="true">→</span></span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="user-guide" class="guide-section">
+    <div class="guide-icon" aria-hidden="true">▤</div>
+    <div class="guide-copy"><p class="eyebrow">QUICK REFERENCE</p><h2>User Guide</h2><p>We are preparing the DocFlexly user guide. The video tutorials above will be available here as recordings are added.</p></div>
+    <span class="coming-soon-pill">Coming soon</span>
+  </section>
+
+  <section id="faq" class="section-block faq-block">
+    <div class="section-heading"><div><p class="eyebrow">HELP CENTER</p><h2>Frequently Asked Questions</h2><p>Quick answers to common onboarding and workspace questions.</p></div></div>
+    <div class="faq-list">
+      <details class="faq-item" *ngFor="let faq of faqs">
+        <summary>{{ faq.question }}<span aria-hidden="true">+</span></summary>
+        <p>{{ faq.answer }}</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="contact-panel">
+    <div class="contact-icon" aria-hidden="true">✉</div>
+    <div class="contact-copy"><p class="eyebrow">WE’RE HERE TO HELP</p><h2>Still have a question?</h2><p>Send our support team a message and we’ll help you find the right answer.</p></div>
+    <a class="contact-button" href="mailto:info@rijintech.com?subject=DocFlexly%20Support%20Request">Email support <span aria-hidden="true">→</span></a>
+    <span class="support-address">{{ supportEmail }}</span>
+  </section>
+
+  <footer class="help-footer"><span>© {{ currentYear }} DocFlexly. All rights reserved.</span><a href="mailto:info@rijintech.com">Contact support</a></footer>
+</main>

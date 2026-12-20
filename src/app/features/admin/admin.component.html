@@ -1,0 +1,196 @@
+<ng-container *ngIf="isSuperAdmin; else noAdminAccess">
+<main class="admin-page">
+  <header class="page-heading">
+    <div>
+      <div class="eyebrow">DocFlexly CONTROL CENTER</div>
+      <h1>Administration</h1>
+      <p>Manage enterprises, departments and user access.</p>
+    </div>
+    <div class="flex gap-2"><button class="primary-btn" type="button" (click)="showEnterpriseForm = !showEnterpriseForm">＋ Add enterprise</button></div>
+  </header>
+
+  <div class="notice error" *ngIf="error">{{ error }}</div>
+  <div class="notice success" *ngIf="success">{{ success }}</div>
+
+  <section class="create-panel" *ngIf="showEnterpriseForm">
+    <h2>New enterprise</h2>
+    <div class="form-grid">
+      <label>Enterprise name<input [(ngModel)]="enterpriseName" placeholder="Enterprise name" /></label>
+      <label>Email address<input [(ngModel)]="enterpriseEmail" type="email" placeholder="admin@company.com" /></label>
+      <label>Primary city<input [(ngModel)]="enterpriseCity" placeholder="City" /></label>
+    </div>
+    <div class="form-actions">
+      <button class="secondary-btn" type="button" (click)="showEnterpriseForm = false">Cancel</button>
+      <button class="primary-btn" type="button" [disabled]="saving || !enterpriseName.trim()" (click)="createEnterprise()">Create enterprise</button>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <aside class="enterprise-panel">
+      <div class="section-title">
+        <div><h2>Enterprises</h2><small>{{ enterprises.length }} available</small></div>
+      </div>
+      <div class="loading" *ngIf="loading">Loading enterprises…</div>
+      <button type="button" class="enterprise-row" *ngFor="let ent of enterprises"
+        [class.selected]="selectedEnterpriseId === ent.EnterPriseID"
+        (click)="selectEnterprise(ent.EnterPriseID)">
+        <span class="enterprise-avatar"><i class="pi pi-building"></i></span>
+        <span class="entity-copy"><strong>{{ ent.EnterpriseName }}</strong><small>{{ ent.PrimaryCity || 'Enterprise' }} · {{ (ent.TotalStorageMB || 0) | number:'1.2-2' }} MB used · {{ ent.DocumentCount || 0 }} files</small></span>
+        <i class="pi pi-chevron-right"></i>
+      </button>
+      <div class="empty" *ngIf="!loading && !enterprises.length">No enterprises created yet.</div>
+    </aside>
+
+    <section class="details-panel" *ngIf="selectedEnterpriseId; else chooseEnterprise">
+      <div class="section-title enterprise-heading">
+        <div>
+          <div class="eyebrow">SELECTED ENTERPRISE</div>
+          <h2>{{ selectedEnterpriseName }}</h2>
+          <small>Enterprise ID: {{ selectedEnterpriseId }}</small>
+        </div>
+        <button type="button" class="primary-btn" (click)="showDepartmentForm = !showDepartmentForm">＋ Add department</button>
+      </div>
+
+      <div class="create-panel compact" *ngIf="showDepartmentForm">
+        <h3>Create department</h3>
+        <div class="inline-form">
+          <input [(ngModel)]="departmentName" placeholder="Department name" />
+          <input aria-label="Department color" type="color" [(ngModel)]="departmentColor" />
+          <button type="button" class="primary-btn" [disabled]="saving || !departmentName.trim()" (click)="createDepartment()">Save</button>
+        </div>
+      </div>
+
+      <div class="department-list">
+        <div class="section-title">
+          <div><h3>Departments</h3><small>Select a department to manage its users.</small></div>
+        </div>
+
+        <div class="loading" *ngIf="departmentsLoading">Loading departments…</div>
+        <button type="button" class="department-row" *ngFor="let dep of departments"
+          [class.selected]="selectedDepartmentId === dep.DepartmenId"
+          (click)="selectDepartment(dep.DepartmenId)">
+          <span class="color-dot" [style.background]="dep.DepartmentColor || '#00878a'"></span>
+          <span class="entity-copy"><strong>{{ dep.DepartmentName }}</strong><small>Department #{{ dep.DepartmenId }} · {{ (dep.TotalStorageMB || 0) | number:'1.2-2' }} MB used · {{ dep.DocumentCount || 0 }} files</small></span>
+          <i class="pi pi-chevron-right"></i>
+        </button>
+        <div class="empty" *ngIf="!departmentsLoading && !departments.length">
+          No departments in this enterprise. Add your first department.
+        </div>
+      </div>
+
+      <section class="user-panel">
+        <div class="section-title">
+          <div>
+            <h3>{{ selectedDepartmentId ? 'Department users' : 'Enterprise users' }}</h3>
+            <small>{{ selectedDepartmentId ? 'Access to the selected department' : 'Users linked to this enterprise' }}</small>
+          </div>
+          <div class="user-actions" *ngIf="!selectedDepartmentId">
+            <span class="count-pill">{{ enterpriseUsers.length }} accounts</span>
+            <button type="button" class="primary-btn" (click)="showUserForm = !showUserForm">
+              {{ showUserForm ? 'Close' : '＋ Add user' }}
+            </button>
+          </div>
+          <span class="count-pill" *ngIf="selectedDepartmentId">{{ departmentUsers.length }} users</span>
+        </div>
+
+        <section class="create-panel compact user-create-panel" *ngIf="showUserForm && !selectedDepartmentId">
+          <h3>Create a new login account</h3>
+          <p class="form-help">The account will be created and linked to {{ selectedEnterpriseName }}. Department access must be granted separately.</p>
+          <div class="form-grid user-form-grid">
+            <label>Username
+              <input [(ngModel)]="newUsername" name="newUsername" autocomplete="off" placeholder="username or login name" />
+            </label>
+            <label>Email address
+              <input [(ngModel)]="newUserEmail" name="newUserEmail" type="email" autocomplete="off" placeholder="user@company.com" />
+            </label>
+            <label>Password
+              <input [(ngModel)]="newUserPassword" name="newUserPassword" type="password" autocomplete="new-password" placeholder="Create a strong password" [attr.aria-invalid]="newUserPassword.length > 0 && !passwordMeetsPolicy" />
+            </label>
+            <label>Confirm password
+              <input [(ngModel)]="confirmUserPassword" name="confirmUserPassword" type="password" autocomplete="new-password" placeholder="Re-enter password" [attr.aria-invalid]="confirmUserPassword.length > 0 && !passwordsMatch" />
+            </label>
+            <div class="password-rules" aria-live="polite">
+              <strong>Password must contain:</strong>
+              <span [class.met]="passwordRequirements.minLength"><i class="pi" [ngClass]="passwordRequirements.minLength ? 'pi-check-circle' : 'pi-circle' "></i> At least 8 characters</span>
+              <span [class.met]="passwordRequirements.uppercase"><i class="pi" [ngClass]="passwordRequirements.uppercase ? 'pi-check-circle' : 'pi-circle'"></i> One uppercase letter (A–Z)</span>
+              <span [class.met]="passwordRequirements.lowercase"><i class="pi" [ngClass]="passwordRequirements.lowercase ? 'pi-check-circle' : 'pi-circle'"></i> One lowercase letter (a–z)</span>
+              <span [class.met]="passwordRequirements.number"><i class="pi" [ngClass]="passwordRequirements.number ? 'pi-check-circle' : 'pi-circle'"></i> One number (0–9)</span>
+              <span [class.met]="passwordRequirements.special"><i class="pi" [ngClass]="passwordRequirements.special ? 'pi-check-circle' : 'pi-circle'"></i> One special character (e.g. !&#64;#$%)</span>
+            </div>
+            <div class="password-match" *ngIf="confirmUserPassword">
+              <span [class.met]="passwordsMatch"><i class="pi" [ngClass]="passwordsMatch ? 'pi-check-circle' : 'pi-times-circle'"></i> {{ passwordsMatch ? 'Passwords match' : 'Passwords do not match' }}</span>
+            </div>
+            <label>Mobile number
+              <input [(ngModel)]="newUserMobileNumber" name="newUserMobileNumber" type="tel" inputmode="tel" maxlength="30" placeholder="Mobile number" />
+            </label>
+            <label class="checkbox-field">
+              <span>Special user / administrator</span>
+              <span class="checkbox-control"><input [(ngModel)]="newUserIsSpecialUser" name="newUserIsSpecialUser" type="checkbox" /> Grant special-user permissions</span>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="secondary-btn" (click)="resetNewUserForm()">Cancel</button>
+            <button type="button" class="primary-btn"
+              [disabled]="saving || !newUsername.trim() || !newUserEmail.trim() || !passwordMeetsPolicy || !passwordsMatch"
+              (click)="createAndLinkEnterpriseUser()">
+              {{ saving ? 'Creating…' : 'Create & link user' }}
+            </button>
+          </div>
+        </section>
+
+        <div class="existing-users-note" *ngIf="!selectedDepartmentId">
+          Existing active login accounts are listed below. Select Link beside an account to add it to this enterprise.
+        </div>
+
+        <input class="search-input" [(ngModel)]="userFilter" placeholder="Search users by name or email…" />
+        <div class="loading" *ngIf="usersLoading">Loading users…</div>
+
+        <div class="user-list" *ngIf="!selectedDepartmentId && !usersLoading">
+          <div class="user-row" *ngFor="let user of filteredEnterpriseUsers">
+            <span class="user-avatar"><i class="pi pi-user"></i></span>
+            <span class="entity-copy"><strong>{{ user.Username }}</strong><small>{{ user.EmailAddress || 'No email address' }}<ng-container *ngIf="user.MobileNumber"> · {{ user.MobileNumber }}</ng-container><ng-container *ngIf="user.IsSpecialUser"> · Special user</ng-container></small></span>
+            <span class="status" [class.linked]="user.IsLinked">{{ user.IsLinked ? 'Linked' : 'Not linked' }}</span>
+            <button type="button" class="link-btn" [class.unlink]="user.IsLinked" (click)="toggleEnterpriseUser(user)">
+              {{ user.IsLinked ? 'Unlink' : 'Link' }}
+            </button>
+          </div>
+          <div class="empty" *ngIf="!filteredEnterpriseUsers.length">No users found.</div>
+        </div>
+
+        <div class="user-list" *ngIf="selectedDepartmentId && !usersLoading">
+          <div class="user-row" *ngFor="let user of filteredDepartmentUsers">
+            <span class="user-avatar"><i class="pi pi-user"></i></span>
+            <span class="entity-copy"><strong>{{ user.Username }}</strong><small>{{ user.EmailAddress || 'No email address' }}<ng-container *ngIf="user.MobileNumber"> · {{ user.MobileNumber }}</ng-container><ng-container *ngIf="user.IsSpecialUser"> · Special user</ng-container></small></span>
+            <span class="status" [class.linked]="user.IsLinked">{{ user.IsLinked ? 'Linked' : 'Not linked' }}</span>
+            <button type="button" class="link-btn" [class.unlink]="user.IsLinked" (click)="toggleDepartmentUser(user)">
+              {{ user.IsLinked ? 'Unlink' : 'Link' }}
+            </button>
+          </div>
+          <div class="empty" *ngIf="!filteredDepartmentUsers.length">No users found.</div>
+        </div>
+
+        <p class="hint">Linking a user grants access at this level. Unlinking deactivates the assignment without deleting its history. Unlinking an enterprise also deactivates that user's department assignments within the enterprise.</p>
+      </section>
+    </section>
+
+    <ng-template #chooseEnterprise>
+      <section class="details-panel empty-state">
+        <i class="pi pi-building"></i>
+        <h2>Select an enterprise</h2>
+        <p>Choose an enterprise to manage its departments and user access.</p>
+      </section>
+    </ng-template>
+  </div>
+</main>
+</ng-container>
+
+<ng-template #noAdminAccess>
+  <main class="admin-page">
+    <section class="details-panel empty-state">
+      <i class="pi pi-lock"></i>
+      <h1>Organisation management restricted</h1>
+      <p>Only the designated Super Admin can manage enterprises, departments and user assignments.</p>
+      <a routerLink="/subscription-admin" class="primary-btn">Open approval requests</a>
+    </section>
+  </main>
+</ng-template>

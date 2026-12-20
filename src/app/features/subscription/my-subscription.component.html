@@ -1,0 +1,72 @@
+<main class="subscription-wrap">
+  <section class="subscription-panel">
+    <h1>My Subscription</h1>
+    <p class="muted">Manage your DocFlexly plan, renew access or upgrade your storage allowance.</p>
+
+    <div *ngIf="loading" class="notice">Loading subscription details…</div>
+    <ng-container *ngIf="!loading && subscription">
+      <div class="current-plan">
+        <div class="plan-heading">
+          <div>
+            <span class="eyebrow">CURRENT SUBSCRIPTION</span>
+            <h2>{{ subscription.planCode }}</h2>
+            <p>{{ subscription.enterpriseName }}</p>
+          </div>
+          <span class="status">{{ statusLabel }}</span>
+        </div>
+        <div class="details">
+          <div><small>Storage allowance</small><strong>{{ subscription.storageMb ? (subscription.storageMb + ' MB') : (subscription.storageGb + ' GB') }}</strong></div>
+          <div><small>Current price</small><strong>₹{{ subscription.amountPaise / 100 | number:'1.0-0' }}</strong></div>
+          <div><small>Valid until</small><strong>{{ expiryLabel }}</strong></div>
+        </div>
+        <div class="scheduled-downgrade" *ngIf="subscription.pendingPlanCode">
+          <div>
+            <strong>Downgrade scheduled: {{ subscription.pendingPlanCode }}</strong>
+            <span>Effective {{ subscription.pendingPlanEffectiveUtc | date:'mediumDate' }}. Your current plan remains active until then.</span>
+          </div>
+          <button type="button" class="cancel-downgrade" (click)="cancelDowngrade()" [disabled]="paying">
+            Cancel downgrade
+          </button>
+        </div>
+      </div>
+
+      <h3>Renew or change plan</h3>
+      <p class="muted small">Choose the plan you want for the next 30-day period. Your existing documents, departments and account remain unchanged.</p>
+      <div class="plans">
+        <button type="button" *ngFor="let plan of plans" class="plan-option"
+          [class.selected]="selectedPlan === plan.code" (click)="selectedPlan = plan.code">
+          <strong>{{ plan.name }}</strong>
+          <b>{{ plan.storageMb ? (plan.storageMb + ' MB') : (plan.storageGb + ' GB') }}</b>
+          <span>₹{{ plan.amountPaise / 100 | number:'1.0-0' }} / 30 days</span>
+          <small *ngIf="plan.code === subscription.planCode">Current plan</small>
+        </button>
+      </div>
+      <div class="payment-row" *ngIf="selected">
+        <span>Amount payable</span>
+        <strong>₹{{ selected.amountPaise / 100 | number:'1.0-0' }}</strong>
+      </div>
+      <button class="primary" type="button" (click)="renew()" [disabled]="paying || !selected">
+        {{ paying ? 'Processing…' : (isDowngradeSelected ? 'Schedule Downgrade' : (selectedPlan === subscription.planCode ? 'Renew Plan' : 'Upgrade Plan')) }}
+      </button>
+    </ng-container>
+
+    <div class="notice error" *ngIf="error">{{ error }}</div>
+    <div class="notice success" *ngIf="message">{{ message }}</div>
+    <div class="history" *ngIf="subscription?.payments?.length">
+      <h3>Recent payments</h3>
+      <div class="payment-item" *ngFor="let p of subscription.payments">
+        <div class="payment-description">
+          <strong>Subscription payment</strong>
+          <span>{{ p.createdUtc ? (p.createdUtc | date:'mediumDate') : 'Date unavailable' }}</span>
+          <small [class.payment-paid]="p.status?.toLowerCase() === 'captured' || p.status?.toLowerCase() === 'paid'">
+            {{ p.status?.toLowerCase() === 'captured' ? 'Paid' : p.status }}
+          </small>
+        </div>
+        <strong class="payment-amount" *ngIf="p.amountPaise > 0; else amountUnavailable">
+          ₹{{ p.amountPaise / 100 | number:'1.0-0' }}
+        </strong>
+        <ng-template #amountUnavailable><span class="payment-muted">Amount unavailable</span></ng-template>
+      </div>
+    </div>
+  </section>
+</main>

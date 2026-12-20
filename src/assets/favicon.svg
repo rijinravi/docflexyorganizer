@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" fill="none">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .back-sheet { fill: #ffffff; fill-opacity: 0.35; }
+      .mid-sheet { fill: #ffffff; fill-opacity: 0.65; }
+      .front-sheet { fill: #ffffff; }
+    }
+  </style>
+  <!-- Back sheet -->
+  <rect class="back-sheet" x="6" y="14" width="24" height="26" rx="4" fill="#0d6a80" fill-opacity="0.35"/>
+  <!-- Middle sheet -->
+  <rect class="mid-sheet" x="11" y="10" width="24" height="26" rx="4" fill="#0985a3" fill-opacity="0.75"/>
+  <!-- Front sheet -->
+  <rect class="front-sheet" x="16" y="6" width="24" height="26" rx="4" fill="#0faecf"/>
+  <!-- Circle Badge -->
+  <circle cx="32" cy="30" r="11" fill="#0db1d4" stroke="#ffffff" stroke-width="2.5"/>
+  <!-- Arrow -->
+  <path d="M27 25L34 32M34 32V26M34 32H28" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

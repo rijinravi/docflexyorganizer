@@ -2,7 +2,7 @@
        [class.collapsed]="collapsed">
 
   <!-- Brand bar -->
-  <div class="brand-bar flex items-center h-[42px] px-3.5 flex-shrink-0 bg-[var(--me-header-bar)]"
+  <div class="brand-bar flex items-center h-[42px] px-3.5 flex-shrink-0 bg-[var(--me-sidebar-brand-bg,var(--me-header-bar))]"
        [class.justify-between]="!collapsed"
        [class.justify-center]="collapsed">
     @if (!collapsed) {
@@ -22,24 +22,46 @@
     }
   </div>
 
+  <!-- Department navigation is intentionally unavailable to Special Users. -->
+  @if (!isSpecialUser) {
   <!-- Navigation -->
   <nav class="sidebar-nav flex-1 py-2 overflow-y-auto overflow-x-hidden" aria-label="Main navigation">
     <ul class="list-none m-0 p-0">
-      @for (item of navItems; track item.route) {
-        <li class="nav-item flex items-center py-2.5 text-[0.929rem] font-medium select-none cursor-pointer transition-colors duration-150"
-            [class.px-4]="!collapsed"
-            [class.justify-center]="collapsed"
-            [class.active]="isActive(item.route)"
-            (click)="navigate(item.route)"
-            [attr.aria-current]="isActive(item.route) ? 'page' : null"
-            [title]="collapsed ? item.label : ''">
-          <i [class]="item.icon" class="text-[0.9rem] w-4 text-center flex-shrink-0" aria-hidden="true"></i>
-          @if (!collapsed) {
-            <span class="nav-label truncate">{{ item.label }}</span>
-          }
+      
+      <!-- Enterprise parent section -->
+      <li class="nav-item flex items-center py-2.5 text-[0.929rem] font-bold select-none cursor-pointer transition-colors duration-150"
+          [class.px-4]="!collapsed"
+          [class.justify-center]="collapsed"
+          (click)="loadDepartments()"
+          [title]="collapsed ? selectedEnterprise : ''">
+        <i class="pi pi-building text-[0.9rem] w-4 text-center flex-shrink-0" aria-hidden="true"></i>
+        @if (!collapsed) {
+          <span class="nav-label truncate ml-2 flex-1 text-white">{{ selectedEnterprise }}</span>
+          <i class="pi text-white" [ngClass]="isDepartmentsExpanded ? 'pi-chevron-up' : 'pi-chevron-down'" style="font-size: 0.8rem;"></i>
+        }
+      </li>
+
+      <!-- Departments Sub-Navigation -->
+      @if (isDepartmentsExpanded && !collapsed) {
+        <li class="mb-2">
+          <ul class="list-none m-0 p-0">
+            @for (dept of departments; track dept.DepartmentId) {
+              <li class="nav-item flex items-center py-2 pl-8 pr-4 text-[0.85rem] font-medium text-white/90 hover:text-white cursor-pointer transition-colors duration-150"
+                  [class.active]="isActive('/dashboard/' + dept.DepartmentId)"
+                  (click)="navigate('/dashboard/' + dept.DepartmentId)">
+                <div class="w-2 h-2 rounded-full mr-2" [style.backgroundColor]="dept.DepartmentColor"></div>
+                <span class="truncate">{{ dept.DepartmentName }}</span>
+              </li>
+            }
+          </ul>
         </li>
+      } @else if (isDepartmentsExpanded && collapsed) {
+         <li class="mb-2"></li>
+      } @else {
+         <li class="mb-2"></li>
       }
     </ul>
   </nav>
 
+  }
 </aside>

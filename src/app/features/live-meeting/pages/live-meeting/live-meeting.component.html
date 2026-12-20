@@ -1,0 +1,399 @@
+<div class="w-full h-full flex flex-col overflow-hidden bg-gray-50 px-5 lg:px-6">
+
+  <!-- ================================================= -->
+  <!-- PAGE HEADER -->
+  <!-- ================================================= -->
+
+  <div class="w-full h-[54px] shrink-0 flex items-center">
+
+    <div class="flex items-center gap-3">
+
+      <!-- <button
+        type="button"
+        class="w-9 h-9 flex items-center justify-center
+               bg-white border border-gray-200 rounded-lg
+               hover:bg-gray-100 transition-colors"
+        (click)="goBack()"
+        title="Back">
+
+        <i class="pi pi-arrow-left text-gray-500"></i>
+
+      </button> -->
+
+      <div>
+
+        <div class="flex items-center gap-2">
+
+          <h1 class="text-xl font-semibold text-gray-900">
+            Meetings
+          </h1>
+
+          <!-- <span class="text-gray-300">|</span>
+
+          <span class="text-sm text-gray-500">
+            {{ enterpriseName }}
+          </span> -->
+
+        </div>
+
+        <p class="text-xs text-gray-500 mt-0.5">
+          Watch recorded meetings and discussions
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- MAIN CONTENT -->
+  <!-- ================================================= -->
+
+  <div
+    class="w-full flex-1 min-h-0
+           grid grid-cols-1
+           lg:grid-cols-[270px_minmax(0,1fr)]
+           gap-4 pb-3">
+
+
+    <!-- =============================================== -->
+    <!-- MEETING LIST -->
+    <!-- =============================================== -->
+
+    <div class="w-full min-h-0">
+
+      <div
+        class="w-full h-full
+               bg-white
+               border border-gray-200
+               rounded-xl
+               overflow-hidden
+               flex flex-col">
+
+        <!-- List Header -->
+        <div
+          class="h-[46px] shrink-0
+                 px-4
+                 border-b border-gray-100
+                 flex items-center justify-between">
+
+          <div class="flex items-center gap-2">
+
+            <i class="pi pi-video text-cyan-600 text-sm"></i>
+
+            <span class="text-sm font-semibold text-gray-800">
+              Meetings
+            </span>
+
+          </div>
+
+          <span
+            class="text-xs font-medium
+                   bg-gray-100
+                   text-gray-500
+                   px-2 py-0.5
+                   rounded-full">
+
+            {{ meetings.length }}
+
+          </span>
+
+        </div>
+
+
+        <!-- Meeting List -->
+        <div
+          *ngIf="!loading && !error && meetings.length > 0"
+          class="flex-1 min-h-0 overflow-y-auto">
+
+          <button
+            *ngFor="let item of meetings"
+            type="button"
+            class="w-full text-left
+                   px-3 py-3
+                   flex items-center gap-3
+                   border-b border-gray-100
+                   transition-colors
+                   hover:bg-gray-50"
+            [class.bg-cyan-50]="selectedMeeting?.Id === item.Id"
+            [class.border-l-2]="selectedMeeting?.Id === item.Id"
+            [class.border-l-cyan-600]="selectedMeeting?.Id === item.Id"
+            (click)="selectMeeting(item)">
+
+            <!-- Icon -->
+            <div
+              class="w-10 h-10 shrink-0
+                     rounded-lg
+                     bg-gray-100
+                     flex items-center justify-center"
+              [class.bg-cyan-600]="selectedMeeting?.Id === item.Id">
+
+              <i
+                class="pi pi-video text-sm"
+                [class.text-white]="selectedMeeting?.Id === item.Id"
+                [class.text-gray-500]="selectedMeeting?.Id !== item.Id">
+              </i>
+
+            </div>
+
+
+            <!-- Details -->
+            <div class="min-w-0 flex-1">
+
+              <div
+                class="text-sm font-semibold truncate"
+                [class.text-cyan-700]="selectedMeeting?.Id === item.Id"
+                [class.text-gray-800]="selectedMeeting?.Id !== item.Id">
+
+                {{ item.Title }}
+
+              </div>
+
+              <div
+                class="flex items-center gap-1
+                       mt-1
+                       text-xs text-gray-400">
+
+                <i class="pi pi-calendar text-[10px]"></i>
+
+                <span>
+                  {{ item.MeetingDate | date:'dd MMM yyyy' }}
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <!-- Arrow -->
+            <i
+              *ngIf="selectedMeeting?.Id === item.Id"
+              class="pi pi-chevron-right
+                     text-cyan-600 text-xs">
+            </i>
+
+          </button>
+
+        </div>
+
+
+        <!-- Loading -->
+        <div
+          *ngIf="loading"
+          class="flex-1 flex items-center justify-center">
+
+          <i class="pi pi-spin pi-spinner text-cyan-600 text-xl"></i>
+
+        </div>
+
+
+        <!-- Error -->
+        <div
+          *ngIf="!loading && error"
+          class="flex-1 flex items-center justify-center">
+
+          <div class="text-center">
+
+            <i class="pi pi-exclamation-circle text-red-500 text-xl"></i>
+
+            <p class="text-xs text-gray-500 mt-2">
+              Unable to load meetings.
+            </p>
+
+            <button
+              type="button"
+              class="text-xs text-cyan-600 mt-2"
+              (click)="loadMeeting()">
+
+              Try Again
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- No Meetings -->
+        <div
+          *ngIf="!loading && !error && meetings.length === 0"
+          class="flex-1 flex items-center justify-center">
+
+          <div class="text-center">
+
+            <i class="pi pi-video text-gray-300 text-2xl"></i>
+
+            <p class="text-xs text-gray-500 mt-2">
+              No meetings available.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =============================================== -->
+    <!-- VIDEO AREA -->
+    <!-- =============================================== -->
+
+    <div class="w-full min-w-0 min-h-0">
+
+      <div
+        class="w-full h-full
+               flex flex-col
+               min-h-0">
+
+
+        <!-- VIDEO -->
+        <div
+          class="w-full flex-1 min-h-0
+                 bg-black
+                 rounded-xl
+                 overflow-hidden">
+
+          <video
+            #videoPlayer
+            *ngIf="selectedMeeting"
+            class="w-full h-full
+                   object-contain
+                   bg-black"
+            controls
+            preload="metadata">
+
+            <source
+              [src]="selectedMeeting.VideoUrl"
+              type="video/mp4">
+
+            Your browser does not support HTML5 video.
+
+          </video>
+
+
+          <!-- No Meeting -->
+          <div
+            *ngIf="!selectedMeeting"
+            class="w-full h-full
+                   flex items-center justify-center
+                   bg-gray-900">
+
+            <div class="text-center text-gray-400">
+
+              <i class="pi pi-video text-4xl"></i>
+
+              <p class="text-sm mt-3">
+                Select a meeting to watch the recording.
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- =========================================== -->
+        <!-- MEETING DETAILS -->
+        <!-- =========================================== -->
+
+        <div
+          *ngIf="selectedMeeting"
+          class="w-full shrink-0
+                 mt-2
+                 bg-white
+                 border border-gray-100
+                 rounded-xl
+                 px-5 py-3">
+
+          <div
+            class="flex items-center
+                   justify-between
+                   gap-4">
+
+            <!-- Title -->
+            <div class="min-w-0">
+
+              <div
+                class="text-[10px]
+                       font-semibold
+                       uppercase
+                       tracking-wide
+                       text-cyan-600">
+
+                NOW PLAYING
+
+              </div>
+
+              <h2
+                class="text-base
+                       font-semibold
+                       text-gray-900
+                       truncate">
+
+                {{ selectedMeeting.Title }}
+
+              </h2>
+
+              <p
+                class="text-xs
+                       text-gray-500
+                       truncate
+                       mt-0.5">
+
+                {{ selectedMeeting.Description }}
+
+              </p>
+
+            </div>
+
+
+            <!-- Date / Time -->
+            <div
+              class="flex items-center
+                     gap-2
+                     shrink-0">
+
+              <span
+                class="text-xs
+                       bg-gray-50
+                       text-gray-600
+                       px-2.5 py-1.5
+                       rounded-lg">
+
+                <i class="pi pi-calendar text-cyan-600 mr-1"></i>
+
+                {{ selectedMeeting.MeetingDate | date:'dd MMM yyyy' }}
+
+              </span>
+
+              <span
+                class="text-xs
+                       bg-gray-50
+                       text-gray-600
+                       px-2.5 py-1.5
+                       rounded-lg">
+
+                <i class="pi pi-clock text-cyan-600 mr-1"></i>
+
+                {{ selectedMeeting.MeetingDate | date:'hh:mm a' }}
+
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

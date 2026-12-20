@@ -38,7 +38,10 @@ export const appConfig: ApplicationConfig = {
     providePrimeNG({
       theme: {
         preset: MedEvolveTheme,
-        options: { darkModeSelector: false }
+        options: { darkModeSelector: '.dark' }
+      },
+      overlayOptions: {
+        appendTo: 'body'
       }
     })
   ]
