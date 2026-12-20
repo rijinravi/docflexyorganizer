@@ -8,7 +8,7 @@ import { environment } from '../../../environments/environment';
 declare global { interface Window { Razorpay:any; } }
 @Component({selector:'app-subscribe',standalone:true,imports:[CommonModule,ReactiveFormsModule,RouterLink],templateUrl:'./subscribe.component.html',styleUrl:'./subscribe.component.scss'})
 export class SubscribeComponent implements OnInit {
-  plans:SubscriptionPlan[]=[]; selectedPlan='GROWTH10'; readonly isDevelopmentMode = !environment.production; busy=false; message=''; error=''; emailChecked=false; otpSent=false; otp=''; paidSubscriptionId:number|null=null; paymentComplete=false; recovering=false; recoveryComplete=false; recoveryStatus=''; private readonly recoveryKey='DocFlexly.pendingSubscriptionPayment';
+  plans:SubscriptionPlan[]=[]; selectedPlan='GROWTH10'; readonly isDevelopmentMode = !environment.production; busy=false; message=''; error=''; emailChecked=false; otpSent=false; otp=''; showOtp=false; paidSubscriptionId:number|null=null; paymentComplete=false; recovering=false; recoveryComplete=false; recoveryStatus=''; private readonly recoveryKey='DocFlexly.pendingSubscriptionPayment';
   emailForm; enterpriseForm;
   showEnterprisePhone = false;
   constructor(private fb:FormBuilder,private service:SubscriptionService,private router:Router,private ngZone:NgZone){
