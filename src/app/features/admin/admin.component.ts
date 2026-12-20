@@ -47,6 +47,9 @@ export class AdminComponent implements OnInit {
   confirmUserPassword = '';
   newUserMobileNumber = '';
   newUserIsSpecialUser = false;
+  showNewUserPassword = false;
+  showConfirmUserPassword = false;
+  showNewUserMobileNumber = false;
 
   get isSuperAdmin(): boolean {
     const user = this.auth.getCurrentUser() as any;
@@ -291,6 +294,9 @@ export class AdminComponent implements OnInit {
     this.confirmUserPassword = '';
     this.newUserMobileNumber = '';
     this.newUserIsSpecialUser = false;
+    this.showNewUserPassword = false;
+    this.showConfirmUserPassword = false;
+    this.showNewUserMobileNumber = false;
     this.showUserForm = false;
   }
 
