@@ -479,3 +479,40 @@
   .file-viewer-container .pdf-search-toolbar { gap: 6px; }
   .file-viewer-container .pdf-tool-btn { padding: 0 8px; }
 }
+
+
+/* PDF.js toolbar icon contrast: its glyphs are mask images, so color the mask
+   itself rather than relying on text color or an invert filter. */
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer {
+  --toolbar-icon-bg-color: #f1f5f9 !important;
+  --toolbar-icon-hover-bg-color: #ffffff !important;
+  --toolbar-icon-active-bg-color: #ffffff !important;
+}
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton::before,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton::before {
+  background-color: #f1f5f9 !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled):not([disabled]):hover::before,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled):not([disabled]):hover::before {
+  background-color: #ffffff !important;
+}
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:disabled::before,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton[disabled]::before,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:disabled::before,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton[disabled]::before {
+  background-color: #aeb8c2 !important;
+  opacity: .48 !important;
+}
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer #pageNumber,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarLabel,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer #numPages {
+  color: #f1f5f9 !important;
+  opacity: 1 !important;
+}
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer #pageNumber {
+  background: #20262c !important;
+  border: 1px solid #77818b !important;
+  border-radius: 4px !important;
+}
