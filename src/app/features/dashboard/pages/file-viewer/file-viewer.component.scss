@@ -1121,3 +1121,31 @@
     flex-basis: 72px;
   }
 }
+
+
+/* Open-source XLSX editor fills the document workspace and respects readonly previews. */
+.file-viewer-container .excel-editor-host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: #f3f6f9;
+}
+.file-viewer-container .excel-editor-host spreadsheet-editor {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 480px;
+  flex: 1 1 auto;
+}
+.file-viewer-container .excel-preservation-warning {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px;
+  border-top: 1px solid #f1d18a;
+  background: #fff8e7;
+  color: #7c4a03;
+  font-size: 12px;
+}
