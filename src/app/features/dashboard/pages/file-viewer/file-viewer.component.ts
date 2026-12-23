@@ -472,7 +472,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.voiceSearchMessage = error === 'not-allowed' || error === 'service-not-allowed'
           ? 'Microphone permission was denied. Allow microphone access in your browser.'
           : error === 'no-speech'
-            ? 'No speech was detected. Click the microphone and try again.'
+            ? ''
             : `Voice search failed${error ? `: ${error}` : '.'}`;
       });
 
