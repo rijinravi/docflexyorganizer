@@ -525,7 +525,21 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.voiceSearchResultCount = null;
   }
 
-  onPdfSearchInput(): void { this.searchPdfText(this.pdfFindText); }
+  /** Manual PDF Find must not activate the voice-assistant status panel. */
+  onPdfSearchInput(): void {
+    const term = this.pdfFindText.trim();
+    if (!this.pdfViewerReady) return;
+    if (!term) {
+      this.pdfSearchService.find('');
+      return;
+    }
+
+    this.pdfSearchService.find(term, {
+      highlightAll: true,
+      caseSensitive: false,
+      phraseSearch: true
+    } as any);
+  }
 
   onPdfViewerReady(_event: any): void {
     this.pdfViewerReady = true;
