@@ -592,3 +592,41 @@
   .file-viewer-container .pdf-search-toolbar-inline input[type="search"] { min-width: 60px; }
   .file-viewer-container .pdf-search-toolbar-inline > button:not(.pdf-tool-btn) { min-width: 34px; padding: 0 5px; }
 }
+
+
+/* PDF.js annotation editor toolbar uses separate parameter bars from #toolbarContainer.
+   Keep its editor icons white against the dark viewer toolbar as well. */
+.file-viewer-container ngx-extended-pdf-viewer {
+  #editorModeButtons .toolbarButton,
+  .editorParamsToolbar .toolbarButton,
+  .editorFreeTextParamsToolbar .toolbarButton,
+  .editorInkParamsToolbar .toolbarButton,
+  .editorHighlightParamsToolbar .toolbarButton,
+  .editorStampParamsToolbar .toolbarButton,
+  .editorSignatureParamsToolbar .toolbarButton {
+    color: #f1f5f9 !important;
+    opacity: 1 !important;
+  }
+
+  #editorModeButtons .toolbarButton::before,
+  .editorParamsToolbar .toolbarButton::before,
+  .editorFreeTextParamsToolbar .toolbarButton::before,
+  .editorInkParamsToolbar .toolbarButton::before,
+  .editorHighlightParamsToolbar .toolbarButton::before,
+  .editorStampParamsToolbar .toolbarButton::before,
+  .editorSignatureParamsToolbar .toolbarButton::before {
+    background-color: #f1f5f9 !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+
+  #editorModeButtons .toolbarButton:hover::before,
+  .editorParamsToolbar .toolbarButton:hover::before,
+  .editorFreeTextParamsToolbar .toolbarButton:hover::before,
+  .editorInkParamsToolbar .toolbarButton:hover::before,
+  .editorHighlightParamsToolbar .toolbarButton:hover::before,
+  .editorStampParamsToolbar .toolbarButton:hover::before,
+  .editorSignatureParamsToolbar .toolbarButton:hover::before {
+    background-color: #ffffff !important;
+  }
+}
