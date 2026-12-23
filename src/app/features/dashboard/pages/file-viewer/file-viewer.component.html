@@ -455,15 +455,14 @@
     </div>
 
     <div *ngIf="!isLoading && isExcel" class="excel-editor-host flex-1 min-h-0 w-full">
-      <spreadsheet-editor #excelEditor
+      <app-spreadsheet-editor-host #excelEditor
         [bytes]="excelEditorBytes"
         [fileName]="fileName"
         [readOnly]="isReadOnlyPreview"
-        theme="light"
         (dirtyChange)="onExcelDirtyChange($event)"
         (workbookWarning)="onExcelWorkbookWarning($event)"
         (workbookError)="spreadsheetMessage = $event?.message || 'Unable to open this workbook.'">
-      </spreadsheet-editor>
+      </app-spreadsheet-editor-host>
       <div *ngIf="excelWorkbookWarnings.length" class="excel-preservation-warning" role="status">
         <strong>Workbook compatibility notice:</strong>
         <span>{{ excelWorkbookWarnings.join(' ') }}</span>
