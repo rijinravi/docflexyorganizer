@@ -680,11 +680,12 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
       if (!sheet) return;
 
       // Print only the active worksheet, not the surrounding DocFlexly page.
-      const popup = window.open('', '_blank', 'noopener,noreferrer');
+      const popup = window.open('', '_blank');
       if (!popup) {
         this.spreadsheetMessage = 'Please allow pop-ups to print this worksheet.';
         return;
       }
+      popup.opener = null;
 
       const tableHtml = XLSX.utils.sheet_to_html(sheet, { editable: false });
       popup.document.open();
@@ -717,8 +718,9 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   private escapePrintText(value: string): string {
-    return String(value || '').replace(/[&<>"']/g, char => ({
+    const entities: Record<string, string> = {
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[char] as string));
+    };
+    return String(value || '').replace(/[&<>"']/g, char => entities[char]);
   }
 }
