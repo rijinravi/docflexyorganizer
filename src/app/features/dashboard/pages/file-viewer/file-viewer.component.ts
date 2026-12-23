@@ -7,7 +7,6 @@ import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
-import { PdfViewerComponent as NgxPdfViewerComponent } from 'ngx-extended-pdf-viewer';
 import * as XLSX from 'xlsx';
 import { AuthService } from '../../../../services/auth.service';
 import { DashboardService, FileContentDataResponse, FileNote, Department, DocumentInsightsResponse } from '../../../../services/dashboard.service';
@@ -21,7 +20,7 @@ import { DashboardService, FileContentDataResponse, FileNote, Department, Docume
   encapsulation: ViewEncapsulation.None
 })
 export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked {
-  @ViewChild('pdfviewer') public pdfViewerControl?: NgxPdfViewerComponent;
+  @ViewChild('pdfviewer') public pdfViewerControl?: any;
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
