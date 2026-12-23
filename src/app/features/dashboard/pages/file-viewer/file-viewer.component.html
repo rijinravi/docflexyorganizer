@@ -260,15 +260,20 @@
     </div>
   </div>
 
-  <!-- DOCUMENT INSIGHTS PANEL -->
-  <section *ngIf="showInsightsPanel" class="shrink-0 border-b border-indigo-100 bg-white px-6 py-4 max-h-[42vh] overflow-y-auto">
-    <div class="flex items-center justify-between gap-3 mb-3">
-      <div class="flex items-center gap-2">
-        <i class="pi pi-bolt text-indigo-600"></i>
-        <h3 class="font-semibold text-gray-800">Document Insights</h3>
-      </div>
-      <button type="button" class="text-gray-500 hover:text-gray-800" (click)="showInsightsPanel = false" aria-label="Close insights"><i class="pi pi-times"></i></button>
-    </div>
+  <!-- DOCUMENT INSIGHTS DIALOG -->
+  <p-dialog
+    header="Document Insights"
+    [(visible)]="showInsightsPanel"
+    [modal]="true"
+    [dismissableMask]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [closable]="true"
+    [style]="{ width: 'min(960px, 92vw)' }"
+    [contentStyle]="{ 'max-height': '72vh', 'overflow-y': 'auto', 'padding': '1.5rem' }"
+    [breakpoints]="{ '960px': '92vw', '640px': '96vw' }"
+    styleClass="document-insights-dialog">
+    <div class="document-insights-content space-y-5">
 
     <div *ngIf="isExtractingInsights" class="flex items-center gap-3 py-4 text-sm text-gray-600" aria-live="polite">
       <i class="pi pi-spin pi-spinner text-indigo-600 text-xl"></i> Extracting text and identifying important information...
@@ -312,7 +317,8 @@
         </details> -->
       </div>
     </ng-container>
-  </section>
+    </div>
+  </p-dialog>
 
   <!-- ========================================================= -->
   <!-- VIEWER CONTENT -->
