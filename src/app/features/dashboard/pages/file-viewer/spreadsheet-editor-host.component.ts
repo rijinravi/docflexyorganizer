@@ -121,6 +121,10 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
     this.binding?.select(reference);
   }
 
+  setActiveSheet(index: number): void {
+    this.binding?.setActiveSheet(index);
+  }
+
   private createOptions() {
     return {
       bytes: this.bytes,
