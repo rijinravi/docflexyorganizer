@@ -81,6 +81,10 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
     this.binding?.markClean();
   }
 
+  select(reference: string): void {
+    this.binding?.select(reference);
+  }
+
   private createOptions() {
     return {
       bytes: this.bytes,
