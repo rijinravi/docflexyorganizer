@@ -8,21 +8,21 @@ import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { NgxExtendedPdfViewerModule, NgxExtendedPdfViewerService } from 'ngx-extended-pdf-viewer';
 import * as XLSX from 'xlsx';
-import { SpreadsheetEditorComponent } from 'xlsx-angular-viewer';
+import { SpreadsheetEditorHostComponent } from './spreadsheet-editor-host.component';
 import { AuthService } from '../../../../services/auth.service';
 import { DashboardService, FileContentDataResponse, FileNote, Department, DocumentInsightsResponse } from '../../../../services/dashboard.service';
 
 @Component({
   selector: 'app-file-viewer',
   standalone: true,
-  imports: [CommonModule, FormsModule, DialogModule, ButtonModule, TextareaModule, NgxExtendedPdfViewerModule, SpreadsheetEditorComponent],
+  imports: [CommonModule, FormsModule, DialogModule, ButtonModule, TextareaModule, NgxExtendedPdfViewerModule, SpreadsheetEditorHostComponent],
   templateUrl: './file-viewer.component.html',
   styleUrl: './file-viewer.component.scss',
   encapsulation: ViewEncapsulation.None
 })
 export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild('pdfviewer') public pdfViewerControl?: any;
-  @ViewChild('excelEditor') public excelEditorControl?: SpreadsheetEditorComponent;
+  @ViewChild('excelEditor') public excelEditorControl?: SpreadsheetEditorHostComponent;
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
