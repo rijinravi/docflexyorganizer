@@ -417,7 +417,9 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
       };
 
       this.speechRecognition.onresult = (event: any) => {
-        const transcript = String(event?.results?.[0]?.[0]?.transcript || '').trim();
+        // Recognition has returned a final utterance; leave listening state immediately.
+        this.isVoiceListening = false;
+        const transcript = String(event?.results?.[event?.resultIndex ?? 0]?.[0]?.transcript || '').trim();
         if (!transcript) {
           this.voiceSearchMessage = 'I couldn’t recognize your request. Please speak clearly and try again.';
           return;
@@ -443,13 +445,15 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
           return;
         }
 
-        const searchTerm = transcript.replace(
-          /^(please\s+)?(find|search\s+for|look\s+for|locate)\s+/i,
-          ''
-        ).trim();
+        // Strip common spoken request prefixes while retaining the search phrase.
+        const searchTerm = transcript
+          .replace(/^\\s*(please\\s+)?(?:(?:can you|could you)\\s+)?/i, '')
+          .replace(/^(?:find|search(?:ing)?(?:\\s+for)?|look\\s+for|locate)(?:\\s+me)?\\s+/i, '')
+          .replace(/[.!?]+\\s*$/, '')
+          .trim();
 
         if (!searchTerm) {
-          this.voiceSearchMessage = 'Please tell me the text or information you want to find in this document.';
+          this.voiceSearchMessage = 'Please say the word or phrase you want to find in this document.';
           return;
         }
 
@@ -516,6 +520,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   private searchPdfText(searchTerm: string): void {
     const term = searchTerm.trim();
+    this.pdfFindText = term;
     this.voiceSearchText = term;
     if (!term) { this.clearVoiceSearch(); return; }
     if (!this.pdfViewerReady) { this.voiceSearchMessage = 'PDF search is not ready yet. Try again shortly.'; return; }
