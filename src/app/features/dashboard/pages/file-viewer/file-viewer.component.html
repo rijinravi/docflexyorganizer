@@ -116,6 +116,15 @@
              shrink-0">
 
 
+      <!-- Save Excel changes after explicit confirmation. -->
+      <button
+        *ngIf="isExcel && !isReadOnlyPreview"
+        pButton type="button" icon="pi pi-save" label="Save changes"
+        class="p-button-primary bg-emerald-600 hover:bg-emerald-700 text-white border-none h-[36px] px-3.5 rounded-lg flex items-center gap-2 text-sm font-semibold shadow-sm transition-all cursor-pointer"
+        (click)="requestSaveExcel()"
+        [disabled]="!hasUnsavedExcelChanges || isSavingExcel">
+      </button>
+
       <!-- Save PDF annotations back to the existing document after explicit confirmation. -->
       <button
         *ngIf="isPdf && !isReadOnlyPreview"
@@ -272,6 +281,24 @@
     </div>
   </div>
 
+  <p-dialog header="Save changes to this Excel document?" [(visible)]="showReplaceExcelConfirmation"
+    [modal]="true" [closable]="!isSavingExcel" [draggable]="false" [resizable]="false"
+    [style]="{ width: 'min(480px, 92vw)' }">
+    <div class="space-y-3 text-sm text-slate-700">
+      <p>You are about to replace <strong>{{ fileName }}</strong> with your edited workbook.</p>
+      <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900">
+        Other users with access will see the updated workbook. Older .xls files are saved in .xlsx format. Please review the compatibility notice before saving.
+      </p>
+      <p *ngIf="excelSaveMessage" class="text-xs text-slate-500" aria-live="polite">{{ excelSaveMessage }}</p>
+    </div>
+    <ng-template pTemplate="footer">
+      <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
+        (click)="showReplaceExcelConfirmation = false" [disabled]="isSavingExcel">Cancel</button>
+      <button type="button" class="ml-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        (click)="confirmSaveExcel()" [disabled]="isSavingExcel">Confirm and replace</button>
+    </ng-template>
+  </p-dialog>
+
   <!-- Explicit confirmation before overwriting the current PDF document. -->
   <p-dialog
     header="Save changes to this document?"
@@ -427,58 +454,21 @@
         class="min-h-0 flex-1 block"></ngx-extended-pdf-viewer>
     </div>
 
-    <div *ngIf="!isLoading && isExcel" class="excel-workspace h-full w-full flex flex-col">
-      <div class="excel-toolbar flex flex-wrap items-center gap-3 px-4 py-2">
-        <div class="excel-sheet-picker flex items-center gap-2">
-          <label class="excel-toolbar-label text-xs font-semibold" for="worksheetSelect">Sheet</label>
-          <select id="worksheetSelect" [ngModel]="activeWorksheet" (ngModelChange)="selectWorksheet($event)" class="excel-worksheet-select max-w-56 rounded px-3 py-2 text-sm">
-            <option *ngFor="let name of worksheetNames" [ngValue]="name">{{ name }}</option>
-          </select>
-        </div>
-        <div class="excel-search-group ml-auto flex min-w-0 items-center gap-2">
-          <div class="excel-search-field flex min-w-0 items-center">
-            <i class="pi pi-search excel-search-icon" aria-hidden="true"></i>
-            <input type="search" [(ngModel)]="spreadsheetSearchTerm" (keyup.enter)="searchExcelText(spreadsheetSearchTerm)"
-              placeholder="Find in workbook" class="excel-search-input min-w-0 flex-1 rounded px-3 py-2 text-sm" aria-label="Search workbook">
-          </div>
-          <button type="button" (click)="searchExcelText(spreadsheetSearchTerm)" class="excel-find-button rounded px-4 py-2 text-sm font-semibold text-white">Find</button>
-          <div class="excel-search-navigation flex items-center gap-1">
-            <button type="button" (click)="previousVoiceMatch()" [disabled]="!spreadsheetMatches.length" class="excel-nav-button rounded px-2 py-2 text-sm disabled:opacity-40" title="Previous match" aria-label="Previous match">↑</button>
-            <button type="button" (click)="nextVoiceMatch()" [disabled]="!spreadsheetMatches.length" class="excel-nav-button rounded px-2 py-2 text-sm disabled:opacity-40" title="Next match" aria-label="Next match">↓</button>
-          </div>
-          <span *ngIf="spreadsheetMatches.length" class="excel-match-count whitespace-nowrap text-xs">{{ spreadsheetMatchIndex + 1 }} / {{ spreadsheetMatches.length }}</span>
-        </div>
+    <div *ngIf="!isLoading && isExcel" class="excel-editor-host flex-1 min-h-0 w-full">
+      <spreadsheet-editor #excelEditor
+        [bytes]="excelEditorBytes"
+        [fileName]="fileName"
+        [readOnly]="isReadOnlyPreview"
+        theme="light"
+        (dirtyChange)="onExcelDirtyChange($event)"
+        (workbookWarning)="onExcelWorkbookWarning($event)"
+        (workbookError)="spreadsheetMessage = $event?.message || 'Unable to open this workbook.'">
+      </spreadsheet-editor>
+      <div *ngIf="excelWorkbookWarnings.length" class="excel-preservation-warning" role="status">
+        <strong>Workbook compatibility notice:</strong>
+        <span>{{ excelWorkbookWarnings.join(' ') }}</span>
       </div>
-      <div *ngIf="spreadsheetMessage" class="border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" aria-live="polite">{{ spreadsheetMessage }}</div>
-      <div class="excel-formula-bar flex items-center gap-3 px-4 py-2" role="group" aria-label="Selected cell details">
-        <div class="excel-name-box-wrap">
-          <span class="excel-formula-caption">Cell</span>
-          <span class="excel-cell-reference">{{ selectedExcelCellAddress }}</span>
-        </div>
-        <span class="excel-formula-divider"></span>
-        <span class="excel-formula-symbol" aria-label="Formula bar">fx</span>
-        <div class="excel-formula-value min-w-0 flex-1" [title]="selectedExcelCellValue">
-          {{ selectedExcelCellValue || 'Select a cell to view its contents' }}
-        </div>
-      </div>
-      <div class="excel-grid-scroll min-h-0 flex-1 overflow-auto">
-        <table class="excel-readonly-grid">
-          <thead><tr><th class="row-number-heading"></th><th *ngFor="let column of worksheetColumns">{{ excelColumnLabel(column) }}</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let row of worksheetRows">
-              <th class="row-number">{{ row.originalRow + 1 }}</th>
-              <td *ngFor="let value of row.cells; let colIndex = index" [id]="excelCellId(row.originalRow, worksheetColumns[colIndex])"
-                [ngClass]="excelCellClass(row.originalRow, worksheetColumns[colIndex])" [title]="value"
-                (click)="selectExcelCell(row.originalRow, worksheetColumns[colIndex])">{{ value }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="excel-sheet-tabs flex items-center gap-1 px-3 py-1" role="tablist" aria-label="Worksheets">
-        <button *ngFor="let name of worksheetNames" type="button" role="tab"
-          [attr.aria-selected]="name === activeWorksheet" [class.active]="name === activeWorksheet"
-          class="excel-sheet-tab" (click)="selectWorksheet(name)" [title]="name">{{ name }}</button>
-      </div>
+      <div *ngIf="spreadsheetMessage" class="border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{{ spreadsheetMessage }}</div>
     </div>
 
     <!-- ======================================================= -->
