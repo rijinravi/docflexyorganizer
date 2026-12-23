@@ -412,7 +412,7 @@
       <div class="pdf-search-toolbar pdf-search-toolbar-inline flex items-center gap-2" role="search">
         <input type="search" [(ngModel)]="pdfFindText" (keyup.enter)="onPdfSearchInput()" placeholder="Find in PDF"
           class="min-w-0 flex-1 rounded border border-gray-300 px-3 py-2 text-sm" aria-label="Find text in PDF">
-        <button type="button" (click)="onPdfSearchInput()" class="rounded bg-teal-600 px-3 py-2 text-sm font-semibold text-white">Find</button>
+        <button type="button" (click)="onPdfSearchInput()" class="excel-find-button rounded px-3 py-2 text-sm font-semibold text-white">Find</button>
         <button type="button" (click)="previousVoiceMatch()" class="pdf-tool-btn" title="Previous match"><i class="pi pi-chevron-up"></i><span>Previous</span></button>
         <button type="button" (click)="nextVoiceMatch()" class="pdf-tool-btn" title="Next match"><i class="pi pi-chevron-down"></i><span>Next</span></button>
       </div>
@@ -427,19 +427,19 @@
         class="min-h-0 flex-1 block"></ngx-extended-pdf-viewer>
     </div>
 
-    <div *ngIf="!isLoading && isExcel" class="h-full w-full flex flex-col bg-white">
-      <div class="flex flex-wrap items-center gap-2 border-b border-gray-200 bg-white px-3 py-2">
-        <label class="text-xs font-semibold text-gray-600" for="worksheetSelect">Worksheet</label>
-        <select id="worksheetSelect" [ngModel]="activeWorksheet" (ngModelChange)="selectWorksheet($event)" class="max-w-56 rounded border border-gray-300 px-2 py-2 text-sm">
+    <div *ngIf="!isLoading && isExcel" class="excel-workspace h-full w-full flex flex-col">
+      <div class="excel-toolbar flex flex-wrap items-center gap-2 px-3 py-2">
+        <label class="excel-toolbar-label text-xs font-semibold" for="worksheetSelect">Worksheet</label>
+        <select id="worksheetSelect" [ngModel]="activeWorksheet" (ngModelChange)="selectWorksheet($event)" class="excel-worksheet-select max-w-56 rounded px-2 py-2 text-sm">
           <option *ngFor="let name of worksheetNames" [ngValue]="name">{{ name }}</option>
         </select>
         <div class="ml-auto flex min-w-0 flex-1 items-center gap-2 sm:max-w-md">
           <input type="search" [(ngModel)]="spreadsheetSearchTerm" (keyup.enter)="searchExcelText(spreadsheetSearchTerm)"
-            placeholder="Search workbook" class="min-w-0 flex-1 rounded border border-gray-300 px-3 py-2 text-sm" aria-label="Search workbook">
+            placeholder="Search workbook" class="excel-search-input min-w-0 flex-1 rounded px-3 py-2 text-sm" aria-label="Search workbook">
           <button type="button" (click)="searchExcelText(spreadsheetSearchTerm)" class="rounded bg-teal-600 px-3 py-2 text-sm font-semibold text-white">Find</button>
-          <button type="button" (click)="previousVoiceMatch()" [disabled]="!spreadsheetMatches.length" class="rounded border px-2 py-2 text-sm disabled:opacity-40">↑</button>
-          <button type="button" (click)="nextVoiceMatch()" [disabled]="!spreadsheetMatches.length" class="rounded border px-2 py-2 text-sm disabled:opacity-40">↓</button>
-          <span *ngIf="spreadsheetMatches.length" class="whitespace-nowrap text-xs text-gray-600">{{ spreadsheetMatchIndex + 1 }}/{{ spreadsheetMatches.length }}</span>
+          <button type="button" (click)="previousVoiceMatch()" [disabled]="!spreadsheetMatches.length" class="excel-nav-button rounded px-2 py-2 text-sm disabled:opacity-40">↑</button>
+          <button type="button" (click)="nextVoiceMatch()" [disabled]="!spreadsheetMatches.length" class="excel-nav-button rounded px-2 py-2 text-sm disabled:opacity-40">↓</button>
+          <span *ngIf="spreadsheetMatches.length" class="excel-match-count whitespace-nowrap text-xs">{{ spreadsheetMatchIndex + 1 }}/{{ spreadsheetMatches.length }}</span>
         </div>
       </div>
       <div *ngIf="spreadsheetMessage" class="border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" aria-live="polite">{{ spreadsheetMessage }}</div>
