@@ -151,6 +151,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   ngOnDestroy() {
     this.stopVoiceSearch();
+    if (this.pdfVoiceSearchAnnouncementTimer) clearTimeout(this.pdfVoiceSearchAnnouncementTimer);
     this.subs.unsubscribe();
     if (this.documentObjectUrl) URL.revokeObjectURL(this.documentObjectUrl);
   }
