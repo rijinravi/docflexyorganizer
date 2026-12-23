@@ -74,6 +74,8 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   private speechRecognition: any = null;
   // Prevent an older asynchronous PDF search from replacing a newer result.
   private pdfSearchRequestId = 0;
+  private isVoicePdfSearchPending = false;
+  private pdfVoiceSearchAnnouncementTimer: ReturnType<typeof setTimeout> | null = null;
   private announceVoiceSearchResult(message: string): void {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
 
@@ -510,6 +512,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   private searchDocumentText(searchTerm: string): void {
+    this.isVoicePdfSearchPending = this.isPdf;
     this.voiceSearchText = searchTerm;
     if (this.isPdf) this.searchPdfText(searchTerm);
     else if (this.isExcel) {
@@ -521,6 +524,10 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   private searchPdfText(searchTerm: string): void {
     const term = searchTerm.trim();
     this.pdfFindText = term;
+    this.pdfSearchRequestId++;
+    if (this.pdfVoiceSearchAnnouncementTimer) clearTimeout(this.pdfVoiceSearchAnnouncementTimer);
+    this.voiceSearchResultCount = null;
+    this.voiceSearchMatchIndex = -1;
     this.voiceSearchText = term;
     if (!term) { this.clearVoiceSearch(); return; }
     if (!this.pdfViewerReady) { this.voiceSearchMessage = 'PDF search is not ready yet. Try again shortly.'; return; }
@@ -532,6 +539,8 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   /** Manual PDF Find must not activate the voice-assistant status panel. */
   onPdfSearchInput(): void {
+    this.isVoicePdfSearchPending = false;
+    if (this.pdfVoiceSearchAnnouncementTimer) clearTimeout(this.pdfVoiceSearchAnnouncementTimer);
     const term = this.pdfFindText.trim();
     if (!this.pdfViewerReady) return;
     if (!term) {
@@ -544,6 +553,42 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
       caseSensitive: false,
       phraseSearch: true
     } as any);
+  }
+
+  /** Receives PDF.js match totals. Announcements are reserved for voice searches. */
+  onPdfFindMatchesCount(event: any): void {
+    if (!this.isVoicePdfSearchPending) return;
+
+    const count = Number(event?.total ?? event?.matchesCount?.total);
+    if (!Number.isFinite(count) || count < 0) return;
+
+    this.voiceSearchResultCount = count;
+    if (this.pdfVoiceSearchAnnouncementTimer) clearTimeout(this.pdfVoiceSearchAnnouncementTimer);
+
+    const requestId = this.pdfSearchRequestId;
+    this.pdfVoiceSearchAnnouncementTimer = setTimeout(() => {
+      if (!this.isVoicePdfSearchPending || requestId !== this.pdfSearchRequestId) return;
+
+      this.voiceSearchResultCount = count;
+      if (count === 0) {
+        this.voiceSearchMessage = `No search results found for “${this.voiceSearchText}”.`;
+        this.announceVoiceSearchResult(`No search results found for ${this.voiceSearchText}. Please try another search term.`);
+      } else {
+        this.voiceSearchMessage = `Found ${count} match${count === 1 ? '' : 'es'} for “${this.voiceSearchText}”.`;
+        this.announceVoiceSearchResult(`Found ${count} match${count === 1 ? '' : 'es'} for ${this.voiceSearchText}.`);
+      }
+
+      if (this.fileId) {
+        this.dashboardService.recordDocumentSearch({
+          fileID: this.fileId,
+          searchTerm: this.voiceSearchText,
+          searchType: 'PDF',
+          resultCount: count
+        }).subscribe({ error: error => console.warn('PDF search analytics could not be recorded:', error) });
+      }
+      this.isVoicePdfSearchPending = false;
+      this.pdfVoiceSearchAnnouncementTimer = null;
+    }, 450);
   }
 
   onPdfViewerReady(_event: any): void {
@@ -578,6 +623,11 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   clearVoiceSearch(): void {
     this.pdfSearchRequestId++;
+    this.isVoicePdfSearchPending = false;
+    if (this.pdfVoiceSearchAnnouncementTimer) {
+      clearTimeout(this.pdfVoiceSearchAnnouncementTimer);
+      this.pdfVoiceSearchAnnouncementTimer = null;
+    }
     if (this.isPdf && this.pdfViewerReady) this.pdfSearchService.find('');
     this.voiceSearchText = '';
     this.voiceSearchMatches = [];
