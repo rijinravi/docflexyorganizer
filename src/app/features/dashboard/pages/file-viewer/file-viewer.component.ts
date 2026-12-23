@@ -7,20 +7,21 @@ import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { NgxExtendedPdfViewerModule, NgxExtendedPdfViewerService } from 'ngx-extended-pdf-viewer';
-import * as XLSX from 'xlsx';
+import { SpreadsheetEditorComponent } from 'xlsx-angular-viewer';
 import { AuthService } from '../../../../services/auth.service';
 import { DashboardService, FileContentDataResponse, FileNote, Department, DocumentInsightsResponse } from '../../../../services/dashboard.service';
 
 @Component({
   selector: 'app-file-viewer',
   standalone: true,
-  imports: [CommonModule, FormsModule, DialogModule, ButtonModule, TextareaModule, NgxExtendedPdfViewerModule],
+  imports: [CommonModule, FormsModule, DialogModule, ButtonModule, TextareaModule, NgxExtendedPdfViewerModule, SpreadsheetEditorComponent],
   templateUrl: './file-viewer.component.html',
   styleUrl: './file-viewer.component.scss',
   encapsulation: ViewEncapsulation.None
 })
 export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild('pdfviewer') public pdfViewerControl?: any;
+  @ViewChild('excelEditor') public excelEditorControl?: SpreadsheetEditorComponent;
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -102,7 +103,13 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   isLoadingNotes = false;
 
 
-  workbook: XLSX.WorkBook | null = null;
+  excelEditorBytes: Uint8Array | undefined;
+  hasUnsavedExcelChanges = false;
+  showReplaceExcelConfirmation = false;
+  isSavingExcel = false;
+  excelSaveMessage = '';
+  excelWorkbookWarnings: string[] = [];
+  
   worksheetNames: string[] = [];
   activeWorksheet = '';
   worksheetRows: Array<{ cells: string[]; originalRow: number }> = [];
@@ -219,7 +226,9 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.isPdf = false;
     this.isExcel = false;
     this.spreadsheetOpenStarted = false;
-    this.workbook = null;
+    this.excelEditorBytes = undefined;
+    this.hasUnsavedExcelChanges = false;
+    this.excelWorkbookWarnings = [];
     this.worksheetNames = [];
     this.worksheetRows = [];
     this.worksheetColumns = [];
@@ -281,15 +290,8 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   private openExcelWorkbook(blob: Blob): void {
     blob.arrayBuffer().then(buffer => {
       if (this.documentBlob !== blob) return;
-      try {
-        this.workbook = XLSX.read(new Uint8Array(buffer), { type: 'array', cellDates: true });
-        this.worksheetNames = this.workbook.SheetNames || [];
-        this.activeWorksheet = this.worksheetNames[0] || '';
-        this.renderWorksheet();
-      } catch (error) {
-        console.error('Excel workbook parsing failed:', error);
-        this.spreadsheetMessage = 'This Excel file could not be opened. It may be corrupted, encrypted, or use an unsupported format.';
-      }
+      this.excelEditorBytes = new Uint8Array(buffer);
+      this.hasUnsavedExcelChanges = false;
       this.isLoading = false;
     }).catch(error => {
       console.error('Excel workbook reading failed:', error);
@@ -298,67 +300,50 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     });
   }
 
-  selectWorksheet(name: string): void {
-    if (!this.workbook || !this.worksheetNames.includes(name)) return;
-    this.activeWorksheet = name;
-    this.spreadsheetMatches = [];
-    this.spreadsheetMatchIndex = -1;
-    this.renderWorksheet();
+  onExcelDirtyChange(dirty: boolean): void {
+    this.hasUnsavedExcelChanges = !!dirty;
   }
 
-  private renderWorksheet(): void {
-    if (!this.workbook || !this.activeWorksheet) {
-      this.worksheetRows = [];
-      this.worksheetColumns = [];
-      return;
-    }
-    const sheet = this.workbook.Sheets[this.activeWorksheet];
-    if (!sheet) return;
-    const range = XLSX.utils.decode_range(sheet['!ref'] || 'A1:A1');
-    const lastRow = Math.min(range.e.r, range.s.r + this.excelRenderLimit - 1);
-    const lastColumn = Math.min(range.e.c, range.s.c + 200);
-    this.worksheetColumns = Array.from({ length: Math.max(0, lastColumn - range.s.c + 1) }, (_, i) => range.s.c + i);
-    this.worksheetRows = [];
-    this.selectedExcelCellAddress = `${this.excelColumnLabel(range.s.c)}${range.s.r + 1}`;
-    this.selectExcelCell(range.s.r, range.s.c);
-    for (let row = range.s.r; row <= lastRow; row++) {
-      const cells: string[] = [];
-      for (let column = range.s.c; column <= lastColumn; column++) {
-        const cell = sheet[XLSX.utils.encode_cell({ r: row, c: column })] as XLSX.CellObject | undefined;
-        cells.push(cell ? (cell.w !== undefined ? String(cell.w) : cell.v == null ? '' : String(cell.v)) : '');
-      }
-      this.worksheetRows.push({ cells, originalRow: row });
-    }
-    this.spreadsheetMessage = range.e.r - range.s.r + 1 > this.excelRenderLimit || range.e.c - range.s.c + 1 > 201
-      ? 'Preview limited to the first 5,000 rows and 201 columns for performance.' : '';
+  onExcelWorkbookWarning(warnings: string[]): void {
+    this.excelWorkbookWarnings = Array.isArray(warnings) ? warnings : [];
   }
 
-  excelCellId(row: number, column: number): string { return `excel-cell-${row}-${column}`; }
-
-  excelColumnLabel(column: number): string {
-    let value = column + 1;
-    let label = '';
-    while (value > 0) {
-      const remainder = (value - 1) % 26;
-      label = String.fromCharCode(65 + remainder) + label;
-      value = Math.floor((value - 1) / 26);
-    }
-    return label;
+  requestSaveExcel(): void {
+    if (!this.hasUnsavedExcelChanges || this.isReadOnlyPreview || !this.excelEditorControl) return;
+    this.excelSaveMessage = '';
+    this.showReplaceExcelConfirmation = true;
   }
 
-  selectExcelCell(row: number, column: number): void {
-    this.selectedExcelCellAddress = `${this.excelColumnLabel(column)}${row + 1}`;
-    const cell = this.workbook?.Sheets[this.activeWorksheet]?.[XLSX.utils.encode_cell({ r: row, c: column })] as XLSX.CellObject | undefined;
-    this.selectedExcelCellValue = cell?.f ? `=${cell.f}` : (cell?.w !== undefined ? String(cell.w) : cell?.v == null ? '' : String(cell.v));
+  confirmSaveExcel(): void {
+    if (!this.fileId || !this.excelEditorControl || this.isSavingExcel) return;
+    this.isSavingExcel = true;
+    this.excelSaveMessage = 'Preparing the edited workbook…';
+    this.excelEditorControl.save().then(blob => {
+      const formData = new FormData();
+      const outputName = /\.xlsx$/i.test(this.fileName) ? this.fileName : this.fileName.replace(/\.xls$/i, '.xlsx') + ( /\.xls$/i.test(this.fileName) ? '' : '.xlsx');
+      formData.append('file', blob, outputName);
+      this.dashboardService.replaceExcelDocument(this.fileId!, formData).subscribe({
+        next: () => {
+          this.hasUnsavedExcelChanges = false;
+          this.excelEditorControl?.markClean();
+          this.showReplaceExcelConfirmation = false;
+          this.excelSaveMessage = 'Workbook saved successfully.';
+          this.isSavingExcel = false;
+          this.loadFile();
+        },
+        error: error => {
+          console.error('Excel replacement failed:', error);
+          this.excelSaveMessage = error?.error?.message || 'The workbook could not be saved. The existing document was retained.';
+          this.isSavingExcel = false;
+        }
+      });
+    }).catch(error => {
+      console.error('Excel export failed:', error);
+      this.excelSaveMessage = 'The workbook could not be exported. Please review the file and try again.';
+      this.isSavingExcel = false;
+    });
   }
 
-  excelCellClass(row: number, column: number): string {
-    const classes: string[] = [];
-    const index = this.spreadsheetMatches.findIndex(m => m.sheet === this.activeWorksheet && m.row === row && m.column === column);
-    if (index >= 0) classes.push(index === this.spreadsheetMatchIndex ? 'excel-search-current' : 'excel-search-match');
-    if (this.selectedExcelCellAddress === `${this.excelColumnLabel(column)}${row + 1}`) classes.push('excel-active-cell');
-    return classes.join(' ');
-  }
 
   searchExcelText(searchTerm: string, fromVoice = false): void {
     if (!this.workbook) return;
