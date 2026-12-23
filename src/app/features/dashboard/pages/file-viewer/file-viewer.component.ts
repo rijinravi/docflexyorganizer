@@ -6,7 +6,7 @@ import { Subscription } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
-import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
+import { NgxExtendedPdfViewerModule, NgxExtendedPdfViewerService } from 'ngx-extended-pdf-viewer';
 import * as XLSX from 'xlsx';
 import { AuthService } from '../../../../services/auth.service';
 import { DashboardService, FileContentDataResponse, FileNote, Department, DocumentInsightsResponse } from '../../../../services/dashboard.service';
@@ -26,6 +26,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   private router = inject(Router);
   private authService = inject(AuthService);
   private dashboardService = inject(DashboardService);
+  private pdfSearchService = inject(NgxExtendedPdfViewerService);
 
   enterpriseName = '';
   departmentName = '';
@@ -52,6 +53,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   pdfPageCount = 0;
   pdfFindText = '';
   private pdfViewerApp: any = null;
+  private pdfViewerReady = false;
 
   isLoading = true;
 
@@ -211,6 +213,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.worksheetColumns = [];
     this.spreadsheetMatches = [];
     this.pdfViewerApp = null;
+    this.pdfViewerReady = false;
 
     this.dashboardService.getFileContent(this.fileId).subscribe({
       next: (res: FileContentDataResponse) => {
@@ -385,8 +388,8 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
       return;
     }
 
-    if (this.isPdf && !this.pdfViewerControl) {
-      this.voiceSearchMessage = 'The PDF viewer is not ready yet.';
+    if (this.isPdf && !this.pdfViewerReady) {
+      this.voiceSearchMessage = 'The PDF is still loading. Please try again when its pages are visible.';
       return;
     }
     if (this.isExcel && !this.workbook) {
@@ -478,9 +481,8 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   /** Handles spoken page-navigation commands for the currently open PDF. */
   private handleVoiceNavigationCommand(command: string): boolean {
     if (!this.isPdf) return false;
-    const app = this.pdfViewerApp || (this.pdfViewerControl as any)?.pdfViewerApplication;
-    const currentPage = Number(app?.pdfViewer?.currentPageNumber || this.pdfPage || 1);
-    const pageCount = Number(app?.pdfViewer?.pagesCount || this.pdfPageCount || 0);
+    const currentPage = Number(this.pdfPage || 1);
+    const pageCount = Number(this.pdfPageCount || 0);
     if (command === 'next page' || command === 'go to next page') {
       this.goToPdfPage(Math.min(pageCount || currentPage + 1, currentPage + 1));
       return true;
@@ -516,19 +518,17 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     const term = searchTerm.trim();
     this.voiceSearchText = term;
     if (!term) { this.clearVoiceSearch(); return; }
-    const app = this.pdfViewerApp || (this.pdfViewerControl as any)?.pdfViewerApplication;
-    if (!app?.eventBus) { this.voiceSearchMessage = 'PDF search is not ready yet. Try again shortly.'; return; }
-    app.eventBus.dispatch('find', { source: this, type: '', query: term, phraseSearch: true,
-      caseSensitive: false, entireWord: false, highlightAll: true, findPrevious: false });
+    if (!this.pdfViewerReady) { this.voiceSearchMessage = 'PDF search is not ready yet. Try again shortly.'; return; }
+    const found = this.pdfSearchService.find(term, { highlightAll: true, caseSensitive: false, phraseSearch: true } as any);
+    if (!found) { this.voiceSearchMessage = 'PDF search is not ready yet. Try again shortly.'; return; }
     this.voiceSearchMessage = `Searching this PDF for “${term}”…`;
     this.voiceSearchResultCount = null;
   }
 
   onPdfSearchInput(): void { this.searchPdfText(this.pdfFindText); }
 
-  onPdfViewerReady(event: any): void {
-    this.pdfViewerApp = event?.source?.pdfViewerApplication || event?.detail?.source?.pdfViewerApplication
-      || (window as any).PDFViewerApplication || null;
+  onPdfViewerReady(_event: any): void {
+    this.pdfViewerReady = true;
   }
 
   onPdfPageRendered(event: any): void {
@@ -539,30 +539,27 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   onPdfPagesLoaded(event: any): void {
     const count = Number(event?.pagesCount || event?.detail?.pagesCount || 0);
     if (count > 0) this.pdfPageCount = count;
+    this.pdfViewerReady = true;
   }
 
   goToPdfPage(value: string | number): void {
     const page = Math.max(1, Math.min(this.pdfPageCount || 1, Number(value) || 1));
     this.pdfPage = page;
-    (this.pdfViewerApp || (this.pdfViewerControl as any)?.pdfViewerApplication)?.pdfLinkService?.goToPage?.(page);
   }
 
   nextVoiceMatch(): void {
     if (this.isExcel) { this.navigateExcelMatch(1); return; }
-    (this.pdfViewerApp || (this.pdfViewerControl as any)?.pdfViewerApplication)?.eventBus?.dispatch('find',
-      { source: this, type: '', query: this.voiceSearchText, findPrevious: false });
+    if (this.isPdf && this.pdfViewerReady) this.pdfSearchService.findNext();
   }
 
   previousVoiceMatch(): void {
     if (this.isExcel) { this.navigateExcelMatch(-1); return; }
-    (this.pdfViewerApp || (this.pdfViewerControl as any)?.pdfViewerApplication)?.eventBus?.dispatch('find',
-      { source: this, type: '', query: this.voiceSearchText, findPrevious: true });
+    if (this.isPdf && this.pdfViewerReady) this.pdfSearchService.findPrevious();
   }
 
   clearVoiceSearch(): void {
     this.pdfSearchRequestId++;
-    (this.pdfViewerApp || (this.pdfViewerControl as any)?.pdfViewerApplication)?.eventBus?.dispatch('find',
-      { source: this, type: '', query: '' });
+    if (this.isPdf && this.pdfViewerReady) this.pdfSearchService.find('');
     this.voiceSearchText = '';
     this.voiceSearchMatches = [];
     this.voiceSearchMatchIndex = -1;

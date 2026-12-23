@@ -371,7 +371,7 @@
           <span *ngIf="pdfPageCount"> / {{ pdfPageCount }}</span>
         </label>
       </div>
-      <ngx-extended-pdf-viewer #pdfviewer *ngIf="pdfDocumentPath" [src]="pdfDocumentPath" [height]="'100%'" [zoom]="'page-width'"
+      <ngx-extended-pdf-viewer #pdfviewer *ngIf="pdfDocumentPath" [src]="pdfDocumentPath" [(page)]="pdfPage" [height]="'100%'" [zoom]="'page-width'" [textLayer]="true"
         [showToolbar]="true" [showSidebarButton]="true" [showFindButton]="false" [showDownloadButton]="false" [showPrintButton]="false"
         [showOpenFileButton]="false" [showHandToolButton]="true" [showPresentationModeButton]="false" [showRotateButton]="true"
         [showPropertiesButton]="false" [showPagingButtons]="true" [showPageNumber]="true" [showZoomButtons]="true"
