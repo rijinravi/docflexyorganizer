@@ -652,7 +652,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.spreadsheetMatches = [];
     this.spreadsheetMatchIndex = -1;
     this.spreadsheetMessage = '';
-    this.voiceSearchMessage = 'Search cleared.';
+    this.voiceSearchMessage = ''; // Hide the voice status panel when search is cleared.
   }
 
   extractInsights(): void {
