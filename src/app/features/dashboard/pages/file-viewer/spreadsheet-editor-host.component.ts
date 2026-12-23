@@ -24,17 +24,36 @@ import { mountEditorSurface, type EditorBinding } from 'xlsx-angular-viewer';
   template: '<div #surfaceHost class="xlsx-editor-surface"></div>',
   styles: [`
     :host {
-      display: block;
+      display: flex;
+      flex: 1 1 0%;
+      flex-direction: column;
       width: 100%;
       height: 100%;
+      min-width: 0;
       min-height: 480px;
-      flex: 1 1 auto;
       overflow: hidden;
     }
 
     .xlsx-editor-surface {
+      display: flex;
+      flex: 1 1 0%;
+      flex-direction: column;
       width: 100%;
       height: 100%;
+      min-width: 0;
+      min-height: 480px;
+      overflow: hidden;
+    }
+
+    /* xlsx-editor is a custom element; custom elements are inline by default.
+       Its internal .xve-frame uses the host's height, so give it a real block
+       formatting context and a definite minimum height. */
+    .xlsx-editor-surface xlsx-editor {
+      display: block;
+      flex: 1 1 0%;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
       min-height: 480px;
     }
   `]
