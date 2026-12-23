@@ -1,0 +1,96 @@
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  Output,
+  SimpleChanges,
+  ViewChild
+} from '@angular/core';
+import { EditorBinding, mountEditorSurface } from 'xlsx-angular-viewer';
+
+/**
+ * Angular host for the framework-neutral spreadsheet surface.
+ *
+ * Using mountEditorSurface avoids importing the package's Angular component
+ * declaration, whose published .d.ts omits Angular's static component metadata.
+ */
+@Component({
+  selector: 'app-spreadsheet-editor-host',
+  standalone: true,
+  template: '<div #surfaceHost class="xlsx-editor-surface"></div>',
+  styles: [`
+    :host {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 480px;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+
+    .xlsx-editor-surface {
+      width: 100%;
+      height: 100%;
+      min-height: 480px;
+    }
+  `]
+})
+export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges, OnDestroy {
+  @Input() bytes?: Uint8Array | ArrayBuffer;
+  @Input() fileName = 'Workbook.xlsx';
+  @Input() readOnly = false;
+
+  @Output() dirtyChange = new EventEmitter<boolean>();
+  @Output() workbookWarning = new EventEmitter<string[]>();
+  @Output() workbookError = new EventEmitter<Error>();
+
+  @ViewChild('surfaceHost', { static: true })
+  private surfaceHost!: ElementRef<HTMLElement>;
+
+  private binding?: EditorBinding;
+  private viewInitialized = false;
+
+  ngAfterViewInit(): void {
+    this.viewInitialized = true;
+    this.binding = mountEditorSurface(this.surfaceHost.nativeElement, this.createOptions());
+  }
+
+  ngOnChanges(_changes: SimpleChanges): void {
+    if (this.viewInitialized) {
+      this.binding?.update(this.createOptions());
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.binding?.destroy();
+    this.binding = undefined;
+  }
+
+  save(): Promise<Blob> {
+    if (!this.binding) {
+      return Promise.reject(new Error('The spreadsheet editor is not ready.'));
+    }
+    return this.binding.save();
+  }
+
+  markClean(): void {
+    this.binding?.markClean();
+  }
+
+  private createOptions() {
+    return {
+      bytes: this.bytes,
+      fileName: this.fileName,
+      readOnly: this.readOnly,
+      canEdit: !this.readOnly,
+      theme: 'light' as const,
+      onDirtyChange: (dirty: boolean) => this.dirtyChange.emit(dirty),
+      onWorkbookWarning: (warnings: string[]) => this.workbookWarning.emit(warnings),
+      onWorkbookError: (error: Error) => this.workbookError.emit(error)
+    };
+  }
+}
