@@ -159,6 +159,10 @@ export class DashboardService {
     });
   }
 
+  replacePdfDocument(fileId: number, formData: FormData): Observable<any> {
+    return this.http.post(`${this.baseUrl}/FileContent/ReplacePdf/${fileId}`, formData);
+  }
+
   extractDocumentInsights(fileId: number): Observable<DocumentInsightsResponse> {
     return this.http.post<DocumentInsightsResponse>(`${this.baseUrl}/FileContent/ExtractInsights/${fileId}`, {});
   }

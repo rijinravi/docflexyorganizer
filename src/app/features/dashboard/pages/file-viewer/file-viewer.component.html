@@ -116,6 +116,18 @@
              shrink-0">
 
 
+      <!-- Save PDF annotations back to the existing document after explicit confirmation. -->
+      <button
+        *ngIf="isPdf && !isReadOnlyPreview"
+        pButton
+        type="button"
+        icon="pi pi-save"
+        label="Save changes"
+        class="p-button-primary bg-emerald-600 hover:bg-emerald-700 text-white border-none h-[36px] px-3.5 rounded-lg flex items-center gap-2 text-sm font-semibold shadow-sm transition-all cursor-pointer"
+        (click)="requestSavePdfAnnotations()"
+        [disabled]="!hasUnsavedPdfAnnotations || isSavingPdfAnnotations">
+      </button>
+
       <!-- Download -->
       <button
         *ngIf="!isReadOnlyPreview"
@@ -260,6 +272,28 @@
     </div>
   </div>
 
+  <!-- Explicit confirmation before overwriting the current PDF document. -->
+  <p-dialog
+    header="Save changes to this document?"
+    [(visible)]="showReplacePdfConfirmation"
+    [modal]="true"
+    [closable]="!isSavingPdfAnnotations"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: 'min(480px, 92vw)' }">
+    <div class="space-y-3 text-sm text-slate-700">
+      <p>You are about to replace <strong>{{ fileName }}</strong> with the PDF containing your text, pen and highlight annotations.</p>
+      <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900">
+        This updates the existing document. Other users with access will see the edited version. This action cannot be automatically undone.
+      </p>
+      <p *ngIf="pdfAnnotationSaveMessage" class="text-xs text-slate-500" aria-live="polite">{{ pdfAnnotationSaveMessage }}</p>
+    </div>
+    <ng-template pTemplate="footer">
+      <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700" (click)="showReplacePdfConfirmation = false">Cancel</button>
+      <button type="button" class="ml-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" (click)="confirmSavePdfAnnotations()" [disabled]="isSavingPdfAnnotations">Confirm and replace</button>
+    </ng-template>
+  </p-dialog>
+
   <!-- DOCUMENT INSIGHTS DIALOG -->
   <p-dialog
     header="Document Insights"
@@ -387,7 +421,9 @@
         [showOpenFileButton]="false" [showHandToolButton]="true" [showPresentationModeButton]="false" [showRotateButton]="true"
         [showPropertiesButton]="false" [showPagingButtons]="true" [showPageNumber]="true" [showZoomButtons]="true"
         [showSecondaryToolbarButton]="false" [showSpreadButton]="false" [showBookModeButton]="false" [showBorders]="true"
-        (pdfLoaded)="onPdfViewerReady($event)" (updateFindMatchesCount)="onPdfFindMatchesCount($event)" (pageRendered)="onPdfPageRendered($event)" (pagesLoaded)="onPdfPagesLoaded($event)"
+        [showTextEditor]="!isReadOnlyPreview" [showDrawEditor]="!isReadOnlyPreview" [showHighlightEditor]="!isReadOnlyPreview"
+        [showEraserEditor]="!isReadOnlyPreview" [showUndoRedoButtons]="!isReadOnlyPreview"
+        (annotationEditorEvent)="onPdfAnnotationChanged($event)" (pdfLoaded)="onPdfViewerReady($event)" (updateFindMatchesCount)="onPdfFindMatchesCount($event)" (pageRendered)="onPdfPageRendered($event)" (pagesLoaded)="onPdfPagesLoaded($event)"
         class="min-h-0 flex-1 block"></ngx-extended-pdf-viewer>
     </div>
 

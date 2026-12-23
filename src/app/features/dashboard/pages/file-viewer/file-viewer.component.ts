@@ -56,6 +56,12 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   private pdfViewerApp: any = null;
   private pdfViewerReady = false;
 
+  // PDF annotations are embedded in the PDF before replacing the stored document.
+  hasUnsavedPdfAnnotations = false;
+  showReplacePdfConfirmation = false;
+  isSavingPdfAnnotations = false;
+  pdfAnnotationSaveMessage = '';
+
   isLoading = true;
 
   // Document Insights are generated only when the user explicitly requests them.
@@ -608,6 +614,53 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   onPdfViewerReady(_event: any): void {
     this.pdfViewerReady = true;
   }
+  onPdfAnnotationChanged(event: any): void {
+    if (this.isReadOnlyPreview || !this.isPdf) return;
+    const type = String(event?.type || '');
+    if (['added', 'removed', 'moved', 'sizeChanged', 'commit', 'textChanged',
+      'colorChanged', 'thicknessChanged', 'opacityChanged', 'fontSizeChanged',
+      'bezierPathChanged', 'imageAdded', 'signatureAdded', 'altTextChanged'].includes(type)) {
+      this.hasUnsavedPdfAnnotations = true;
+      this.pdfAnnotationSaveMessage = 'You have unsaved PDF changes.';
+    }
+  }
+
+  requestSavePdfAnnotations(): void {
+    if (this.isReadOnlyPreview || !this.isPdf || !this.hasUnsavedPdfAnnotations || this.isSavingPdfAnnotations) return;
+    this.showReplacePdfConfirmation = true;
+  }
+
+  async confirmSavePdfAnnotations(): Promise<void> {
+    if (!this.fileId || this.isReadOnlyPreview || !this.isPdf || this.isSavingPdfAnnotations) return;
+    this.showReplacePdfConfirmation = false;
+    this.isSavingPdfAnnotations = true;
+    this.pdfAnnotationSaveMessage = 'Preparing edited PDF…';
+    try {
+      const editedPdf = await this.pdfSearchService.getCurrentDocumentAsBlob();
+      if (!editedPdf || editedPdf.size === 0) throw new Error('The viewer returned an empty PDF.');
+      const form = new FormData();
+      form.append('file', editedPdf, this.fileName?.toLowerCase().endsWith('.pdf') ? this.fileName : 'edited-document.pdf');
+      this.dashboardService.replacePdfDocument(this.fileId, form).subscribe({
+        next: () => {
+          if (this.documentObjectUrl) URL.revokeObjectURL(this.documentObjectUrl);
+          this.documentBlob = editedPdf;
+          this.documentObjectUrl = URL.createObjectURL(editedPdf);
+          this.pdfDocumentPath = this.documentObjectUrl;
+          this.hasUnsavedPdfAnnotations = false;
+          this.pdfAnnotationSaveMessage = 'Changes saved to the existing document.';
+          this.isSavingPdfAnnotations = false;
+        },
+        error: error => {
+          this.isSavingPdfAnnotations = false;
+          this.pdfAnnotationSaveMessage = error?.error?.message || 'Unable to save changes. Your existing document has not been replaced.';
+        }
+      });
+    } catch (error: any) {
+      this.isSavingPdfAnnotations = false;
+      this.pdfAnnotationSaveMessage = error?.message || 'Unable to prepare the edited PDF.';
+    }
+  }
+
 
   onPdfPageRendered(event: any): void {
     const page = Number(event?.pageNumber || event?.detail?.pageNumber || 0);
