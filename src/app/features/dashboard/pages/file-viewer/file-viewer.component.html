@@ -359,17 +359,12 @@
 
 
     <div *ngIf="!isLoading && isPdf" class="h-full w-full flex flex-col">
-      <div class="pdf-search-toolbar flex flex-wrap items-center gap-2 px-3 py-2 bg-white border-b border-gray-200">
+      <div class="pdf-search-toolbar flex flex-wrap items-center gap-2 px-4 py-3 bg-white border-b border-gray-200">
         <input type="search" [(ngModel)]="pdfFindText" (keyup.enter)="onPdfSearchInput()" placeholder="Find in PDF"
           class="min-w-0 flex-1 rounded border border-gray-300 px-3 py-2 text-sm" aria-label="Find text in PDF">
         <button type="button" (click)="onPdfSearchInput()" class="rounded bg-teal-600 px-3 py-2 text-sm font-semibold text-white">Find</button>
-        <button type="button" (click)="previousVoiceMatch()" class="rounded border px-3 py-2 text-sm">Previous</button>
-        <button type="button" (click)="nextVoiceMatch()" class="rounded border px-3 py-2 text-sm">Next</button>
-        <label class="text-xs text-gray-600">Page
-          <input type="number" min="1" [max]="pdfPageCount || 1" [value]="pdfPage" (change)="goToPdfPage($any($event.target).value)"
-            class="ml-1 w-16 rounded border border-gray-300 px-2 py-1" aria-label="PDF page number">
-          <span *ngIf="pdfPageCount"> / {{ pdfPageCount }}</span>
-        </label>
+        <button type="button" (click)="previousVoiceMatch()" class="pdf-tool-btn" title="Previous match"><i class="pi pi-chevron-up"></i><span>Previous</span></button>
+        <button type="button" (click)="nextVoiceMatch()" class="pdf-tool-btn" title="Next match"><i class="pi pi-chevron-down"></i><span>Next</span></button>
       </div>
       <ngx-extended-pdf-viewer #pdfviewer *ngIf="pdfDocumentPath" [src]="pdfDocumentPath" [(page)]="pdfPage" [height]="'100%'" [zoom]="'page-width'" [textLayer]="true"
         [showToolbar]="true" [showSidebarButton]="true" [showFindButton]="false" [showDownloadButton]="false" [showPrintButton]="false"

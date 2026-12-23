@@ -56,3 +56,76 @@
   .excel-readonly-grid .excel-search-match { background: #fef3c7; }
   .excel-readonly-grid .excel-search-current { outline: 2px solid #0d9488; outline-offset: -2px; background: #ccfbf1; }
 }
+
+
+/* Refined document workspace */
+.file-viewer-container {
+  min-height: 0;
+  background: #f8fafc;
+
+  > .toolbar { min-height: 62px; gap: 16px; position: relative; z-index: 3; }
+  .breadcrumb { gap: 2px; letter-spacing: 0; }
+  .actions { flex-wrap: wrap; justify-content: flex-end; }
+  .actions button.p-button {
+    min-height: 36px; border-radius: 8px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+    transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+  .actions button.p-button:hover:not(:disabled) {
+    box-shadow: 0 3px 8px rgba(15, 23, 42, .13); transform: translateY(-1px);
+  }
+  .voice-search-panel { padding: 9px 20px; background: #f0fdfa; border-bottom-color: #ccfbf1; }
+  .viewer-content { background: #e9eef4; padding: 12px; }
+  .viewer-content > div:has(> ngx-extended-pdf-viewer) {
+    overflow: hidden; border: 1px solid #dbe3ec; border-radius: 10px;
+    background: #fff; box-shadow: 0 2px 10px rgba(15, 23, 42, .07);
+  }
+  .pdf-search-toolbar { min-height: 58px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); z-index: 2; }
+  .pdf-search-toolbar input[type="search"] {
+    height: 38px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px;
+    color: #0f172a; background: #fff; outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .pdf-search-toolbar input[type="search"]:focus {
+    border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, .12);
+  }
+  .pdf-search-toolbar > button:not(.pdf-tool-btn) {
+    height: 38px; padding: 0 16px; border-radius: 8px;
+    background: #0f8b8d; color: #fff; font-size: 13px; font-weight: 600;
+  }
+  .pdf-search-toolbar > button:not(.pdf-tool-btn):hover { background: #0f766e; }
+  .pdf-tool-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 38px; padding: 0 12px; border: 1px solid #d5dee8; border-radius: 8px;
+    background: #fff; color: #475569; font-size: 12px; font-weight: 600;
+    transition: all .15s ease;
+  }
+  .pdf-tool-btn:hover { border-color: #99d5ce; background: #f0fdfa; color: #0f766e; }
+  ngx-extended-pdf-viewer #toolbarContainer,
+  ngx-extended-pdf-viewer .toolbar {
+    background: #fff !important; border-bottom: 1px solid #dbe3ec !important; box-shadow: none !important;
+  }
+  ngx-extended-pdf-viewer #toolbarViewer { min-height: 44px; }
+  ngx-extended-pdf-viewer #viewerContainer { background: #e9eef4 !important; }
+  ngx-extended-pdf-viewer .page {
+    margin: 14px auto !important; border: 1px solid #d8e0e9 !important;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, .14) !important;
+  }
+  ngx-extended-pdf-viewer .toolbarButton,
+  ngx-extended-pdf-viewer .dropdownToolbarButton { border-radius: 6px !important; }
+  ngx-extended-pdf-viewer .toolbarButton:hover,
+  ngx-extended-pdf-viewer .dropdownToolbarButton:hover { background-color: #f0fdfa !important; }
+  .excel-readonly-grid { color: #1e293b; }
+}
+@media (max-width: 900px) {
+  .file-viewer-container > .toolbar { align-items: flex-start; flex-direction: column; padding: 12px 14px; }
+  .file-viewer-container .breadcrumb { max-width: 100%; overflow-x: auto; }
+  .file-viewer-container .actions { width: 100%; justify-content: flex-start; }
+  .file-viewer-container .viewer-content { padding: 6px; }
+}
+@media (max-width: 560px) {
+  .file-viewer-container .actions button.p-button { flex: 1 1 calc(50% - 8px); justify-content: center; font-size: 12px; }
+  .file-viewer-container .pdf-search-toolbar { padding: 9px; }
+  .file-viewer-container .pdf-tool-btn { flex: 1 1 auto; }
+  .file-viewer-container .voice-search-panel { align-items: flex-start; flex-direction: column; padding: 9px 12px; }
+}
