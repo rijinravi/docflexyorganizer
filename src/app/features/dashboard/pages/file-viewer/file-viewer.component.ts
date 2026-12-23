@@ -358,9 +358,14 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   selectWorksheet(name: string): void {
     if (!this.workbook || !this.worksheetNames.includes(name)) return;
+    const sheetIndex = this.worksheetNames.indexOf(name);
     this.activeWorksheet = name;
     this.spreadsheetMatches = [];
     this.spreadsheetMatchIndex = -1;
+
+    // mountEditorSurface intentionally renders only the worksheet canvas.
+    // The host owns sheet navigation and switches the active sheet by index.
+    this.excelEditorControl?.setActiveSheet(sheetIndex);
     this.renderWorksheet();
   }
 
