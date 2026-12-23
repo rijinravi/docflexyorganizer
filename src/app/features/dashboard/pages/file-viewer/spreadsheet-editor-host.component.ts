@@ -85,6 +85,7 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
     options.bytes = undefined;
 
     this.binding = mountEditorSurface(this.surfaceHost.nativeElement, options);
+    this.configureConditionalScrollbars();
 
     if (initialBytes) {
       void this.binding.load(initialBytes, this.fileName).catch(error => {
@@ -123,6 +124,55 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
 
   setActiveSheet(index: number): void {
     this.binding?.setActiveSheet(index);
+  }
+
+  /**
+   * Keep both worksheet scroll axes available, but only show a scrollbar
+   * when the worksheet content actually exceeds the visible grid viewport.
+   * The editor renders its grid inside its own Shadow DOM, so these styles
+   * must be installed there rather than in the Angular component stylesheet.
+   */
+  private configureConditionalScrollbars(): void {
+    const editor = this.surfaceHost.nativeElement.querySelector('xlsx-editor');
+    const shadowRoot = editor?.shadowRoot;
+    if (!shadowRoot || shadowRoot.querySelector('#docflexly-scrollbar-style')) return;
+
+    const style = document.createElement('style');
+    style.id = 'docflexly-scrollbar-style';
+    style.textContent = `
+      .xg-scroller {
+        overflow: auto !important;
+        scrollbar-width: auto;
+        scrollbar-color: #8b98a5 #e8edf2;
+        overscroll-behavior: contain;
+      }
+
+      .xg-scroller::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+      }
+
+      .xg-scroller::-webkit-scrollbar-track {
+        background: #e8edf2;
+      }
+
+      .xg-scroller::-webkit-scrollbar-thumb {
+        min-width: 28px;
+        min-height: 28px;
+        border: 3px solid #e8edf2;
+        border-radius: 8px;
+        background: #8b98a5;
+      }
+
+      .xg-scroller::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+      }
+
+      .xg-scroller::-webkit-scrollbar-corner {
+        background: #e8edf2;
+      }
+    `;
+    shadowRoot.appendChild(style);
   }
 
   private createOptions() {
