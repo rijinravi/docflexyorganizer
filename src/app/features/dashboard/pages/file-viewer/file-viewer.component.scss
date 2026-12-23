@@ -248,3 +248,121 @@
     box-shadow: 0 1px 5px rgba(0, 0, 0, .18) !important;
   }
 }
+
+
+/* Chrome PDF-viewer inspired presentation */
+.file-viewer-container {
+  .viewer-content { background: #202124 !important; padding: 0 !important; }
+
+  .pdf-search-toolbar {
+    min-height: 44px;
+    padding: 6px 12px;
+    background: #292a2d !important;
+    border-bottom: 1px solid #17181a !important;
+  }
+
+  .pdf-search-toolbar input[type="search"] {
+    max-width: 520px;
+    height: 32px;
+    color: #f1f3f4 !important;
+    background: #3c4043 !important;
+    border: 1px solid #5f6368 !important;
+    border-radius: 4px !important;
+  }
+  .pdf-search-toolbar input[type="search"]::placeholder { color: #bdc1c6; }
+  .pdf-search-toolbar input[type="search"]:focus {
+    border-color: #8ab4f8 !important;
+    box-shadow: 0 0 0 1px #8ab4f8 !important;
+  }
+  .pdf-search-toolbar > button:not(.pdf-tool-btn) {
+    height: 32px;
+    color: #202124;
+    background: #8ab4f8;
+    border-radius: 4px;
+  }
+  .pdf-tool-btn {
+    height: 32px;
+    color: #e8eaed;
+    background: #3c4043;
+    border-color: #5f6368;
+    border-radius: 4px;
+  }
+  .pdf-tool-btn:hover {
+    color: #fff;
+    background: #4b5054;
+    border-color: #80868b;
+  }
+
+  ngx-extended-pdf-viewer {
+    --toolbar-bg-color: #323639;
+    --toolbar-border-color: #202124;
+    --button-hover-color: #454a4e;
+    --button-active-color: #5f6368;
+    --field-bg-color: #202124;
+    --field-color: #f1f3f4;
+    --field-border-color: #5f6368;
+    --dropdown-btn-bg-color: #323639;
+    --doorhanger-bg-color: #292a2d;
+    --doorhanger-border-color: #5f6368;
+    --main-color: #f1f3f4;
+    --body-bg-color: #202124;
+  }
+
+  ngx-extended-pdf-viewer #outerContainer,
+  ngx-extended-pdf-viewer #mainContainer,
+  ngx-extended-pdf-viewer #viewerContainer {
+    background: #202124 !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarContainer {
+    height: 48px !important;
+    background: #323639 !important;
+    border-bottom: 1px solid #1b1c1d !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,.35) !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarViewer {
+    height: 47px !important;
+    background: #323639 !important;
+  }
+
+  ngx-extended-pdf-viewer .toolbarButton,
+  ngx-extended-pdf-viewer .dropdownToolbarButton {
+    color: #f1f3f4 !important;
+    border-color: transparent !important;
+    background-color: transparent !important;
+  }
+
+  ngx-extended-pdf-viewer .toolbarButton:hover,
+  ngx-extended-pdf-viewer .dropdownToolbarButton:hover {
+    background: #454a4e !important;
+    border-color: #5f6368 !important;
+  }
+
+  ngx-extended-pdf-viewer .toolbarButton.toggled {
+    background: #5f6368 !important;
+  }
+
+  ngx-extended-pdf-viewer .toolbarButton::before {
+    filter: invert(1) brightness(1.8);
+  }
+
+  ngx-extended-pdf-viewer input,
+  ngx-extended-pdf-viewer select {
+    color: #f1f3f4 !important;
+    background: #202124 !important;
+    border: 1px solid #5f6368 !important;
+    border-radius: 2px !important;
+  }
+
+  ngx-extended-pdf-viewer #viewerContainer {
+    top: 48px !important;
+    scrollbar-color: #5f6368 #202124;
+  }
+
+  ngx-extended-pdf-viewer .page {
+    margin: 12px auto 18px !important;
+    border: 0 !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,.55) !important;
+  }
+}

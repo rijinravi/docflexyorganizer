@@ -366,7 +366,7 @@
         <button type="button" (click)="previousVoiceMatch()" class="pdf-tool-btn" title="Previous match"><i class="pi pi-chevron-up"></i><span>Previous</span></button>
         <button type="button" (click)="nextVoiceMatch()" class="pdf-tool-btn" title="Next match"><i class="pi pi-chevron-down"></i><span>Next</span></button>
       </div>
-      <ngx-extended-pdf-viewer #pdfviewer *ngIf="pdfDocumentPath" [src]="pdfDocumentPath" [(page)]="pdfPage" [height]="'100%'" [zoom]="'page-width'" [textLayer]="true"
+      <ngx-extended-pdf-viewer #pdfviewer *ngIf="pdfDocumentPath" [src]="pdfDocumentPath" [(page)]="pdfPage" [height]="'100%'" [zoom]="'100%'" [textLayer]="true"
         [showToolbar]="true" [showSidebarButton]="true" [showFindButton]="false" [showDownloadButton]="false" [showPrintButton]="false"
         [showOpenFileButton]="false" [showHandToolButton]="true" [showPresentationModeButton]="false" [showRotateButton]="true"
         [showPropertiesButton]="false" [showPagingButtons]="true" [showPageNumber]="true" [showZoomButtons]="true"
