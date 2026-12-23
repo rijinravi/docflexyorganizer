@@ -429,15 +429,22 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
       });
 
       this.speechRecognition.onresult = (event: any) => this.ngZone.run(() => {
-        // Recognition has returned a final utterance; leave listening state immediately.
+        // Read the final recognition result explicitly. Some browsers can emit
+        // more than one result entry during a single recognition session.
         this.isVoiceListening = false;
-        const transcript = String(event?.results?.[event?.resultIndex ?? 0]?.[0]?.transcript || '').trim();
+        const results = event?.results;
+        const resultIndex = Number.isInteger(event?.resultIndex) ? event.resultIndex : 0;
+        const result = results?.[resultIndex] || results?.[results.length - 1];
+        const transcript = String(result?.[0]?.transcript || '').trim();
         if (!transcript) {
           this.voiceSearchMessage = 'I couldn’t recognize your request. Please speak clearly and try again.';
           return;
         }
 
-        const command = transcript.toLowerCase().trim();
+        // Show exactly what the browser recognized so voice-search failures
+        // can be distinguished from workbook matching failures.
+        this.voiceSearchMessage = `Heard “${transcript}”. Searching the document…`;
+        const command = transcript.toLocaleLowerCase().trim();
         if (/^(next|next match)$/.test(command)) {
           this.nextVoiceMatch();
           return;
@@ -472,13 +479,18 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.searchDocumentText(searchTerm);
       });
 
+      this.speechRecognition.onnomatch = () => this.ngZone.run(() => {
+        this.isVoiceListening = false;
+        this.voiceSearchMessage = 'I heard speech but could not identify the words. Please try again.';
+      });
+
       this.speechRecognition.onerror = (event: any) => this.ngZone.run(() => {
         this.isVoiceListening = false;
         const error = event?.error;
         this.voiceSearchMessage = error === 'not-allowed' || error === 'service-not-allowed'
           ? 'Microphone permission was denied. Allow microphone access in your browser.'
           : error === 'no-speech'
-            ? ''
+            ? 'No speech was detected. Please try again and speak after the listening indicator appears.'
             : `Voice search failed${error ? `: ${error}` : '.'}`;
       });
 
