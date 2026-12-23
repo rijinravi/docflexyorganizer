@@ -630,3 +630,53 @@
     background-color: #ffffff !important;
   }
 }
+
+
+/* Reach the PDF.js annotation editor controls inside ngx-extended-pdf-viewer's
+   internal DOM. The editor toolbar is separate from the main PDF toolbar. */
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer {
+  #editorModeButtons button,
+  #editorModeButtons .toolbarButton,
+  .editorParamsToolbar button,
+  .editorParamsToolbar .toolbarButton,
+  .editorFreeTextParamsToolbar button,
+  .editorFreeTextParamsToolbar .toolbarButton,
+  .editorInkParamsToolbar button,
+  .editorInkParamsToolbar .toolbarButton,
+  .editorHighlightParamsToolbar button,
+  .editorHighlightParamsToolbar .toolbarButton,
+  .editorStampParamsToolbar button,
+  .editorStampParamsToolbar .toolbarButton,
+  .editorSignatureParamsToolbar button,
+  .editorSignatureParamsToolbar .toolbarButton {
+    color: #ffffff !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  #editorModeButtons button::before,
+  #editorModeButtons .toolbarButton::before,
+  .editorParamsToolbar button::before,
+  .editorParamsToolbar .toolbarButton::before,
+  .editorFreeTextParamsToolbar button::before,
+  .editorFreeTextParamsToolbar .toolbarButton::before,
+  .editorInkParamsToolbar button::before,
+  .editorInkParamsToolbar .toolbarButton::before,
+  .editorHighlightParamsToolbar button::before,
+  .editorHighlightParamsToolbar .toolbarButton::before,
+  .editorStampParamsToolbar button::before,
+  .editorStampParamsToolbar .toolbarButton::before,
+  .editorSignatureParamsToolbar button::before,
+  .editorSignatureParamsToolbar .toolbarButton::before {
+    background-color: #ffffff !important;
+    filter: brightness(0) invert(1) !important;
+    opacity: 1 !important;
+  }
+
+  #editorModeButtons button:disabled,
+  #editorModeButtons .toolbarButton:disabled,
+  .editorParamsToolbar button:disabled,
+  .editorParamsToolbar .toolbarButton:disabled {
+    opacity: .55 !important;
+  }
+}
