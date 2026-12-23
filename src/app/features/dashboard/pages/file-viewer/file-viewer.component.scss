@@ -1157,6 +1157,46 @@
   min-height: 0;
   overflow: hidden;
 }
+.file-viewer-container .excel-sheet-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 2px;
+  min-height: 38px;
+  padding: 0 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-top: 1px solid #d5dce4;
+  background: #eef2f6;
+}
+
+.file-viewer-container .excel-sheet-tab {
+  flex: 0 0 auto;
+  max-width: 220px;
+  padding: 8px 16px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 5px 5px 0 0;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-viewer-container .excel-sheet-tab:hover {
+  background: #e2e8f0;
+  color: #0f766e;
+}
+
+.file-viewer-container .excel-sheet-tab.active {
+  border-color: #d5dce4;
+  border-bottom-color: #0d9488;
+  background: #fff;
+  color: #0f766e;
+}
+
 .file-viewer-container .excel-preservation-warning {
   flex: 0 0 auto;
   display: flex;
