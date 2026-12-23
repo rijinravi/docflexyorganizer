@@ -661,14 +661,64 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     });
   }
 
-  printFile() {
+  printFile(): void {
     if (this.isReadOnlyPreview || !this.hasDocumentContent) return;
-    if (!this.hasDocumentContent) return;
-    if (this.isPdf && this.pdfViewerControl) {
-      this.pdfViewerControl.print();
-    } else {
-      // Basic print for non-pdf or fallback
-      window.print();
+
+    if (this.isPdf) {
+      // Use the PDF.js print pipeline. The Angular component instance does
+      // not expose a Syncfusion-style print() method.
+      if (!this.pdfViewerReady) {
+        this.voiceSearchMessage = 'The PDF is still loading. Please try printing again when it is ready.';
+        return;
+      }
+      this.pdfSearchService.print();
+      return;
     }
+
+    if (this.isExcel && this.workbook && this.activeWorksheet) {
+      const sheet = this.workbook.Sheets[this.activeWorksheet];
+      if (!sheet) return;
+
+      // Print only the active worksheet, not the surrounding DocFlexly page.
+      const popup = window.open('', '_blank', 'noopener,noreferrer');
+      if (!popup) {
+        this.spreadsheetMessage = 'Please allow pop-ups to print this worksheet.';
+        return;
+      }
+
+      const tableHtml = XLSX.utils.sheet_to_html(sheet, { editable: false });
+      popup.document.open();
+      popup.document.write(`<!doctype html>
+<html>
+<head>
+  <title>${this.escapePrintText(this.fileName)} - ${this.escapePrintText(this.activeWorksheet)}</title>
+  <meta charset="utf-8">
+  <style>
+    @page { size: auto; margin: 12mm; }
+    body { font: 12px Arial, sans-serif; color: #1f2937; }
+    h1 { font-size: 16px; margin: 0 0 12px; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; }
+    tr { break-inside: avoid; }
+    @media print { body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+  <h1>${this.escapePrintText(this.fileName)} — ${this.escapePrintText(this.activeWorksheet)}</h1>
+  ${tableHtml}
+  <script>window.addEventListener('load', function () { window.focus(); window.print(); });</script>
+</body>
+</html>`);
+      popup.document.close();
+      return;
+    }
+
+    this.spreadsheetMessage = 'This file type does not support printing from the viewer.';
+  }
+
+  private escapePrintText(value: string): string {
+    return String(value || '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char] as string));
   }
 }
