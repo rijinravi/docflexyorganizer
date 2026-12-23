@@ -443,17 +443,29 @@
         </div>
       </div>
       <div *ngIf="spreadsheetMessage" class="border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" aria-live="polite">{{ spreadsheetMessage }}</div>
-      <div class="min-h-0 flex-1 overflow-auto">
+      <div class="excel-formula-bar flex items-center gap-2 px-3 py-2">
+        <span class="excel-cell-reference">{{ selectedExcelCellAddress }}</span>
+        <span class="excel-formula-divider"></span>
+        <span class="excel-formula-symbol">fx</span>
+        <div class="excel-formula-value min-w-0 flex-1" [title]="selectedExcelCellValue">{{ selectedExcelCellValue }}</div>
+      </div>
+      <div class="excel-grid-scroll min-h-0 flex-1 overflow-auto">
         <table class="excel-readonly-grid">
-          <thead><tr><th class="row-number-heading"></th><th *ngFor="let column of worksheetColumns">{{ column + 1 }}</th></tr></thead>
+          <thead><tr><th class="row-number-heading"></th><th *ngFor="let column of worksheetColumns">{{ excelColumnLabel(column) }}</th></tr></thead>
           <tbody>
             <tr *ngFor="let row of worksheetRows">
               <th class="row-number">{{ row.originalRow + 1 }}</th>
               <td *ngFor="let value of row.cells; let colIndex = index" [id]="excelCellId(row.originalRow, worksheetColumns[colIndex])"
-                [ngClass]="excelCellClass(row.originalRow, worksheetColumns[colIndex])" [title]="value">{{ value }}</td>
+                [ngClass]="excelCellClass(row.originalRow, worksheetColumns[colIndex])" [title]="value"
+                (click)="selectExcelCell(row.originalRow, worksheetColumns[colIndex])">{{ value }}</td>
             </tr>
           </tbody>
         </table>
+      </div>
+      <div class="excel-sheet-tabs flex items-center gap-1 px-3 py-1" role="tablist" aria-label="Worksheets">
+        <button *ngFor="let name of worksheetNames" type="button" role="tab"
+          [attr.aria-selected]="name === activeWorksheet" [class.active]="name === activeWorksheet"
+          class="excel-sheet-tab" (click)="selectWorksheet(name)" [title]="name">{{ name }}</button>
       </div>
     </div>
 
