@@ -294,6 +294,10 @@
   }
 
   ngx-extended-pdf-viewer {
+    /* PDF.js toolbar glyphs use this token for their SVG mask icons. */
+    --icon-color: #e8eaed;
+    --toolbar-icon-bg-color: #e8eaed;
+    --toolbar-icon-hover-bg-color: #ffffff;
     --toolbar-bg-color: #323639;
     --toolbar-border-color: #202124;
     --button-hover-color: #454a4e;
@@ -324,6 +328,31 @@
   ngx-extended-pdf-viewer #toolbarViewer {
     height: 47px !important;
     background: #323639 !important;
+  }
+
+  /* Keep enabled PDF toolbar actions clearly visible on the dark Chrome-style bar.
+     Disabled actions remain visibly muted, rather than making every icon look inactive. */
+  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled),
+  ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled) {
+    opacity: 1 !important;
+    color: #f1f3f4 !important;
+    filter: none !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:disabled,
+  ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:disabled {
+    opacity: .38 !important;
+    cursor: not-allowed !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled)::before,
+  ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled)::before {
+    opacity: 1 !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled):hover,
+  ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled):hover {
+    background-color: #4b5054 !important;
   }
 
   ngx-extended-pdf-viewer .toolbarButton,
