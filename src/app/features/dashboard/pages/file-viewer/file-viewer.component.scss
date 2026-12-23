@@ -395,3 +395,87 @@
     box-shadow: 0 2px 10px rgba(0,0,0,.55) !important;
   }
 }
+
+/* Final visual polish: balanced DocFlexly header + Chrome-inspired PDF workspace. */
+.file-viewer-container {
+  background: #f8fafc;
+  > .toolbar {
+    min-height: 60px; padding: 10px 20px;
+    background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+  }
+  .breadcrumb { font-size: 13px; color: #64748b; }
+  .actions { gap: 8px; }
+  .actions button.p-button {
+    min-height: 38px; padding: 0 14px !important; border-radius: 8px !important;
+    font-size: 12px !important; letter-spacing: .01em;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+  }
+  .actions button.p-button:focus-visible {
+    outline: 3px solid rgba(13, 148, 136, .24); outline-offset: 2px;
+  }
+  .voice-search-panel {
+    min-height: 54px; padding: 9px 20px;
+    background: #ecfdf9; border-bottom: 1px solid #ccefe7;
+  }
+  .viewer-content { background: #e5e9ef !important; }
+  .pdf-search-toolbar {
+    min-height: 48px; padding: 7px 14px; gap: 9px;
+    background: #292d32 !important; border-bottom: 1px solid #171a1e !important;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, .16);
+  }
+  .pdf-search-toolbar input[type="search"] {
+    height: 34px; max-width: 560px; padding: 0 12px;
+    border: 1px solid #59616a !important; border-radius: 6px !important;
+    background: #3a4047 !important; color: #f8fafc !important; font-size: 13px;
+  }
+  .pdf-search-toolbar input[type="search"]::placeholder { color: #c1c8d0; }
+  .pdf-search-toolbar input[type="search"]:focus {
+    border-color: #7dd3c7 !important; box-shadow: 0 0 0 2px rgba(45, 212, 191, .16) !important;
+  }
+  .pdf-search-toolbar > button:not(.pdf-tool-btn) {
+    height: 34px; min-width: 48px; border: 1px solid #0f8b8d; border-radius: 6px;
+    background: #0f8b8d; color: #fff; font-size: 12px; font-weight: 650;
+  }
+  .pdf-search-toolbar > button:not(.pdf-tool-btn):hover { background: #0f766e; border-color: #0f766e; }
+  .pdf-tool-btn {
+    height: 34px; padding: 0 11px; border: 1px solid #555e68; border-radius: 6px;
+    background: #363c43; color: #edf2f7; font-size: 12px;
+  }
+  .pdf-tool-btn:hover { border-color: #8a969f; background: #454d56; color: #fff; }
+  ngx-extended-pdf-viewer #outerContainer,
+  ngx-extended-pdf-viewer #mainContainer,
+  ngx-extended-pdf-viewer #viewerContainer { background: #e5e9ef !important; }
+  ngx-extended-pdf-viewer #toolbarContainer {
+    background: #30353b !important; border-bottom: 1px solid #20252a !important;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, .14) !important;
+  }
+  ngx-extended-pdf-viewer #toolbarViewer { background: transparent !important; }
+  ngx-extended-pdf-viewer #toolbarViewerLeft,
+  ngx-extended-pdf-viewer #toolbarViewerMiddle,
+  ngx-extended-pdf-viewer #toolbarViewerRight { align-items: center; }
+  ngx-extended-pdf-viewer .toolbarButton,
+  ngx-extended-pdf-viewer .dropdownToolbarButton { border-radius: 6px !important; color: #e8edf2 !important; }
+  ngx-extended-pdf-viewer .toolbarButton:hover:not(:disabled),
+  ngx-extended-pdf-viewer .dropdownToolbarButton:hover:not(:disabled) { background: #48515a !important; }
+  ngx-extended-pdf-viewer #toolbarContainer input,
+  ngx-extended-pdf-viewer #toolbarContainer select {
+    min-height: 28px !important; border: 1px solid #66717c !important;
+    border-radius: 4px !important; background: #20262c !important; color: #f8fafc !important;
+  }
+  ngx-extended-pdf-viewer #viewerContainer { padding: 8px 0 20px; }
+  ngx-extended-pdf-viewer .page {
+    margin: 14px auto !important; border: 1px solid #d1d8e0 !important;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .18) !important;
+  }
+}
+@media (max-width: 900px) {
+  .file-viewer-container > .toolbar { padding: 10px 14px; }
+  .file-viewer-container .actions button.p-button { min-height: 36px; }
+  .file-viewer-container .pdf-search-toolbar input[type="search"] { max-width: none; }
+}
+@media (max-width: 560px) {
+  .file-viewer-container .pdf-search-toolbar { gap: 6px; }
+  .file-viewer-container .pdf-tool-btn { padding: 0 8px; }
+}
