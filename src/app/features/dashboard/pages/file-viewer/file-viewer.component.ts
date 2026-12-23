@@ -406,6 +406,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
       : (this.spreadsheetMatchIndex + direction + this.spreadsheetMatches.length) % this.spreadsheetMatches.length;
     const match = this.spreadsheetMatches[this.spreadsheetMatchIndex];
     if (match.sheet !== this.activeWorksheet) { this.activeWorksheet = match.sheet; this.renderWorksheet(); }
+    this.selectExcelCell(match.row, match.column);
     this.pendingExcelScroll = true;
   }
 
