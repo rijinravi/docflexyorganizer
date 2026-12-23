@@ -463,6 +463,18 @@
         (workbookWarning)="onExcelWorkbookWarning($event)"
         (workbookError)="spreadsheetMessage = $event.message || 'Unable to open this workbook.'">
       </app-spreadsheet-editor-host>
+      <div *ngIf="worksheetNames.length > 1" class="excel-sheet-tabs" role="tablist" aria-label="Workbook sheets">
+        <button
+          *ngFor="let sheetName of worksheetNames; let sheetIndex = index"
+          type="button"
+          role="tab"
+          class="excel-sheet-tab"
+          [class.active]="activeWorksheet === sheetName"
+          [attr.aria-selected]="activeWorksheet === sheetName"
+          (click)="selectWorksheet(sheetName)">
+          {{ sheetName }}
+        </button>
+      </div>
       <div *ngIf="excelWorkbookWarnings.length" class="excel-preservation-warning" role="status">
         <strong>Workbook compatibility notice:</strong>
         <span>{{ excelWorkbookWarnings.join(' ') }}</span>
