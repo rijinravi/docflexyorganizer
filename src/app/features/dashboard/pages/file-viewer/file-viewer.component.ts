@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewChecked, inject, ViewEncapsulation, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewChecked, inject, ViewEncapsulation, ViewChild, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -27,6 +27,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   private authService = inject(AuthService);
   private dashboardService = inject(DashboardService);
   private pdfSearchService = inject(NgxExtendedPdfViewerService);
+  private ngZone = inject(NgZone);
 
   enterpriseName = '';
   departmentName = '';
@@ -414,12 +415,14 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.speechRecognition.interimResults = false;
       this.speechRecognition.maxAlternatives = 1;
 
-      this.speechRecognition.onstart = () => {
+      this.speechRecognition.onstart = () => this.ngZone.run(() => {
         this.isVoiceListening = true;
+        this.isVoicePdfSearchPending = false;
+        this.voiceSearchResultCount = null;
         this.voiceSearchMessage = 'Listening… Say what to find, or try “next page”, “previous page”, or “go to page 3”.';
-      };
+      });
 
-      this.speechRecognition.onresult = (event: any) => {
+      this.speechRecognition.onresult = (event: any) => this.ngZone.run(() => {
         // Recognition has returned a final utterance; leave listening state immediately.
         this.isVoiceListening = false;
         const transcript = String(event?.results?.[event?.resultIndex ?? 0]?.[0]?.transcript || '').trim();
@@ -461,9 +464,9 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
         }
 
         this.searchDocumentText(searchTerm);
-      };
+      });
 
-      this.speechRecognition.onerror = (event: any) => {
+      this.speechRecognition.onerror = (event: any) => this.ngZone.run(() => {
         this.isVoiceListening = false;
         const error = event?.error;
         this.voiceSearchMessage = error === 'not-allowed' || error === 'service-not-allowed'
@@ -471,11 +474,11 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
           : error === 'no-speech'
             ? 'No speech was detected. Click the microphone and try again.'
             : `Voice search failed${error ? `: ${error}` : '.'}`;
-      };
+      });
 
-      this.speechRecognition.onend = () => {
+      this.speechRecognition.onend = () => this.ngZone.run(() => {
         this.isVoiceListening = false;
-      };
+      });
 
       this.speechRecognition.start();
     } catch (error) {
@@ -558,38 +561,48 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   /** Receives PDF.js match totals. Announcements are reserved for voice searches. */
   onPdfFindMatchesCount(event: any): void {
-    if (!this.isVoicePdfSearchPending) return;
+    // ngx-extended-pdf-viewer emits { query, current, total, matches, ... }.
+    // Ignore stale events from previous searches and manual Find operations.
+    this.ngZone.run(() => {
+      if (!this.isVoicePdfSearchPending) return;
+      const query = String(event?.query ?? '').trim();
+      if (query && query.toLocaleLowerCase() !== this.voiceSearchText.trim().toLocaleLowerCase()) return;
 
-    const count = Number(event?.total ?? event?.matchesCount?.total);
-    if (!Number.isFinite(count) || count < 0) return;
-
-    this.voiceSearchResultCount = count;
-    if (this.pdfVoiceSearchAnnouncementTimer) clearTimeout(this.pdfVoiceSearchAnnouncementTimer);
-
-    const requestId = this.pdfSearchRequestId;
-    this.pdfVoiceSearchAnnouncementTimer = setTimeout(() => {
-      if (!this.isVoicePdfSearchPending || requestId !== this.pdfSearchRequestId) return;
+      const rawCount = event?.total ?? event?.matchesCount?.total;
+      const count = Number(rawCount);
+      if (!Number.isFinite(count) || count < 0) return;
 
       this.voiceSearchResultCount = count;
-      if (count === 0) {
-        this.voiceSearchMessage = `No search results found for “${this.voiceSearchText}”.`;
-        this.announceVoiceSearchResult(`No search results found for ${this.voiceSearchText}. Please try another search term.`);
-      } else {
-        this.voiceSearchMessage = `Found ${count} match${count === 1 ? '' : 'es'} for “${this.voiceSearchText}”.`;
-        this.announceVoiceSearchResult(`Found ${count} match${count === 1 ? '' : 'es'} for ${this.voiceSearchText}.`);
-      }
+      if (this.pdfVoiceSearchAnnouncementTimer) clearTimeout(this.pdfVoiceSearchAnnouncementTimer);
 
-      if (this.fileId) {
-        this.dashboardService.recordDocumentSearch({
-          fileID: this.fileId,
-          searchTerm: this.voiceSearchText,
-          searchType: 'PDF',
-          resultCount: count
-        }).subscribe({ error: error => console.warn('PDF search analytics could not be recorded:', error) });
-      }
-      this.isVoicePdfSearchPending = false;
-      this.pdfVoiceSearchAnnouncementTimer = null;
-    }, 450);
+      const requestId = this.pdfSearchRequestId;
+      // PDF.js emits several progress events. Wait for the final quiet period,
+      // then announce and record the settled total once.
+      this.pdfVoiceSearchAnnouncementTimer = setTimeout(() => this.ngZone.run(() => {
+        if (!this.isVoicePdfSearchPending || requestId !== this.pdfSearchRequestId) return;
+
+        const term = this.voiceSearchText;
+        this.voiceSearchResultCount = count;
+        if (count === 0) {
+          this.voiceSearchMessage = `No search results found for “${term}”.`;
+          this.announceVoiceSearchResult(`No search results found for ${term}. Please try another search term.`);
+        } else {
+          this.voiceSearchMessage = `Found ${count} match${count === 1 ? '' : 'es'} for “${term}”.`;
+          this.announceVoiceSearchResult(`Found ${count} match${count === 1 ? '' : 'es'} for ${term}.`);
+        }
+
+        if (this.fileId) {
+          this.dashboardService.recordDocumentSearch({
+            fileID: this.fileId,
+            searchTerm: term,
+            searchType: 'PDF',
+            resultCount: count
+          }).subscribe({ error: error => console.warn('PDF search analytics could not be recorded:', error) });
+        }
+        this.isVoicePdfSearchPending = false;
+        this.pdfVoiceSearchAnnouncementTimer = null;
+      }), 1000);
+    });
   }
 
   onPdfViewerReady(_event: any): void {
