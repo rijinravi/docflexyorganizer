@@ -111,6 +111,8 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   spreadsheetMatches: Array<{ sheet: string; row: number; column: number }> = [];
   spreadsheetMatchIndex = -1;
   spreadsheetMessage = '';
+  selectedExcelCellAddress = 'A1';
+  selectedExcelCellValue = '';
   private excelRenderLimit = 5000;
   private pendingExcelScroll = false;
 
@@ -317,6 +319,8 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     const lastColumn = Math.min(range.e.c, range.s.c + 200);
     this.worksheetColumns = Array.from({ length: Math.max(0, lastColumn - range.s.c + 1) }, (_, i) => range.s.c + i);
     this.worksheetRows = [];
+    this.selectedExcelCellAddress = `${this.excelColumnLabel(range.s.c)}${range.s.r + 1}`;
+    this.selectExcelCell(range.s.r, range.s.c);
     for (let row = range.s.r; row <= lastRow; row++) {
       const cells: string[] = [];
       for (let column = range.s.c; column <= lastColumn; column++) {
@@ -331,10 +335,29 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   excelCellId(row: number, column: number): string { return `excel-cell-${row}-${column}`; }
 
+  excelColumnLabel(column: number): string {
+    let value = column + 1;
+    let label = '';
+    while (value > 0) {
+      const remainder = (value - 1) % 26;
+      label = String.fromCharCode(65 + remainder) + label;
+      value = Math.floor((value - 1) / 26);
+    }
+    return label;
+  }
+
+  selectExcelCell(row: number, column: number): void {
+    this.selectedExcelCellAddress = `${this.excelColumnLabel(column)}${row + 1}`;
+    const cell = this.workbook?.Sheets[this.activeWorksheet]?.[XLSX.utils.encode_cell({ r: row, c: column })] as XLSX.CellObject | undefined;
+    this.selectedExcelCellValue = cell?.f ? `=${cell.f}` : (cell?.w !== undefined ? String(cell.w) : cell?.v == null ? '' : String(cell.v));
+  }
+
   excelCellClass(row: number, column: number): string {
+    const classes: string[] = [];
     const index = this.spreadsheetMatches.findIndex(m => m.sheet === this.activeWorksheet && m.row === row && m.column === column);
-    if (index < 0) return '';
-    return index === this.spreadsheetMatchIndex ? 'excel-search-current' : 'excel-search-match';
+    if (index >= 0) classes.push(index === this.spreadsheetMatchIndex ? 'excel-search-current' : 'excel-search-match');
+    if (this.selectedExcelCellAddress === `${this.excelColumnLabel(column)}${row + 1}`) classes.push('excel-active-cell');
+    return classes.join(' ');
   }
 
   searchExcelText(searchTerm: string, fromVoice = false): void {
