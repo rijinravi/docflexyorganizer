@@ -294,11 +294,21 @@
       </div>
 
       <div *ngIf="insights.IsSearchable" class="space-y-3">
-        <div class="rounded-lg border p-3 text-sm" [ngClass]="insights.Status === 'Searchable' ? 'border-green-200 bg-green-50 text-green-800' : 'border-amber-200 bg-amber-50 text-amber-900'">
-          <div class="font-semibold">{{ insights.Status === 'Searchable' ? 'Searchable PDF' : 'Partially searchable PDF' }}</div>
-          <p>{{ insights.Message }}</p>
-          <p class="mt-1 text-xs">{{ insights.PagesWithText }} of {{ insights.TotalPages }} pages contain extractable text<span *ngIf="insights.PagesWithoutText > 0">. Pages needing OCR: {{ insights.NonSearchablePages.join(', ') }}</span>.</p>
+        <div class="flex flex-wrap items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
+             *ngIf="insights.Status === 'Searchable'; else partialSearchStatus">
+          <span class="inline-flex items-center gap-1.5 font-semibold">
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            Searchable PDF
+          </span>
+          <span class="text-green-700">· {{ insights.PagesWithText }} of {{ insights.TotalPages }} pages readable</span>
         </div>
+        <ng-template #partialSearchStatus>
+          <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+            <div class="font-semibold">Partially searchable PDF</div>
+            <p class="mt-1">{{ insights.Message }}</p>
+            <p class="mt-1 text-xs">{{ insights.PagesWithText }} of {{ insights.TotalPages }} pages contain extractable text. Pages needing OCR: {{ insights.NonSearchablePages.join(', ') }}.</p>
+          </div>
+        </ng-template>
 
         <div *ngIf="insights.ImportantInformation.length" class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div *ngFor="let item of insights.ImportantInformation" class="rounded-lg border border-gray-200 p-3">
