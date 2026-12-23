@@ -375,7 +375,7 @@
 
 
     <div *ngIf="!isLoading && isPdf" class="h-full w-full flex flex-col">
-      <div class="pdf-search-toolbar flex flex-wrap items-center gap-2 px-4 py-3 bg-white border-b border-gray-200">
+      <div class="pdf-search-toolbar pdf-search-toolbar-inline flex items-center gap-2" role="search">
         <input type="search" [(ngModel)]="pdfFindText" (keyup.enter)="onPdfSearchInput()" placeholder="Find in PDF"
           class="min-w-0 flex-1 rounded border border-gray-300 px-3 py-2 text-sm" aria-label="Find text in PDF">
         <button type="button" (click)="onPdfSearchInput()" class="rounded bg-teal-600 px-3 py-2 text-sm font-semibold text-white">Find</button>

@@ -516,3 +516,79 @@
   border: 1px solid #77818b !important;
   border-radius: 4px !important;
 }
+
+
+/* Integrate Find into the PDF.js toolbar row to reclaim vertical document space. */
+.file-viewer-container .viewer-content > div:has(> ngx-extended-pdf-viewer) {
+  position: relative;
+}
+.file-viewer-container .pdf-search-toolbar-inline {
+  position: absolute !important;
+  z-index: 8;
+  top: 0;
+  left: 220px;
+  width: min(440px, calc(100% - 760px));
+  height: 48px;
+  min-height: 48px;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  background: #323639 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.file-viewer-container .pdf-search-toolbar-inline input[type="search"] {
+  flex: 1 1 180px;
+  min-width: 100px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #66717c !important;
+  border-radius: 5px !important;
+  background: #20262c !important;
+  color: #f8fafc !important;
+  font-size: 12px;
+}
+.file-viewer-container .pdf-search-toolbar-inline input[type="search"]::placeholder { color: #c1c8d0; }
+.file-viewer-container .pdf-search-toolbar-inline > button:not(.pdf-tool-btn) {
+  height: 32px;
+  min-width: 42px;
+  padding: 0 10px;
+  border: 1px solid #0f8b8d;
+  border-radius: 5px;
+  background: #0f8b8d;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+}
+.file-viewer-container .pdf-search-toolbar-inline .pdf-tool-btn {
+  height: 32px;
+  min-width: 34px;
+  padding: 0 8px;
+  border: 1px solid #59616a;
+  border-radius: 5px;
+  background: #3a4047;
+  color: #f1f5f9;
+  font-size: 11px;
+}
+.file-viewer-container .pdf-search-toolbar-inline .pdf-tool-btn span { display: none; }
+@media (max-width: 1100px) {
+  .file-viewer-container .pdf-search-toolbar-inline {
+    left: 205px;
+    width: min(390px, calc(100% - 650px));
+  }
+}
+@media (max-width: 760px) {
+  .file-viewer-container .pdf-search-toolbar-inline {
+    left: 185px;
+    width: calc(100% - 510px);
+  }
+  .file-viewer-container .pdf-search-toolbar-inline .pdf-tool-btn { display: none; }
+}
+@media (max-width: 560px) {
+  .file-viewer-container .pdf-search-toolbar-inline {
+    left: 150px;
+    width: calc(100% - 370px);
+    padding: 0 3px !important;
+  }
+  .file-viewer-container .pdf-search-toolbar-inline input[type="search"] { min-width: 60px; }
+  .file-viewer-container .pdf-search-toolbar-inline > button:not(.pdf-tool-btn) { min-width: 34px; padding: 0 5px; }
+}
