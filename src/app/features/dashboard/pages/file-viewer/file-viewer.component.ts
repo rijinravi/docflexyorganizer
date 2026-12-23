@@ -465,6 +465,11 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     const match = this.spreadsheetMatches[this.spreadsheetMatchIndex];
     if (match.sheet !== this.activeWorksheet) { this.activeWorksheet = match.sheet; this.renderWorksheet(); }
     this.selectExcelCell(match.row, match.column);
+    const cellAddress = XLSX.utils.encode_cell({ r: match.row, c: match.column });
+    const sheetReference = `'${match.sheet.replace(/'/g, "''")}'!${cellAddress}`;
+    try { this.excelEditorControl?.select(sheetReference); } catch (error) {
+      console.warn('The active Excel editor could not navigate to the voice-search match:', error);
+    }
     this.pendingExcelScroll = true;
   }
 
