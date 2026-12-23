@@ -428,26 +428,38 @@
     </div>
 
     <div *ngIf="!isLoading && isExcel" class="excel-workspace h-full w-full flex flex-col">
-      <div class="excel-toolbar flex flex-wrap items-center gap-2 px-3 py-2">
-        <label class="excel-toolbar-label text-xs font-semibold" for="worksheetSelect">Worksheet</label>
-        <select id="worksheetSelect" [ngModel]="activeWorksheet" (ngModelChange)="selectWorksheet($event)" class="excel-worksheet-select max-w-56 rounded px-2 py-2 text-sm">
-          <option *ngFor="let name of worksheetNames" [ngValue]="name">{{ name }}</option>
-        </select>
-        <div class="ml-auto flex min-w-0 flex-1 items-center gap-2 sm:max-w-md">
-          <input type="search" [(ngModel)]="spreadsheetSearchTerm" (keyup.enter)="searchExcelText(spreadsheetSearchTerm)"
-            placeholder="Search workbook" class="excel-search-input min-w-0 flex-1 rounded px-3 py-2 text-sm" aria-label="Search workbook">
-          <button type="button" (click)="searchExcelText(spreadsheetSearchTerm)" class="rounded bg-teal-600 px-3 py-2 text-sm font-semibold text-white">Find</button>
-          <button type="button" (click)="previousVoiceMatch()" [disabled]="!spreadsheetMatches.length" class="excel-nav-button rounded px-2 py-2 text-sm disabled:opacity-40">↑</button>
-          <button type="button" (click)="nextVoiceMatch()" [disabled]="!spreadsheetMatches.length" class="excel-nav-button rounded px-2 py-2 text-sm disabled:opacity-40">↓</button>
-          <span *ngIf="spreadsheetMatches.length" class="excel-match-count whitespace-nowrap text-xs">{{ spreadsheetMatchIndex + 1 }}/{{ spreadsheetMatches.length }}</span>
+      <div class="excel-toolbar flex flex-wrap items-center gap-3 px-4 py-2">
+        <div class="excel-sheet-picker flex items-center gap-2">
+          <label class="excel-toolbar-label text-xs font-semibold" for="worksheetSelect">Sheet</label>
+          <select id="worksheetSelect" [ngModel]="activeWorksheet" (ngModelChange)="selectWorksheet($event)" class="excel-worksheet-select max-w-56 rounded px-3 py-2 text-sm">
+            <option *ngFor="let name of worksheetNames" [ngValue]="name">{{ name }}</option>
+          </select>
+        </div>
+        <div class="excel-search-group ml-auto flex min-w-0 items-center gap-2">
+          <div class="excel-search-field flex min-w-0 items-center">
+            <i class="pi pi-search excel-search-icon" aria-hidden="true"></i>
+            <input type="search" [(ngModel)]="spreadsheetSearchTerm" (keyup.enter)="searchExcelText(spreadsheetSearchTerm)"
+              placeholder="Find in workbook" class="excel-search-input min-w-0 flex-1 rounded px-3 py-2 text-sm" aria-label="Search workbook">
+          </div>
+          <button type="button" (click)="searchExcelText(spreadsheetSearchTerm)" class="excel-find-button rounded px-4 py-2 text-sm font-semibold text-white">Find</button>
+          <div class="excel-search-navigation flex items-center gap-1">
+            <button type="button" (click)="previousVoiceMatch()" [disabled]="!spreadsheetMatches.length" class="excel-nav-button rounded px-2 py-2 text-sm disabled:opacity-40" title="Previous match" aria-label="Previous match">↑</button>
+            <button type="button" (click)="nextVoiceMatch()" [disabled]="!spreadsheetMatches.length" class="excel-nav-button rounded px-2 py-2 text-sm disabled:opacity-40" title="Next match" aria-label="Next match">↓</button>
+          </div>
+          <span *ngIf="spreadsheetMatches.length" class="excel-match-count whitespace-nowrap text-xs">{{ spreadsheetMatchIndex + 1 }} / {{ spreadsheetMatches.length }}</span>
         </div>
       </div>
       <div *ngIf="spreadsheetMessage" class="border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" aria-live="polite">{{ spreadsheetMessage }}</div>
-      <div class="excel-formula-bar flex items-center gap-2 px-3 py-2">
-        <span class="excel-cell-reference">{{ selectedExcelCellAddress }}</span>
+      <div class="excel-formula-bar flex items-center gap-3 px-4 py-2" role="group" aria-label="Selected cell details">
+        <div class="excel-name-box-wrap">
+          <span class="excel-formula-caption">Cell</span>
+          <span class="excel-cell-reference">{{ selectedExcelCellAddress }}</span>
+        </div>
         <span class="excel-formula-divider"></span>
-        <span class="excel-formula-symbol">fx</span>
-        <div class="excel-formula-value min-w-0 flex-1" [title]="selectedExcelCellValue">{{ selectedExcelCellValue }}</div>
+        <span class="excel-formula-symbol" aria-label="Formula bar">fx</span>
+        <div class="excel-formula-value min-w-0 flex-1" [title]="selectedExcelCellValue">
+          {{ selectedExcelCellValue || 'Select a cell to view its contents' }}
+        </div>
       </div>
       <div class="excel-grid-scroll min-h-0 flex-1 overflow-auto">
         <table class="excel-readonly-grid">
