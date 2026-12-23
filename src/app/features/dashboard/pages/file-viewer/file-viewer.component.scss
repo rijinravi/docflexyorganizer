@@ -680,3 +680,122 @@
     opacity: .55 !important;
   }
 }
+
+
+/* Excel viewer: match the dark PDF.js toolbar and clean document canvas. */
+.file-viewer-container .excel-workspace {
+  background: #e5e9ef !important;
+  color: #1f2937;
+}
+.file-viewer-container .excel-toolbar {
+  min-height: 48px;
+  flex: 0 0 auto;
+  gap: 9px;
+  background: #30353b !important;
+  border-bottom: 1px solid #20252a;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, .14);
+}
+.file-viewer-container .excel-toolbar-label {
+  color: #e8edf2 !important;
+}
+.file-viewer-container .excel-worksheet-select,
+.file-viewer-container .excel-search-input {
+  min-height: 34px;
+  border: 1px solid #66717c !important;
+  border-radius: 5px !important;
+  background: #20262c !important;
+  color: #f8fafc !important;
+  outline: none;
+}
+.file-viewer-container .excel-worksheet-select option {
+  background: #20262c;
+  color: #f8fafc;
+}
+.file-viewer-container .excel-search-input::placeholder { color: #c1c8d0; }
+.file-viewer-container .excel-search-input:focus,
+.file-viewer-container .excel-worksheet-select:focus {
+  border-color: #7dd3c7 !important;
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, .16);
+}
+.file-viewer-container .excel-find-button {
+  min-height: 34px;
+  border: 1px solid #0f8b8d;
+  border-radius: 6px;
+  background: #0f8b8d;
+  color: #fff;
+}
+.file-viewer-container .excel-find-button:hover { background: #0f766e; }
+.file-viewer-container .excel-nav-button {
+  min-height: 34px;
+  min-width: 34px;
+  border: 1px solid #59616a;
+  border-radius: 6px;
+  background: #3a4047;
+  color: #f1f5f9;
+}
+.file-viewer-container .excel-nav-button:hover:not(:disabled) {
+  background: #48515a;
+  border-color: #8a969f;
+}
+.file-viewer-container .excel-nav-button:disabled { opacity: .4; cursor: not-allowed; }
+.file-viewer-container .excel-match-count { color: #e8edf2; }
+.file-viewer-container .excel-workspace > .min-h-0.flex-1 {
+  background: #e5e9ef;
+  padding: 10px 12px 14px;
+  scrollbar-color: #7b8794 #d5dce4;
+}
+.file-viewer-container .excel-readonly-grid {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  color: #1f2937;
+  font-size: 12px;
+}
+.file-viewer-container .excel-readonly-grid th,
+.file-viewer-container .excel-readonly-grid td {
+  border-right: 1px solid #d7dee7;
+  border-bottom: 1px solid #d7dee7;
+  padding: 7px 9px;
+  min-width: 6rem;
+  max-width: 28rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.file-viewer-container .excel-readonly-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 26px;
+  padding: 4px 8px;
+  background: #30353b !important;
+  color: #f1f5f9 !important;
+  border-color: #48515a;
+  font-weight: 600;
+  text-align: center;
+}
+.file-viewer-container .excel-readonly-grid .row-number,
+.file-viewer-container .excel-readonly-grid .row-number-heading {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 2.5rem;
+  max-width: 2.5rem;
+  background: #eef1f5;
+  color: #64748b;
+  text-align: right;
+  font-weight: 600;
+}
+.file-viewer-container .excel-readonly-grid .row-number-heading {
+  z-index: 3;
+  background: #30353b !important;
+  color: #f1f5f9 !important;
+}
+.file-viewer-container .excel-readonly-grid .excel-search-match { background: #fef3c7 !important; }
+.file-viewer-container .excel-readonly-grid .excel-search-current {
+  outline: 2px solid #0f8b8d;
+  outline-offset: -2px;
+  background: #ccfbf1 !important;
+}
