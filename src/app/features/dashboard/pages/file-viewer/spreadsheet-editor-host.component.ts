@@ -10,7 +10,7 @@ import {
   SimpleChanges,
   ViewChild
 } from '@angular/core';
-import { EditorBinding, mountEditorSurface } from 'xlsx-angular-viewer';
+import { mountEditorSurface, type EditorBinding } from 'xlsx-angular-viewer';
 
 /**
  * Angular host for the framework-neutral spreadsheet surface.
