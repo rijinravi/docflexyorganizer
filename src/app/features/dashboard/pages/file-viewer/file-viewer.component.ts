@@ -337,8 +337,14 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     return index === this.spreadsheetMatchIndex ? 'excel-search-current' : 'excel-search-match';
   }
 
-  searchExcelText(searchTerm: string): void {
+  searchExcelText(searchTerm: string, fromVoice = false): void {
     if (!this.workbook) return;
+    // Manual workbook Find should not open the voice-assistant status panel.
+    if (!fromVoice) {
+      this.voiceSearchText = '';
+      this.voiceSearchMessage = '';
+      this.voiceSearchResultCount = null;
+    }
     const term = searchTerm.trim().toLocaleLowerCase();
     this.spreadsheetMatches = [];
     this.spreadsheetMatchIndex = -1;
@@ -355,12 +361,15 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
         }
       }
     }
-    this.voiceSearchText = searchTerm;
-    this.voiceSearchResultCount = this.spreadsheetMatches.length;
     this.spreadsheetMessage = this.spreadsheetMatches.length
       ? `Found ${this.spreadsheetMatches.length} matching cell(s) across the workbook.`
       : `No matches found for “${searchTerm}”.`;
-    this.voiceSearchMessage = this.spreadsheetMessage;
+    if (fromVoice) {
+      this.voiceSearchText = searchTerm;
+      this.voiceSearchResultCount = this.spreadsheetMatches.length;
+      this.voiceSearchMessage = this.spreadsheetMessage;
+      this.announceVoiceSearchResult(this.spreadsheetMessage);
+    }
     if (this.fileId) {
       this.dashboardService.recordDocumentSearch({ fileID: this.fileId, searchTerm, searchType: 'Excel', resultCount: this.spreadsheetMatches.length })
         .subscribe({ error: error => console.warn('Excel search analytics could not be recorded:', error) });
@@ -539,7 +548,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     if (this.isPdf) this.searchPdfText(searchTerm);
     else if (this.isExcel) {
       this.spreadsheetSearchTerm = searchTerm;
-      this.searchExcelText(searchTerm);
+      this.searchExcelText(searchTerm, true);
     }
   }
 
