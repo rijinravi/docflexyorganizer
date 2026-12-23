@@ -1124,19 +1124,38 @@
 
 
 /* Open-source XLSX editor fills the document workspace and respects readonly previews. */
-.file-viewer-container .excel-editor-host {
+/* The viewer itself must be a flex column; otherwise the Excel child's flex:1
+   has no height-constrained flex parent and the library's internal frame
+   measures zero height. */
+.file-viewer-container .viewer-content:has(> .excel-editor-host) {
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.file-viewer-container .excel-editor-host {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
   background: #f3f6f9;
 }
+
 .file-viewer-container .excel-editor-host app-spreadsheet-editor-host {
-  display: block;
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
   width: 100%;
   height: 100%;
-  min-height: 480px;
-  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 .file-viewer-container .excel-preservation-warning {
   flex: 0 0 auto;
