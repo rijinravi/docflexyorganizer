@@ -461,7 +461,7 @@
         [readOnly]="isReadOnlyPreview"
         (dirtyChange)="onExcelDirtyChange($event)"
         (workbookWarning)="onExcelWorkbookWarning($event)"
-        (workbookError)="spreadsheetMessage = $event?.message || 'Unable to open this workbook.'">
+        (workbookError)="spreadsheetMessage = $event.message || 'Unable to open this workbook.'">
       </app-spreadsheet-editor-host>
       <div *ngIf="excelWorkbookWarnings.length" class="excel-preservation-warning" role="status">
         <strong>Workbook compatibility notice:</strong>
