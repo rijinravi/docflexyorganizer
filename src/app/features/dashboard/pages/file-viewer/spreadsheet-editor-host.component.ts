@@ -56,7 +56,24 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
 
   ngAfterViewInit(): void {
     this.viewInitialized = true;
-    this.binding = mountEditorSurface(this.surfaceHost.nativeElement, this.createOptions());
+
+    // mountEditorSurface initially forwards its options before appending the
+    // custom element to the host. Loading bytes in that first update can run
+    // before the element is connected, and the binding intentionally swallows
+    // that initial load rejection. Mount without bytes, then load after mount.
+    const options = this.createOptions();
+    const initialBytes = options.bytes;
+    options.bytes = undefined;
+
+    this.binding = mountEditorSurface(this.surfaceHost.nativeElement, options);
+
+    if (initialBytes) {
+      void this.binding.load(initialBytes, this.fileName).catch(error => {
+        this.workbookError.emit(
+          error instanceof Error ? error : new Error(String(error))
+        );
+      });
+    }
   }
 
   ngOnChanges(_changes: SimpleChanges): void {
