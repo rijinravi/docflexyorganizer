@@ -450,9 +450,9 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
 
         // Strip common spoken request prefixes while retaining the search phrase.
         const searchTerm = transcript
-          .replace(/^\\s*(please\\s+)?(?:(?:can you|could you)\\s+)?/i, '')
-          .replace(/^(?:find|search(?:ing)?(?:\\s+for)?|look\\s+for|locate)(?:\\s+me)?\\s+/i, '')
-          .replace(/[.!?]+\\s*$/, '')
+          .replace(/^\s*(please\s+)?(?:(?:can you|could you)\s+)?/i, '')
+          .replace(/^(?:find|search(?:ing)?(?:\s+for)?|look\s+for|locate)(?:\s+me)?\s+/i, '')
+          .replace(/[.!?]+\s*$/, '')
           .trim();
 
         if (!searchTerm) {
