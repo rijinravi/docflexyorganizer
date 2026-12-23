@@ -940,3 +940,184 @@
   .file-viewer-container .excel-readonly-grid th,
   .file-viewer-container .excel-readonly-grid td { min-width: 88px; }
 }
+
+
+/* Refined compact spreadsheet controls and formula bar. */
+.file-viewer-container .excel-toolbar {
+  min-height: 54px;
+  padding: 8px 16px;
+  gap: 14px;
+  background: linear-gradient(180deg, #343a40 0%, #2d3339 100%) !important;
+  border-bottom: 1px solid #20262c;
+}
+.file-viewer-container .excel-sheet-picker {
+  flex: 0 0 auto;
+}
+.file-viewer-container .excel-toolbar-label {
+  color: #dbe3eb !important;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.file-viewer-container .excel-worksheet-select {
+  width: clamp(150px, 16vw, 220px);
+  min-height: 36px;
+  padding-right: 30px;
+  border: 1px solid #65717d !important;
+  border-radius: 6px !important;
+  background-color: #20262c !important;
+  color: #f8fafc !important;
+  font-weight: 600;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.18);
+}
+.file-viewer-container .excel-search-group {
+  flex: 0 1 560px;
+}
+.file-viewer-container .excel-search-field {
+  flex: 1 1 250px;
+  min-width: 160px;
+  position: relative;
+}
+.file-viewer-container .excel-search-icon {
+  position: absolute;
+  left: 11px;
+  z-index: 1;
+  color: #9eabb8;
+  font-size: 12px;
+  pointer-events: none;
+}
+.file-viewer-container .excel-search-input {
+  width: 100%;
+  min-height: 36px;
+  padding-left: 32px !important;
+  border: 1px solid #65717d !important;
+  border-radius: 6px !important;
+  background: #20262c !important;
+  color: #f8fafc !important;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.18);
+}
+.file-viewer-container .excel-search-input::placeholder { color: #aeb8c2; }
+.file-viewer-container .excel-find-button {
+  min-height: 36px;
+  padding: 0 17px;
+  border: 1px solid #14a3a0;
+  border-radius: 6px;
+  background: #0f8b8d;
+  box-shadow: 0 1px 2px rgba(0,0,0,.16);
+}
+.file-viewer-container .excel-find-button:hover {
+  background: #0d7779;
+  border-color: #31b7b1;
+}
+.file-viewer-container .excel-nav-button {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 6px;
+  font-size: 17px;
+  line-height: 1;
+}
+.file-viewer-container .excel-match-count {
+  color: #dbe3eb;
+  padding: 0 3px;
+  font-variant-numeric: tabular-nums;
+}
+.file-viewer-container .excel-formula-bar {
+  min-height: 48px;
+  padding: 6px 16px;
+  gap: 12px;
+  background: #f7f9fb;
+  border-bottom: 1px solid #cbd5e1;
+  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+.file-viewer-container .excel-name-box-wrap {
+  display: flex;
+  flex: 0 0 94px;
+  flex-direction: column;
+  gap: 2px;
+}
+.file-viewer-container .excel-formula-caption {
+  padding-left: 2px;
+  color: #7b8794;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.file-viewer-container .excel-cell-reference {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 27px;
+  padding: 3px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #fff;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 1px rgba(15,23,42,.04);
+}
+.file-viewer-container .excel-formula-divider {
+  width: 1px;
+  height: 30px;
+  flex: 0 0 1px;
+  background: #d7dee7;
+}
+.file-viewer-container .excel-formula-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 29px;
+  flex: 0 0 32px;
+  padding: 0;
+  border: 1px solid #d5dde6;
+  border-radius: 4px;
+  background: #edf2f6;
+  color: #536273;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 700;
+}
+.file-viewer-container .excel-formula-value {
+  display: flex;
+  align-items: center;
+  min-height: 31px;
+  padding: 5px 11px;
+  border: 1px solid #d5dde6;
+  border-radius: 4px;
+  background: #fff;
+  color: #253343;
+  font-size: 12px;
+  line-height: 1.4;
+  box-shadow: inset 0 1px 1px rgba(15,23,42,.035);
+}
+@media (max-width: 760px) {
+  .file-viewer-container .excel-toolbar {
+    align-items: stretch;
+    gap: 8px;
+  }
+  .file-viewer-container .excel-sheet-picker {
+    width: 100%;
+  }
+  .file-viewer-container .excel-worksheet-select {
+    flex: 1;
+    width: auto;
+    max-width: none;
+  }
+  .file-viewer-container .excel-search-group {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .file-viewer-container .excel-formula-bar {
+    gap: 7px;
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+  .file-viewer-container .excel-name-box-wrap {
+    flex-basis: 72px;
+  }
+}
