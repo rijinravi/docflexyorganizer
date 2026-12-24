@@ -181,3 +181,39 @@
   .scanner-footer>div .scanner-button{width:100%;min-width:0;min-height:46px;}
 }
 
+
+
+/* Tablet-width phones and narrow browser windows: keep the three actions on one row. */
+@media(max-width:760px){
+  .camera-actions{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:stretch;
+    justify-content:stretch;
+    gap:8px;
+    padding:10px;
+  }
+  .camera-actions .scanner-button{
+    width:100%;
+    min-width:0;
+    min-height:46px;
+    flex:initial;
+    padding:8px 5px;
+    font-size:clamp(10px,1.8vw,12px);
+    white-space:normal;
+    text-align:center;
+  }
+  .scanner-footer{
+    align-items:center;
+  }
+  .scanner-footer>div{
+    margin-left:auto;
+    justify-content:flex-end;
+  }
+}
+@media(max-width:420px){
+  .camera-actions .scanner-button{font-size:10px;padding:8px 3px}
+  .scanner-footer>div{display:grid;grid-template-columns:1fr 1.3fr;width:100%}
+  .scanner-footer>div .scanner-button{width:100%}
+}
+
