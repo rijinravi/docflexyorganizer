@@ -1,9 +1,0 @@
-# This file is deprecated. Use environment-specific ConfigMaps instead:
-# - configmap-dev.yaml   (development)
-# - configmap-qa.yaml    (qa)
-# - configmap-prod.yaml  (production)
-#
-# Deploy the appropriate ConfigMap for your environment:
-# kubectl apply -f k8s/configmap-dev.yaml   # for dev
-# kubectl apply -f k8s/configmap-qa.yaml    # for qa
-# kubectl apply -f k8s/configmap-prod.yaml  # for prod

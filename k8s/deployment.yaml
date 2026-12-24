@@ -1,9 +1,0 @@
-# This file is deprecated. Use environment-specific deployments instead:
-# - deployment-dev.yaml   (development)
-# - deployment-qa.yaml    (qa)
-# - deployment-prod.yaml  (production)
-#
-# Deploy the appropriate deployment for your environment:
-# kubectl apply -f k8s/deployment-dev.yaml   # for dev
-# kubectl apply -f k8s/deployment-qa.yaml    # for qa
-# kubectl apply -f k8s/deployment-prod.yaml  # for prod
