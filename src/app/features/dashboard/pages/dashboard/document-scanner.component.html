@@ -42,14 +42,34 @@
           <div><strong>Edit page {{ editingPageIndex! + 1 }}</strong><span>Drag across the image to select the area to keep.</span></div>
           <button type="button" class="editor-close" (click)="closePageEditor()" aria-label="Close page editor">×</button>
         </div>
-        <div class="crop-stage" (pointerdown)="onCropPointerDown($event)" (pointermove)="onCropPointerMove($event)" (pointerup)="onCropPointerUp($event)" (pointercancel)="onCropPointerUp($event)">
-          <img [src]="page.toDataURL('image/jpeg', 0.92)" alt="Page crop preview" draggable="false">
-          <div class="crop-selection" [ngStyle]="cropSelectionStyle"></div>
+        <div class="editor-mode-tabs">
+          <button type="button" [class.active]="editorMode === 'crop'" (click)="setEditorMode('crop')">Rectangle crop</button>
+          <button type="button" [class.active]="editorMode === 'perspective'" (click)="setEditorMode('perspective')">Perspective</button>
         </div>
-        <div class="page-editor-actions">
+        <div class="crop-stage" (pointerdown)="editorMode === 'crop' && onCropPointerDown($event)"
+          (pointermove)="editorMode === 'crop' ? onCropPointerMove($event) : moveCorner($event)"
+          (pointerup)="editorMode === 'crop' ? onCropPointerUp($event) : endCornerDrag()"
+          (pointercancel)="editorMode === 'crop' ? onCropPointerUp($event) : endCornerDrag()">
+          <img [src]="page.toDataURL('image/jpeg', 0.92)" alt="Page editing preview" draggable="false">
+          <div *ngIf="editorMode === 'crop'" class="crop-selection" [ngStyle]="cropSelectionStyle"></div>
+          <svg *ngIf="editorMode === 'perspective'" class="perspective-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <polygon [attr.points]="perspectiveCorners.map(p => (p.x * 100) + ',' + (p.y * 100)).join(' ')"></polygon>
+          </svg>
+          <ng-container *ngIf="editorMode === 'perspective'">
+            <button *ngFor="let corner of perspectiveCorners; let i = index" type="button"
+              class="perspective-handle" [style.left.%]="corner.x * 100" [style.top.%]="corner.y * 100"
+              (pointerdown)="beginCornerDrag(i, $event)" [attr.aria-label]="'Move document corner ' + (i + 1)"></button>
+          </ng-container>
+        </div>
+        <div class="page-editor-actions" *ngIf="editorMode === 'crop'">
           <button type="button" class="scanner-button" (click)="resetCropSelection()">Reset selection</button>
           <button type="button" class="scanner-button primary" (click)="applyCrop()" [disabled]="!cropStart || !cropEnd">Apply crop</button>
-          <span>Perspective correction will be added as a separate four-corner adjustment.</span>
+          <span>Drag a rectangle around the area to keep.</span>
+        </div>
+        <div class="page-editor-actions" *ngIf="editorMode === 'perspective'">
+          <button type="button" class="scanner-button" (click)="resetPerspectiveCorners()">Reset corners</button>
+          <button type="button" class="scanner-button primary" (click)="applyPerspectiveCorrection()">Correct perspective</button>
+          <span>Drag each corner to the document edge.</span>
         </div>
       </section>
 
