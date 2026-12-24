@@ -53,7 +53,7 @@
           <img [src]="page.toDataURL('image/jpeg', 0.92)" alt="Page editing preview" draggable="false">
           <div *ngIf="editorMode === 'crop'" class="crop-selection" [ngStyle]="cropSelectionStyle"></div>
           <svg *ngIf="editorMode === 'perspective'" class="perspective-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <polygon [attr.points]="perspectiveCorners.map(p => (p.x * 100) + ',' + (p.y * 100)).join(' ')"></polygon>
+            <polygon [attr.points]="perspectivePolygonPoints"></polygon>
           </svg>
           <ng-container *ngIf="editorMode === 'perspective'">
             <button *ngFor="let corner of perspectiveCorners; let i = index" type="button"
