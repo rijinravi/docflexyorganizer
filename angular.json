@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "PMWEB": {
+    "DocFlexly": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -17,7 +17,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/pmweb",
+            "outputPath": "dist/docflexly",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -69,14 +69,13 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
-          "options": {           
-          },
+          "options": {},
           "configurations": {
             "production": {
-              "buildTarget": "PMWEB:build:production"
+              "buildTarget": "DocFlexly:build:production"
             },
             "development": {
-              "buildTarget": "PMWEB:build:development"
+              "buildTarget": "DocFlexly:build:development"
             }
           },
           "defaultConfiguration": "development"
