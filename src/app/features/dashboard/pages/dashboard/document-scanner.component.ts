@@ -30,6 +30,7 @@ export class DocumentScannerComponent implements OnDestroy {
   editorMode: 'crop' | 'perspective' = 'crop';
   perspectiveCorners: ScanPoint[] = [];
   activeCornerIndex: number | null = null;
+  isDetectingEdges = false;
 
   get editingPage(): HTMLCanvasElement | null {
     return this.editingPageIndex === null ? null : (this.pages[this.editingPageIndex] ?? null);
@@ -177,6 +178,84 @@ export class DocumentScannerComponent implements OnDestroy {
       { x: .95, y: .95 }, { x: .05, y: .95 }
     ];
     this.activeCornerIndex = null;
+  }
+
+  detectDocumentEdges(): void {
+    const source = this.editingPage;
+    if (!source || this.isDetectingEdges) return;
+
+    this.isDetectingEdges = true;
+    this.cameraError = '';
+    try {
+      // Work on a small grayscale copy so detection remains responsive on phones.
+      const maxSide = 520;
+      const scale = Math.min(1, maxSide / Math.max(source.width, source.height));
+      const width = Math.max(32, Math.round(source.width * scale));
+      const height = Math.max(32, Math.round(source.height * scale));
+      const sample = document.createElement('canvas');
+      sample.width = width;
+      sample.height = height;
+      const sampleContext = sample.getContext('2d', { willReadFrequently: true });
+      if (!sampleContext) throw new Error('Canvas is unavailable.');
+      sampleContext.drawImage(source, 0, 0, width, height);
+      const pixels = sampleContext.getImageData(0, 0, width, height).data;
+      const gray = new Uint8Array(width * height);
+      for (let i = 0; i < gray.length; i++) {
+        const p = i * 4;
+        gray[i] = Math.round(.299 * pixels[p] + .587 * pixels[p + 1] + .114 * pixels[p + 2]);
+      }
+
+      const candidates: { x: number; y: number; score: number }[] = [];
+      let maxGradient = 0;
+      const gradients: { x: number; y: number; score: number }[] = [];
+      for (let y = 2; y < height - 2; y += 1) {
+        for (let x = 2; x < width - 2; x += 1) {
+          // Sobel edge strength.
+          const i = y * width + x;
+          const gx = -gray[i-width-1] + gray[i-width+1] - 2*gray[i-1] + 2*gray[i+1]
+            - gray[i+width-1] + gray[i+width+1];
+          const gy = -gray[i-width-1] - 2*gray[i-width] - gray[i-width+1]
+            + gray[i+width-1] + 2*gray[i+width] + gray[i+width+1];
+          const score = Math.hypot(gx, gy);
+          if (score > maxGradient) maxGradient = score;
+          gradients.push({ x, y, score });
+        }
+      }
+
+      const threshold = Math.max(55, maxGradient * .16);
+      const marginX = width * .035;
+      const marginY = height * .035;
+      for (const point of gradients) {
+        if (point.score < threshold || point.x < marginX || point.x > width - marginX
+          || point.y < marginY || point.y > height - marginY) continue;
+        candidates.push(point);
+      }
+      if (candidates.length < 20) throw new Error('Document edges were not clear enough.');
+
+      const extrema = {
+        tl: candidates.reduce((a, b) => (a.x + a.y < b.x + b.y ? a : b)),
+        tr: candidates.reduce((a, b) => (a.x - a.y > b.x - b.y ? a : b)),
+        br: candidates.reduce((a, b) => (a.x + a.y > b.x + b.y ? a : b)),
+        bl: candidates.reduce((a, b) => (a.x - a.y < b.x - b.y ? a : b))
+      };
+      const detected = [extrema.tl, extrema.tr, extrema.br, extrema.bl].map(point => ({
+        x: point.x / width,
+        y: point.y / height
+      }));
+
+      const area = Math.abs(detected.reduce((sum, point, index) => {
+        const next = detected[(index + 1) % detected.length];
+        return sum + point.x * next.y - next.x * point.y;
+      }, 0)) / 2;
+      if (area < .12) throw new Error('Could not identify a large document boundary.');
+
+      this.perspectiveCorners = detected;
+      this.editorMode = 'perspective';
+    } catch {
+      this.cameraError = 'Could not confidently detect the document edges. Adjust the four corners manually.';
+    } finally {
+      this.isDetectingEdges = false;
+    }
   }
 
   beginCornerDrag(index: number, event: PointerEvent): void {
