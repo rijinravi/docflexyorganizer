@@ -1279,3 +1279,31 @@
   font-size: 10px;
   font-weight: 600;
 }
+
+
+  /* Keep PDF annotation tools legible on the dark viewer toolbar.
+     PDF.js paints toolbar glyphs with mask backgrounds, so color alone is not enough. */
+  ngx-extended-pdf-viewer #toolbarContainer {
+    --toolbar-icon-bg-color: #f1f3f4 !important;
+    --icon-color: #f1f3f4 !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled),
+  ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled),
+  ngx-extended-pdf-viewer #toolbarContainer button[aria-disabled="false"] {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled)::before,
+  ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled)::before,
+  ngx-extended-pdf-viewer #toolbarContainer button[aria-disabled="false"]::before {
+    opacity: 1 !important;
+    background-color: #f1f3f4 !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton[aria-pressed="true"],
+  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton.toggled {
+    background: #0f766e !important;
+    border-color: #5eead4 !important;
+  }
