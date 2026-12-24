@@ -784,3 +784,22 @@ html body .file-viewer-container ngx-extended-pdf-viewer #sidebarContainer {
 html body .file-viewer-container ngx-extended-pdf-viewer .page {
   background: #ffffff !important;
 }
+
+
+/* PDF.js toolbar icons are inline SVGs whose paths use fill="currentColor".
+   Set the color on the actual toolbar button and its SVG descendants. */
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton svg,
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton,
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton svg,
+html body .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar .toolbarButton,
+html body .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar .toolbarButton svg {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton svg path,
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton svg path,
+html body .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar .toolbarButton svg path {
+  fill: currentColor !important;
+}
