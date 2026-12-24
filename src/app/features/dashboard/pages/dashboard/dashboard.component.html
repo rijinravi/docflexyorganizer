@@ -600,7 +600,8 @@
     header="Upload File"
     [(visible)]="showUploadDialog"
     [modal]="true"
-    [style]="{ width: '520px' }"
+    [style]="{ width: '680px', maxWidth: '96vw' }"
+    [breakpoints]="{ '960px': '82vw', '640px': '96vw' }"
     [draggable]="false"
     [resizable]="false"
     styleClass="upload-dialog"
@@ -762,14 +763,24 @@
         </div>
 
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" class="rounded-lg border border-teal-700 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50"
+        <div class="upload-scan-card">
+          <div class="upload-scan-copy">
+            <span class="upload-scan-icon"><i class="pi pi-camera"></i></span>
+            <div>
+              <strong>Scan a document</strong>
+              <p>Use your camera to capture pages and combine them into a PDF.</p>
+            </div>
+          </div>
+          <button type="button" class="upload-scan-action"
             (click)="openDocumentScanner()" [disabled]="isUploading">
-            <i class="pi pi-camera mr-2"></i>Scan document
+            <i class="pi pi-camera"></i>
+            <span>Open scanner</span>
+            <i class="pi pi-arrow-up-right"></i>
           </button>
-          <span *ngIf="scannedFileName" class="text-xs font-medium text-teal-700" role="status">
-            <i class="pi pi-check-circle mr-1"></i>{{ scannedFileName }} ready to upload
-          </span>
+          <div *ngIf="scannedFileName" class="upload-scan-ready" role="status">
+            <i class="pi pi-check-circle"></i>
+            <span><strong>{{ scannedFileName }}</strong> is ready to upload</span>
+          </div>
         </div>
 
         <div
