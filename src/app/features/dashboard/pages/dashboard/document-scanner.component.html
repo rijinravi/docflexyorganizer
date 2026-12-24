@@ -1,5 +1,5 @@
 <div class="scanner-backdrop" role="dialog" aria-modal="true" aria-label="Document scanner">
-  <section class="scanner-panel">
+  <section class="scanner-panel" [class.mobile-camera-mode]="isMobileCameraMode">
     <header class="scanner-header">
       <div><span class="scanner-eyebrow">DOCFLEXY</span><h2>Scan documents</h2><p>Capture pages, enhance them and combine them into one PDF.</p></div>
       <button type="button" class="scanner-close" aria-label="Close scanner" (click)="cancel()">×</button>
@@ -35,7 +35,7 @@
       </div>
 
       <p class="scanner-error" *ngIf="cameraError" role="status">{{ cameraError }}</p>
-      <div class="pages-heading"><strong>Pages ({{ pages.length }})</strong><span>Reorder or remove before creating the PDF.</span></div>
+      <div class="pages-heading"><div><strong>Pages ({{ pages.length }})</strong><span>Reorder or remove before creating the PDF.</span></div><button *ngIf="pages.length" type="button" class="scanner-button primary add-page-button" (click)="scanAnotherPage()"><i class="pi pi-camera" aria-hidden="true"></i> Scan another page</button></div>
       <div class="empty-pages" *ngIf="!pages.length">No pages captured yet. Use Capture page or Upload photo.</div>
       <section class="page-editor" *ngIf="editingPage as page">
         <div class="page-editor-heading">
