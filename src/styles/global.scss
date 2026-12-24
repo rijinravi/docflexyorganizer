@@ -833,3 +833,10 @@ html body .file-viewer-container .pdf-search-toolbar-inline {
   box-shadow: none !important;
   background: #323639 !important;
 }
+
+/* Remove PDF.js default top margin above the first page. The highlighted
+   strip is the viewer canvas showing through that page margin. Keep spacing
+   after each page so multi-page documents remain visually separated. */
+html body .file-viewer-container ngx-extended-pdf-viewer .pdfViewer .page {
+  margin: 0 auto 10px !important;
+}
