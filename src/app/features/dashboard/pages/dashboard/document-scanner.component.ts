@@ -150,6 +150,12 @@ export class DocumentScannerComponent implements OnDestroy {
     const encoder = new TextEncoder();
     const chunks: Uint8Array[] = [];
     let length = 0;
+
+    // A PDF reader expects the file header before the first indirect object.
+    // Include a binary comment so readers treat the following stream data as binary.
+    const pdfHeader = encoder.encode('%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n');
+    chunks.push(pdfHeader);
+    length += pdfHeader.length;
     const offsets: number[] = [0];
     const append = (value: Uint8Array | string): void => {
       const bytes = typeof value === 'string' ? encoder.encode(value) : value;
