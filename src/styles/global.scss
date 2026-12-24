@@ -883,3 +883,23 @@ html body .file-viewer-container ngx-extended-pdf-viewer #numPages {
 html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewer .toolbarLabel {
   color: #ffffff !important;
 }
+
+
+/* Remove the thin underline/shadow below the custom PDF search row only. */
+html body .file-viewer-container .pdf-search-toolbar-inline {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+
+html body .file-viewer-container .pdf-search-toolbar-inline::before,
+html body .file-viewer-container .pdf-search-toolbar-inline::after {
+  content: none !important;
+  display: none !important;
+}
+
+html body .file-viewer-container .pdf-search-toolbar-inline input[type="search"] {
+  box-shadow: none !important;
+  outline: 0 !important;
+  border-bottom-color: #6b7280 !important;
+}
