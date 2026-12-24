@@ -838,3 +838,56 @@
   .scanner-panel:not(.mobile-camera-mode) .page-grid {grid-template-columns:1fr !important;}
   .scanner-panel:not(.mobile-camera-mode) .pages-heading {align-items:flex-start !important;}
 }
+
+
+/* Android Chrome fallback: pin review actions to the visible viewport, not the flex layout. */
+@media (max-width:760px) {
+  .scanner-panel:not(.mobile-camera-mode) .scanner-footer {
+    display:flex !important;
+    position:fixed !important;
+    left:16px !important;
+    right:16px !important;
+    bottom:0 !important;
+    z-index:2147483001 !important;
+    width:auto !important;
+    min-height:86px !important;
+    padding:9px 10px calc(10px + env(safe-area-inset-bottom)) !important;
+    margin:0 !important;
+    flex-direction:column !important;
+    justify-content:center !important;
+    align-items:stretch !important;
+    gap:6px !important;
+    background:#fff !important;
+    border:1px solid #dbe3e8 !important;
+    border-bottom:0 !important;
+    border-radius:14px 14px 0 0 !important;
+    box-shadow:0 -8px 24px rgba(15,23,42,.16) !important;
+    box-sizing:border-box !important;
+    visibility:visible !important;
+    opacity:1 !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .scanner-footer>span {
+    display:block !important;
+    font-size:9px !important;
+    line-height:1.2 !important;
+    margin:0 !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .scanner-footer>div {
+    display:grid !important;
+    grid-template-columns:1fr 1.35fr !important;
+    width:100% !important;
+    gap:8px !important;
+    margin:0 !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .scanner-footer>div .scanner-button {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    min-height:44px !important;
+    width:100% !important;
+    font-size:13px !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .scanner-body {
+    padding-bottom:120px !important;
+  }
+}
