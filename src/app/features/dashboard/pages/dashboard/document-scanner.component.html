@@ -1,0 +1,44 @@
+<div class="scanner-backdrop" role="dialog" aria-modal="true" aria-label="Document scanner">
+  <section class="scanner-panel">
+    <header class="scanner-header">
+      <div><span class="scanner-eyebrow">DOCFLEXY</span><h2>Scan documents</h2><p>Capture pages, enhance them and combine them into one PDF.</p></div>
+      <button type="button" class="scanner-close" aria-label="Close scanner" (click)="cancel()">×</button>
+    </header>
+
+    <div class="scanner-body">
+      <div class="scanner-camera">
+        <video #video autoplay muted playsinline></video>
+        <div class="camera-placeholder" *ngIf="!stream && cameraError">Camera unavailable. You can still add photos below.</div>
+        <div class="camera-actions">
+          <button type="button" class="scanner-button primary" (click)="capturePage()" [disabled]="!stream"> <span>◎</span> Capture page</button>
+          <button type="button" class="scanner-button" (click)="startCamera()" [disabled]="isStartingCamera">Restart camera</button>
+          <label class="scanner-button file-button">Upload photo<input type="file" accept="image/*" capture="environment" multiple (change)="addPhoto($event)"></label>
+        </div>
+      </div>
+
+      <div class="scanner-controls">
+        <span>Enhancement</span>
+        <div class="filter-options">
+          <button type="button" [class.active]="filter === 'color'" (click)="setFilter('color')">Color</button>
+          <button type="button" [class.active]="filter === 'gray'" (click)="setFilter('gray')">Grayscale</button>
+          <button type="button" [class.active]="filter === 'bw'" (click)="setFilter('bw')">Black &amp; white</button>
+        </div>
+      </div>
+
+      <p class="scanner-error" *ngIf="cameraError" role="status">{{ cameraError }}</p>
+      <div class="pages-heading"><strong>Pages ({{ pages.length }})</strong><span>Reorder or remove before creating the PDF.</span></div>
+      <div class="empty-pages" *ngIf="!pages.length">No pages captured yet. Use Capture page or Upload photo.</div>
+      <div class="page-grid" *ngIf="pages.length">
+        <article class="page-card" *ngFor="let page of pages; let i = index">
+          <div class="page-thumb"><canvas [width]="page.width" [height]="page.height" #previewCanvas></canvas><img [src]="page.toDataURL('image/jpeg', 0.55)" [alt]="'Scanned page ' + (i + 1)"></div>
+          <div class="page-card-footer"><strong>Page {{ i + 1 }}</strong><div><button type="button" (click)="movePage(i,-1)" [disabled]="i===0" aria-label="Move page up">↑</button><button type="button" (click)="movePage(i,1)" [disabled]="i===pages.length-1" aria-label="Move page down">↓</button><button type="button" class="remove" (click)="removePage(i)" aria-label="Remove page">×</button></div></div>
+        </article>
+      </div>
+    </div>
+
+    <footer class="scanner-footer">
+      <span>Pages are processed in your browser. Camera access requires HTTPS or localhost.</span>
+      <div><button type="button" class="scanner-button" (click)="cancel()">Cancel</button><button type="button" class="scanner-button primary" (click)="createPdf()" [disabled]="!pages.length || isGeneratingPdf">{{ isGeneratingPdf ? 'Creating PDF…' : 'Create PDF' }}</button></div>
+    </footer>
+  </section>
+</div>
