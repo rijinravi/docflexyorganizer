@@ -147,7 +147,9 @@ export class DocumentScannerComponent implements OnDestroy {
   editPage(index: number): void {
     if (index < 0 || index >= this.pages.length) return;
     this.editingPageIndex = index;
+    this.editorMode = 'crop';
     this.resetCropSelection();
+    this.resetPerspectiveCorners();
   }
 
   closePageEditor(): void {
