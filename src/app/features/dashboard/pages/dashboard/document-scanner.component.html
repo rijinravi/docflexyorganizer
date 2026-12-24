@@ -10,9 +10,24 @@
         <video #video autoplay muted playsinline></video>
         <div class="camera-placeholder" *ngIf="!stream && cameraError">Camera unavailable. You can still add photos below.</div>
         <div class="camera-actions">
-          <button type="button" class="scanner-button primary" (click)="capturePage()" [disabled]="!stream"> <span>◎</span> Capture page</button>
-          <button type="button" class="scanner-button" (click)="startCamera()" [disabled]="isStartingCamera">Restart camera</button>
-          <label class="scanner-button file-button">Upload photo<input type="file" accept="image/*" capture="environment" multiple (change)="addPhoto($event)"></label>
+          <button type="button" class="scanner-button camera-action primary"
+            (click)="capturePage()" [disabled]="!stream" title="Capture the current camera view">
+            <i class="pi pi-camera" aria-hidden="true"></i>
+            <span class="camera-action-label">Capture page</span>
+            <small>Take a scan</small>
+          </button>
+          <button type="button" class="scanner-button camera-action"
+            (click)="startCamera()" [disabled]="isStartingCamera" title="Restart the camera">
+            <i class="pi pi-refresh" aria-hidden="true"></i>
+            <span class="camera-action-label">Restart camera</span>
+            <small>Try camera again</small>
+          </button>
+          <label class="scanner-button file-button camera-action" title="Choose photos from your device">
+            <i class="pi pi-images" aria-hidden="true"></i>
+            <span class="camera-action-label">Upload photo</span>
+            <small>Choose from device</small>
+            <input type="file" accept="image/*" capture="environment" multiple (change)="addPhoto($event)">
+          </label>
         </div>
       </div>
 
