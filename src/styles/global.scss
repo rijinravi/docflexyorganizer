@@ -803,3 +803,33 @@ html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .too
 html body .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar .toolbarButton svg path {
   fill: currentColor !important;
 }
+
+/* Final PDF workspace polish: keep the existing DocFlexly header/actions,
+   while presenting the PDF controls as one continuous Chrome-style toolbar. */
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewer,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewerLeft,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewerMiddle,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewerRight {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer {
+  background: #323639 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #viewerContainer {
+  padding-top: 0 !important;
+  scroll-padding-top: 0 !important;
+  background: #292d33 !important;
+}
+
+html body .file-viewer-container .pdf-search-toolbar-inline {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: #323639 !important;
+}
