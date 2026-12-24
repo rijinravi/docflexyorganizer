@@ -1281,57 +1281,42 @@
 }
 
 
-  /* Keep PDF annotation tools legible on the dark viewer toolbar.
-     PDF.js paints toolbar glyphs with mask backgrounds, so color alone is not enough. */
-  ngx-extended-pdf-viewer #toolbarContainer {
-    --toolbar-icon-bg-color: #f1f3f4 !important;
-    --icon-color: #f1f3f4 !important;
-  }
+/* PDF.js renders its toolbar inside the ngx-extended-pdf-viewer component template.
+   Angular emulated encapsulation requires ::ng-deep for styles to reach those
+   internal elements; ordinary descendant selectors stop at the component host. */
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer {
+  --toolbar-icon-bg-color: #f1f3f4 !important;
+  --icon-color: #f1f3f4 !important;
+}
 
-  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled),
-  ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled),
-  ngx-extended-pdf-viewer #toolbarContainer button[aria-disabled="false"] {
-    opacity: 1 !important;
-    filter: none !important;
-  }
-
-  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled)::before,
-  ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled)::before,
-  ngx-extended-pdf-viewer #toolbarContainer button[aria-disabled="false"]::before {
-    opacity: 1 !important;
-    background-color: #f1f3f4 !important;
-  }
-
-  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton[aria-pressed="true"],
-  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton.toggled {
-    background: #0f766e !important;
-    border-color: #5eead4 !important;
-  }
-
-
-/* PDF.js annotation-editor buttons should look available before interaction.
-   These controls use masked pseudo-elements, so set the mask fill explicitly. */
-.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton,
-.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons button {
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled),
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled),
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton,
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons button,
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar .toolbarButton,
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar button {
   opacity: 1 !important;
   filter: none !important;
   color: #f1f3f4 !important;
-  background-color: transparent !important;
 }
 
-.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton::before,
-.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons button::before {
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled)::before,
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton::before,
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons button::before,
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar .toolbarButton::before,
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar button::before {
   opacity: 1 !important;
+  filter: brightness(0) invert(1) !important;
   background-color: #f1f3f4 !important;
 }
 
-.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton:hover,
-.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons button:hover {
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton:hover,
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons button:hover {
   background-color: #454a4e !important;
 }
 
-.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton[aria-pressed="true"],
-.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton.toggled {
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton[aria-pressed="true"],
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton.toggled {
   background-color: #0f766e !important;
   border-color: #5eead4 !important;
 }
