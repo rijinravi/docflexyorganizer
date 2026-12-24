@@ -2,6 +2,7 @@ import { Component, ElementRef, EventEmitter, OnDestroy, Output, ViewChild } fro
 import { CommonModule } from '@angular/common';
 
 type ScanFilter = 'color' | 'gray' | 'bw';
+type ScanPoint = { x: number; y: number };
 
 @Component({
   selector: 'app-document-scanner',
@@ -26,6 +27,9 @@ export class DocumentScannerComponent implements OnDestroy {
   cropStart: { x: number; y: number } | null = null;
   cropEnd: { x: number; y: number } | null = null;
   isSelectingCrop = false;
+  editorMode: 'crop' | 'perspective' = 'crop';
+  perspectiveCorners: ScanPoint[] = [];
+  activeCornerIndex: number | null = null;
 
   get editingPage(): HTMLCanvasElement | null {
     return this.editingPageIndex === null ? null : (this.pages[this.editingPageIndex] ?? null);
@@ -149,6 +153,104 @@ export class DocumentScannerComponent implements OnDestroy {
   closePageEditor(): void {
     this.editingPageIndex = null;
     this.resetCropSelection();
+    this.editorMode = 'crop';
+    this.resetPerspectiveCorners();
+  }
+
+  setEditorMode(mode: 'crop' | 'perspective'): void {
+    this.editorMode = mode;
+    this.resetCropSelection();
+    this.resetPerspectiveCorners();
+  }
+
+  resetPerspectiveCorners(): void {
+    this.perspectiveCorners = [
+      { x: .05, y: .05 }, { x: .95, y: .05 },
+      { x: .95, y: .95 }, { x: .05, y: .95 }
+    ];
+    this.activeCornerIndex = null;
+  }
+
+  beginCornerDrag(index: number, event: PointerEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.activeCornerIndex = index;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  }
+
+  moveCorner(event: PointerEvent): void {
+    if (this.activeCornerIndex === null) return;
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const next = [...this.perspectiveCorners];
+    next[this.activeCornerIndex] = {
+      x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+      y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+    };
+    this.perspectiveCorners = next;
+  }
+
+  endCornerDrag(): void { this.activeCornerIndex = null; }
+
+  applyPerspectiveCorrection(): void {
+    const source = this.editingPage;
+    if (!source || this.perspectiveCorners.length !== 4) return;
+    const [tl, tr, br, bl] = this.perspectiveCorners;
+    const pts = [tl, tr, br, bl];
+    const cross = (a: ScanPoint, b: ScanPoint, c: ScanPoint) => (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    const intersects = (a: ScanPoint,b: ScanPoint,c: ScanPoint,d: ScanPoint) =>
+      cross(a,b,c)*cross(a,b,d)<0 && cross(c,d,a)*cross(c,d,b)<0;
+    if (intersects(tl,tr,br,bl) || intersects(tr,br,bl,tl)) {
+      this.cameraError = 'Adjust the corners so they follow the document outline.';
+      return;
+    }
+    const dist = (a: ScanPoint,b: ScanPoint) => Math.hypot((a.x-b.x)*source.width,(a.y-b.y)*source.height);
+    const ow = Math.max(1, Math.round((dist(tl,tr)+dist(bl,br))/2));
+    const oh = Math.max(1, Math.round((dist(tl,bl)+dist(tr,br))/2));
+    const scale = Math.min(1, 2200/Math.max(ow,oh));
+    const w = Math.max(1,Math.round(ow*scale)), h = Math.max(1,Math.round(oh*scale));
+    const from = [[0,0],[w-1,0],[w-1,h-1],[0,h-1]];
+    const to = pts.map(p => [p.x*(source.width-1),p.y*(source.height-1)]);
+    const m = this.getHomography(from,to);
+    const src = source.getContext('2d')?.getImageData(0,0,source.width,source.height);
+    if (!m || !src) { this.cameraError='Could not process this perspective selection.'; return; }
+    const canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
+    const ctx=canvas.getContext('2d'); if(!ctx) return;
+    const out=ctx.createImageData(w,h), d=out.data, s=src.data;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const z=m[6]*x+m[7]*y+1;
+      if(Math.abs(z)<1e-8) continue;
+      const sx=(m[0]*x+m[1]*y+m[2])/z, sy=(m[3]*x+m[4]*y+m[5])/z;
+      if(sx<0||sy<0||sx>source.width-1||sy>source.height-1) continue;
+      const x0=Math.floor(sx),y0=Math.floor(sy),x1=Math.min(source.width-1,x0+1),y1=Math.min(source.height-1,y0+1);
+      const fx=sx-x0,fy=sy-y0,k=(y*w+x)*4;
+      for(let c=0;c<4;c++){
+        const a=s[(y0*source.width+x0)*4+c],b=s[(y0*source.width+x1)*4+c];
+        const q=s[(y1*source.width+x0)*4+c],r=s[(y1*source.width+x1)*4+c];
+        d[k+c]=(a*(1-fx)+b*fx)*(1-fy)+(q*(1-fx)+r*fx)*fy;
+      }
+    }
+    ctx.putImageData(out,0,0);
+    this.replacePage(this.editingPageIndex!,canvas);
+    this.cameraError='';
+    this.closePageEditor();
+  }
+
+  private getHomography(from: number[][], to: number[][]): number[] | null {
+    const a: number[][]=[];
+    for(let i=0;i<4;i++){
+      const x=from[i][0],y=from[i][1],u=to[i][0],v=to[i][1];
+      a.push([x,y,1,0,0,0,-u*x,-u*y,u]);
+      a.push([0,0,0,x,y,1,-v*x,-v*y,v]);
+    }
+    for(let c=0;c<8;c++){
+      let p=c;
+      for(let r=c+1;r<8;r++) if(Math.abs(a[r][c])>Math.abs(a[p][c])) p=r;
+      if(Math.abs(a[p][c])<1e-10) return null;
+      [a[c],a[p]]=[a[p],a[c]];
+      const div=a[c][c]; for(let j=c;j<9;j++) a[c][j]/=div;
+      for(let r=0;r<8;r++) if(r!==c){const factor=a[r][c];for(let j=c;j<9;j++)a[r][j]-=factor*a[c][j];}
+    }
+    return a.map(row=>row[8]);
   }
 
   rotatePage(index: number, direction: -1 | 1): void {
