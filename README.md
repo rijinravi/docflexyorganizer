@@ -1,4 +1,4 @@
-# PMWEB - Practice Management System
+# DocFlexly - Document Management Platform
 
 This is an Angular 19 application with **Azure Entra ID Authentication** implementation. The project provides a secure login system using Microsoft's Azure Entra ID (formerly Azure AD).
 
@@ -147,7 +147,7 @@ export const AZURE_CONFIG = {
 1. Clone the repository
 ```bash
 git clone <repository-url>
-cd PMWEB
+cd docflexly
 ```
 
 2. Install dependencies

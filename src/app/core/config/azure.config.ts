@@ -42,7 +42,7 @@ const ACTIVE_TENANT_CONFIG = MULTI_TENANT_CONFIG;
 // Default redirect URI configuration (fallback if ConfigMap doesn't provide it)
 const DEFAULT_REDIRECT_URI_CONFIG = {
   localhost: 'http://localhost:4200',
-  default: 'https://pmweb.jividev.com',
+  default: 'https://pmweb.jividev.com', // Existing registered production redirect URI; retain until domain migration.
 };
 
 // ============================================================================

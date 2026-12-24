@@ -6,14 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 npm start          # Dev server at http://localhost:4200
-npm run build      # Production build → dist/pmweb/browser/
+npm run build      # Production build → dist/docflexly/browser/
 npm test           # Karma + Jasmine unit tests
 npm run watch      # Dev build with file watching
-
-# Docker
-docker-compose up pmweb-dev   # Dev container, port 4200, hot reload via volume mount
-docker-compose up pmweb       # Production container (Nginx), port 8080
-```
 
 No ESLint config is present. TypeScript strict mode enforces type safety at build time.
 
@@ -27,7 +22,7 @@ Angular 19 (standalone components) · MSAL Angular 3 (Azure Entra ID) · PrimeNG
 
 ### Bootstrap & Runtime Config
 
-`main.ts` fetches `/assets/data/config.json` before bootstrapping, storing the result in `window['APP_CONFIG']`. This is how production injects API URLs and Azure credentials at runtime (via Kubernetes ConfigMap) without rebuilding the image. `environment.ts` reads from `window['APP_CONFIG']` with fallbacks for local dev.
+`main.ts` fetches `/assets/data/config.json` before bootstrapping, storing the result in `window['APP_CONFIG']`. This is how production injects API URLs and Azure credentials at runtime (via runtime configuration) without rebuilding the application. `environment.ts` reads from `window['APP_CONFIG']` with fallbacks for local dev.
 
 ### Authentication Flow
 
@@ -101,4 +96,4 @@ No NgRx. State lives in `AuthService` BehaviorSubjects (`currentUser$`, `isAuthe
 | Auto-body interceptor | `src/app/core/interceptors/lookup-body.interceptor.ts` |
 | Data models | `src/app/features/appointments/models/appointment.model.ts` |
 | Mock/fallback data | `src/assets/data/` |
-| Nginx SPA config | `nginx.conf` |
+| Application configuration | `src/app/core/config/azure.config.ts` |
