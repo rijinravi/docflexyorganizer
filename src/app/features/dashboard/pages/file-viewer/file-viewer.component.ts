@@ -879,14 +879,23 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     if (count > 0) this.pdfPageCount = count;
     this.pdfViewerReady = true;
 
-    // Always open a newly loaded PDF at page 1 and at the top of the
-    // PDF.js scroll viewport, regardless of the previous document's position.
+    // PDF.js may finish laying out the page after pagesLoaded fires. Reset
+    // immediately and again after its layout settles to avoid a brief offset
+    // inherited from the previous viewer/document.
     this.pdfPage = 1;
+    this.resetPdfScrollPosition();
+    window.setTimeout(() => this.resetPdfScrollPosition(), 120);
+    window.setTimeout(() => this.resetPdfScrollPosition(), 350);
+  }
+
+  private resetPdfScrollPosition(): void {
     window.requestAnimationFrame(() => {
       const viewer = document.querySelector(
         '.file-viewer-container ngx-extended-pdf-viewer #viewerContainer'
       ) as HTMLElement | null;
       if (viewer) {
+        viewer.scrollTop = 0;
+        viewer.scrollLeft = 0;
         viewer.scrollTo({ top: 0, left: 0, behavior: 'auto' });
       }
     });
