@@ -67,6 +67,7 @@
           <span>Drag a rectangle around the area to keep.</span>
         </div>
         <div class="page-editor-actions" *ngIf="editorMode === 'perspective'">
+          <button type="button" class="scanner-button" (click)="detectDocumentEdges()" [disabled]="isDetectingEdges">{{ isDetectingEdges ? 'Detecting…' : 'Auto-detect edges' }}</button>
           <button type="button" class="scanner-button" (click)="resetPerspectiveCorners()">Reset corners</button>
           <button type="button" class="scanner-button primary" (click)="applyPerspectiveCorrection()">Correct perspective</button>
           <span>Drag each corner to the document edge.</span>
