@@ -840,3 +840,35 @@ html body .file-viewer-container .pdf-search-toolbar-inline {
 html body .file-viewer-container ngx-extended-pdf-viewer .pdfViewer .page {
   margin: 0 auto 10px !important;
 }
+
+
+/* Keep the custom PDF find controls and PDF.js toolbar visually continuous.
+   The full-width dark strip replaces the empty light band seen beside the
+   search controls, without changing the toolbar controls or document area. */
+html body .file-viewer-container .pdf-search-toolbar-inline {
+  display: flex !important;
+  flex: 0 0 46px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 46px !important;
+  box-sizing: border-box !important;
+  padding: 0 10px !important;
+  background: #323639 !important;
+  border: 0 !important;
+  border-bottom: 1px solid #454a4e !important;
+  box-shadow: none !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewer,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewerLeft,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewerMiddle,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewerRight {
+  background: #323639 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer {
+  border-bottom: 1px solid #454a4e !important;
+}
