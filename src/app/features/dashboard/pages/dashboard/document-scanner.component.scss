@@ -35,3 +35,43 @@
     justify-content:center;
   }
 }
+
+
+/* Refined scanner workspace */
+.scanner-panel{width:min(1120px,96vw);max-height:96vh;border:1px solid rgba(226,232,240,.9);border-radius:22px}
+.scanner-header{padding:24px 30px;background:linear-gradient(135deg,#f8fffe 0%,#fff 65%)}
+.scanner-header h2{font-size:26px;letter-spacing:-.025em;margin:7px 0 5px}
+.scanner-header p{font-size:14px;line-height:1.5}
+.scanner-close{width:40px;height:40px;cursor:pointer;transition:background .2s ease,transform .2s ease}
+.scanner-close:hover{background:#e2e8f0;transform:rotate(90deg)}
+.scanner-body{padding:24px 30px;scrollbar-gutter:stable}
+.scanner-camera{min-height:360px;border:1px solid #1e293b;border-radius:18px;background:radial-gradient(ellipse at center,#263449 0%,#0f172a 75%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 28px rgba(15,23,42,.12)}
+.scanner-camera video{width:100%;max-height:560px;object-fit:contain}
+.camera-actions{bottom:18px;gap:10px}
+.camera-actions .scanner-button{min-height:42px;padding:10px 18px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.scanner-button{border-radius:11px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.scanner-button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(15,23,42,.12)}
+.scanner-button.primary{background:#087f83;border-color:#087f83}
+.scanner-button.primary:not(:disabled):hover{background:#06696d}
+.scanner-controls{padding:14px 16px;border:1px solid #e2e8f0;border-radius:13px;background:#f8fafc}
+.pages-heading{margin-top:22px}
+.empty-pages{background:#fbfdff;border-color:#cbd5e1;padding:34px 20px}
+.scanner-footer{padding:16px 30px;background:#fbfcfe}
+.scanner-footer>div .scanner-button{min-width:112px;min-height:42px}
+@media(max-width:600px){
+.scanner-panel{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+.scanner-header{padding:18px 18px 16px}.scanner-header h2{font-size:23px}
+.scanner-body{padding:16px 14px}
+.scanner-camera{min-height:0;border-radius:15px}
+.scanner-camera video{min-height:clamp(220px,42dvh,390px);max-height:48dvh}
+.camera-actions{padding:12px 10px;gap:8px}
+.camera-actions .scanner-button{min-height:46px;padding:10px 11px;font-size:12px}
+.scanner-controls{padding:12px;gap:10px}
+.filter-options{width:100%;flex-wrap:wrap}
+.filter-options button{flex:1;min-height:38px}
+.pages-heading{align-items:flex-start;flex-direction:column;gap:4px}
+.scanner-footer{padding:12px 14px;gap:10px}
+.scanner-footer>span{font-size:10px;line-height:1.4}
+.scanner-footer>div{width:100%;display:grid;grid-template-columns:1fr 1.3fr}
+.scanner-footer>div .scanner-button{width:100%;min-width:0}
+}
