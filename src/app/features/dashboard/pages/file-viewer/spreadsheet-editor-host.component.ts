@@ -88,7 +88,11 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
     this.configureConditionalScrollbars();
 
     if (initialBytes) {
-      void this.binding.load(initialBytes, this.fileName).catch(error => {
+      void this.binding.load(initialBytes, this.fileName).then(() => {
+        // DocFlexly opens workbooks on the first worksheet consistently,
+        // rather than inheriting an accidental last-sheet selection.
+        this.binding?.setActiveSheet(0);
+      }).catch(error => {
         this.workbookError.emit(
           error instanceof Error ? error : new Error(String(error))
         );
