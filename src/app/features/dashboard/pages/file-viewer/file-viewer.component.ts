@@ -1039,13 +1039,21 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   <title>${this.escapePrintText(this.fileName)} - ${this.escapePrintText(this.activeWorksheet)}</title>
   <meta charset="utf-8">
   <style>
-    @page { size: auto; margin: 12mm; }
-    body { font: 12px Arial, sans-serif; color: #1f2937; }
-    h1 { font-size: 16px; margin: 0 0 12px; }
-    table { border-collapse: collapse; width: 100%; }
-    td, th { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; }
-    tr { break-inside: avoid; }
-    @media print { body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+    @page { size: landscape; margin: 8mm; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; margin: 0; padding: 0; }
+    body { font: 10px Arial, sans-serif; color: #1f2937; }
+    h1 { font-size: 14px; margin: 0 0 8px; }
+    table { border-collapse: collapse; width: 100%; table-layout: auto; }
+    td, th { border: 1px solid #cbd5e1; padding: 3px 5px; vertical-align: top; overflow-wrap: anywhere; }
+    thead { display: table-header-group; }
+    tfoot { display: table-footer-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    @media screen { body { max-width: 100%; } }
+    @media print {
+      body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      table { width: 100% !important; }
+    }
   </style>
 </head>
 <body>
