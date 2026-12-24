@@ -6,7 +6,7 @@ import { Subscription } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
-import { NgxExtendedPdfViewerModule, NgxExtendedPdfViewerService } from 'ngx-extended-pdf-viewer';
+import { NgxExtendedPdfViewerModule, NgxExtendedPdfViewerService, PDFNotificationService } from 'ngx-extended-pdf-viewer';
 import * as XLSX from 'xlsx';
 import { SpreadsheetEditorHostComponent } from './spreadsheet-editor-host.component';
 import { AuthService } from '../../../../services/auth.service';
@@ -29,6 +29,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   private authService = inject(AuthService);
   private dashboardService = inject(DashboardService);
   private pdfSearchService = inject(NgxExtendedPdfViewerService);
+  private pdfNotificationService = inject(PDFNotificationService);
   private ngZone = inject(NgZone);
 
   enterpriseName = '';
@@ -57,6 +58,9 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   pdfFindText = '';
   private pdfViewerApp: any = null;
   private pdfViewerReady = false;
+  pdfAnnotationMatches: Array<{ id: string; pageNumber: number; text: string }> = [];
+  private pdfAnnotationSearchTerm = '';
+  private pdfAnnotationSearchRequestId = 0;
 
   // PDF annotations are embedded in the PDF before replacing the stored document.
   hasUnsavedPdfAnnotations = false;
@@ -654,6 +658,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.voiceSearchText = term;
     if (!term) { this.clearVoiceSearch(); return; }
     if (!this.pdfViewerReady) { this.voiceSearchMessage = 'PDF search is not ready yet. Try again shortly.'; return; }
+    this.startPdfAnnotationSearch(term);
     const found = this.pdfSearchService.find(term, { highlightAll: true, caseSensitive: false, phraseSearch: true } as any);
     if (!found) { this.voiceSearchMessage = 'PDF search is not ready yet. Try again shortly.'; return; }
     this.voiceSearchMessage = `Searching this PDF for “${term}”…`;
@@ -668,9 +673,11 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     if (!this.pdfViewerReady) return;
     if (!term) {
       this.pdfSearchService.find('');
+      this.clearPdfAnnotationMatches();
       return;
     }
 
+    this.startPdfAnnotationSearch(term);
     this.pdfSearchService.find(term, {
       highlightAll: true,
       caseSensitive: false,
@@ -726,6 +733,93 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   onPdfViewerReady(_event: any): void {
     this.pdfViewerReady = true;
+    if (this.pdfFindText.trim()) this.startPdfAnnotationSearch(this.pdfFindText);
+  }
+
+  private clearPdfAnnotationMatches(): void {
+    this.pdfAnnotationSearchRequestId++;
+    this.pdfAnnotationSearchTerm = '';
+    this.pdfAnnotationMatches = [];
+  }
+
+  /** Include both unsaved PDF.js FreeText editor data and annotations already saved in the PDF. */
+  private startPdfAnnotationSearch(searchTerm: string): void {
+    const term = searchTerm.trim();
+    const requestId = ++this.pdfAnnotationSearchRequestId;
+    this.pdfAnnotationSearchTerm = term;
+    this.pdfAnnotationMatches = [];
+    if (!term) return;
+
+    void this.collectPdfAnnotationMatches(term, requestId);
+  }
+
+  private async collectPdfAnnotationMatches(searchTerm: string, requestId: number): Promise<void> {
+    const term = searchTerm.toLocaleLowerCase();
+    const pdfDocument = this.pdfNotificationService.onPDFJSInitSignal()?.pdfDocument;
+    if (!pdfDocument) return;
+
+    const results: Array<{ id: string; pageNumber: number; text: string }> = [];
+    const seen = new Set<string>();
+    const addMatch = (id: unknown, pageIndex: unknown, textValue: unknown): void => {
+      if (typeof textValue !== 'string' || !textValue.trim()) return;
+      if (!Number.isInteger(Number(pageIndex))) return;
+      const text = textValue.trim();
+      if (!text.toLocaleLowerCase().includes(term)) return;
+      const pageNumber = Number(pageIndex) + 1;
+      if (pageNumber < 1 || pageNumber > Number(pdfDocument.numPages || 0)) return;
+      const annotationId = String(id || '');
+      const key = annotationId ? pageNumber + ':' + annotationId : pageNumber + ':' + text;
+      if (seen.has(key)) return;
+      seen.add(key);
+      results.push({ id: annotationId, pageNumber, text });
+    };
+
+    // Current edits live in annotationStorage and are searchable before the user saves.
+    const storedAnnotations = pdfDocument.annotationStorage?.getAll?.() || {};
+    for (const [key, rawValue] of Object.entries(storedAnnotations as Record<string, any>)) {
+      const annotation = rawValue as any;
+      // PDF.js AnnotationEditorType.FREETEXT is 3.
+      if (annotation?.annotationType === 3 && annotation?.deleted !== true) {
+        addMatch(annotation.id || annotation.annotationElementId || key, annotation.pageIndex, annotation.value);
+      }
+    }
+
+    // Read the persisted annotation layer too, so previously saved annotations are searchable.
+    for (let pageNumber = 1; pageNumber <= Number(pdfDocument.numPages || 0); pageNumber++) {
+      if (requestId !== this.pdfAnnotationSearchRequestId) return;
+      try {
+        const page = await pdfDocument.getPage(pageNumber);
+        const annotations = await page.getAnnotations({ intent: 'display' });
+        for (const annotation of annotations || []) {
+          if (annotation?.subtype === 'FreeText') {
+            const contents = typeof annotation.contents === 'string'
+              ? annotation.contents
+              : annotation.contents?.str;
+            addMatch(annotation.id, pageNumber - 1, contents);
+          }
+        }
+      } catch (error) {
+        console.warn('Unable to read PDF text annotations on page ' + pageNumber + ':', error);
+      }
+    }
+
+    this.ngZone.run(() => {
+      if (requestId !== this.pdfAnnotationSearchRequestId) return;
+      this.pdfAnnotationMatches = results.sort((a, b) => a.pageNumber - b.pageNumber);
+    });
+  }
+
+  navigateToPdfAnnotation(match: { id: string; pageNumber: number; text: string }): void {
+    this.pdfPage = match.pageNumber;
+    // PDF.js creates editor elements using its internal editor ID. Fall back to page navigation
+    // if the annotation is not currently mounted in the DOM.
+    window.setTimeout(() => {
+      const editor = match.id
+        ? document.getElementById(match.id)
+          || document.getElementById('pdfjs_internal_editor_' + match.id)
+        : null;
+      editor?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    }, 250);
   }
   onPdfAnnotationChanged(event: any): void {
     if (this.isReadOnlyPreview || !this.isPdf) return;
@@ -809,6 +903,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.pdfVoiceSearchAnnouncementTimer = null;
     }
     if (this.isPdf && this.pdfViewerReady) this.pdfSearchService.find('');
+    this.clearPdfAnnotationMatches();
     this.voiceSearchText = '';
     this.voiceSearchMatches = [];
     this.voiceSearchMatchIndex = -1;
