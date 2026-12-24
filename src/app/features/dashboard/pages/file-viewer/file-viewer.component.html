@@ -443,6 +443,19 @@
         <button type="button" (click)="previousVoiceMatch()" class="pdf-tool-btn" title="Previous match"><i class="pi pi-chevron-up"></i><span>Previous</span></button>
         <button type="button" (click)="nextVoiceMatch()" class="pdf-tool-btn" title="Next match"><i class="pi pi-chevron-down"></i><span>Next</span></button>
       </div>
+      <div *ngIf="pdfAnnotationMatches.length" class="pdf-annotation-search-results" role="status" aria-live="polite">
+        <div class="pdf-annotation-search-heading">
+          <span>{{ pdfAnnotationMatches.length }} annotation match{{ pdfAnnotationMatches.length === 1 ? '' : 'es' }}</span>
+          <span class="pdf-annotation-search-hint">Added text</span>
+        </div>
+        <button *ngFor="let match of pdfAnnotationMatches; let i = index" type="button"
+          class="pdf-annotation-search-result" (click)="navigateToPdfAnnotation(match)"
+          [attr.aria-label]="'Go to annotation match on page ' + match.pageNumber">
+          <span class="pdf-annotation-search-page">Page {{ match.pageNumber }}</span>
+          <span class="pdf-annotation-search-text">{{ match.text }}</span>
+          <span class="pdf-annotation-search-tag">Annotation</span>
+        </button>
+      </div>
       <ngx-extended-pdf-viewer #pdfviewer *ngIf="pdfDocumentPath" [src]="pdfDocumentPath" [(page)]="pdfPage" [height]="'100%'" [zoom]="'100%'" [textLayer]="true"
         [showToolbar]="true" [showSidebarButton]="true" [showFindButton]="false" [showDownloadButton]="false" [showPrintButton]="false"
         [showOpenFileButton]="false" [showHandToolButton]="true" [showPresentationModeButton]="false" [showRotateButton]="true"
