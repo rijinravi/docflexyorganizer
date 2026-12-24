@@ -15,6 +15,7 @@ import { DateRangePickerModule } from '@syncfusion/ej2-angular-calendars';
 import { UploaderModule, UploaderComponent } from '@syncfusion/ej2-angular-inputs';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
+import { DocumentScannerComponent } from './document-scanner.component';
 
 
 @Component({
@@ -30,7 +31,8 @@ import { ConfirmationService } from 'primeng/api';
     ButtonModule, 
     DateRangePickerModule, 
     UploaderModule,
-    ConfirmDialogModule
+    ConfirmDialogModule,
+    DocumentScannerComponent
   ],
     providers: [
     ConfirmationService
@@ -87,6 +89,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   // Upload dialog state
   showUploadDialog = false;
+  showDocumentScanner = false;
+  scannedFileName = '';
   uploadTitle = '';
   selectedFile: File | null = null;
   uploadDepartmentId: number | null = null;
@@ -443,6 +447,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.showUploadDialog = true;
     this.uploadTitle = '';
     this.selectedFile = null;
+    this.scannedFileName = '';
     this.uploadError = '';
     this.uploadSubmitted = false;
     this.uploadDepartmentId = this.departmentId || (this.departments.length > 0 ? this.departments[0].DepartmentId : null);
@@ -456,6 +461,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.showUploadDialog = false;
     this.uploadTitle = '';
     this.selectedFile = null;
+    this.scannedFileName = '';
     this.uploadError = '';
     this.uploadSubmitted = false;
     this.uploadProgress = 0;
@@ -479,6 +485,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
       const fileInfo = args.filesData[0];
       this.selectedFile = fileInfo.rawFile || (fileInfo as unknown as File);
+      this.scannedFileName = '';
       this.uploadError = '';
 
       if (this.selectedFile && this.selectedFile.size > this.maxFileSizeBytes) {
@@ -503,6 +510,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   onFileRemove(args: any) {
     this.selectedFile = null;
+    this.scannedFileName = '';
+  }
+
+  openDocumentScanner(): void {
+    if (this.isReadOnlyPreview || this.isSpecialUser || this.isUploading) return;
+    this.showDocumentScanner = true;
+  }
+
+  onScannedPdfReady(file: File): void {
+    this.selectedFile = file;
+    this.scannedFileName = file.name;
+    this.uploadTitle = file.name.replace(/\\.pdf$/i, '');
+    this.uploadError = '';
+    this.uploadSubmitted = false;
+    this.showDocumentScanner = false;
+    this.uploadObj?.clearAll();
   }
 
 
