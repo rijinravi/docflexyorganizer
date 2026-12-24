@@ -459,6 +459,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   closeUploadModal() {
     this.showUploadDialog = false;
+    this.showDocumentScanner = false;
     this.uploadTitle = '';
     this.selectedFile = null;
     this.scannedFileName = '';
@@ -521,7 +522,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   onScannedPdfReady(file: File): void {
     this.selectedFile = file;
     this.scannedFileName = file.name;
-    this.uploadTitle = file.name.replace(/\\.pdf$/i, '');
+    this.uploadTitle = file.name.replace(/\.pdf$/i, '');
     this.uploadError = '';
     this.uploadSubmitted = false;
     this.showDocumentScanner = false;
