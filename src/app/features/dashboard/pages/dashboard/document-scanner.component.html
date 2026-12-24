@@ -1,0 +1,90 @@
+<div class="scanner-backdrop" role="dialog" aria-modal="true" aria-label="Document scanner">
+  <section class="scanner-panel">
+    <header class="scanner-header">
+      <div><span class="scanner-eyebrow">DOCFLEXY</span><h2>Scan documents</h2><p>Capture pages, enhance them and combine them into one PDF.</p></div>
+      <button type="button" class="scanner-close" aria-label="Close scanner" (click)="cancel()">×</button>
+    </header>
+
+    <div class="scanner-body">
+      <div class="scanner-camera">
+        <video #video autoplay muted playsinline></video>
+        <div class="camera-placeholder" *ngIf="!stream && cameraError">Camera unavailable. You can still add photos below.</div>
+        <div class="camera-actions">
+          <button type="button" class="scanner-button camera-action primary"
+            (click)="capturePage()" [disabled]="!stream" title="Capture page" aria-label="Capture page">
+            <i class="pi pi-camera" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="scanner-button camera-action"
+            (click)="startCamera()" [disabled]="isStartingCamera" title="Restart camera" aria-label="Restart camera">
+            <i class="pi pi-refresh" aria-hidden="true"></i>
+          </button>
+          <label class="scanner-button file-button camera-action" title="Upload photo" aria-label="Upload photo">
+            <i class="pi pi-images" aria-hidden="true"></i>
+            <input type="file" accept="image/*" capture="environment" multiple (change)="addPhoto($event)">
+          </label>
+        </div>
+      </div>
+
+      <div class="scanner-controls">
+        <span>Enhancement</span>
+        <div class="filter-options">
+          <button type="button" [class.active]="filter === 'color'" (click)="setFilter('color')">Color</button>
+          <button type="button" [class.active]="filter === 'gray'" (click)="setFilter('gray')">Grayscale</button>
+          <button type="button" [class.active]="filter === 'bw'" (click)="setFilter('bw')">Black &amp; white</button>
+        </div>
+      </div>
+
+      <p class="scanner-error" *ngIf="cameraError" role="status">{{ cameraError }}</p>
+      <div class="pages-heading"><strong>Pages ({{ pages.length }})</strong><span>Reorder or remove before creating the PDF.</span></div>
+      <div class="empty-pages" *ngIf="!pages.length">No pages captured yet. Use Capture page or Upload photo.</div>
+      <section class="page-editor" *ngIf="editingPage as page">
+        <div class="page-editor-heading">
+          <div><strong>Edit page {{ editingPageIndex! + 1 }}</strong><span>Drag across the image to select the area to keep.</span></div>
+          <button type="button" class="editor-close" (click)="closePageEditor()" aria-label="Close page editor">×</button>
+        </div>
+        <div class="editor-mode-tabs">
+          <button type="button" [class.active]="editorMode === 'crop'" (click)="setEditorMode('crop')">Rectangle crop</button>
+          <button type="button" [class.active]="editorMode === 'perspective'" (click)="setEditorMode('perspective')">Perspective</button>
+        </div>
+        <div class="crop-stage" (pointerdown)="editorMode === 'crop' && onCropPointerDown($event)"
+          (pointermove)="editorMode === 'crop' ? onCropPointerMove($event) : moveCorner($event)"
+          (pointerup)="editorMode === 'crop' ? onCropPointerUp($event) : endCornerDrag()"
+          (pointercancel)="editorMode === 'crop' ? onCropPointerUp($event) : endCornerDrag()">
+          <img [src]="page.toDataURL('image/jpeg', 0.92)" alt="Page editing preview" draggable="false">
+          <div *ngIf="editorMode === 'crop'" class="crop-selection" [ngStyle]="cropSelectionStyle"></div>
+          <svg *ngIf="editorMode === 'perspective'" class="perspective-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <polygon [attr.points]="perspectivePolygonPoints"></polygon>
+          </svg>
+          <ng-container *ngIf="editorMode === 'perspective'">
+            <button *ngFor="let corner of perspectiveCorners; let i = index" type="button"
+              class="perspective-handle" [style.left.%]="corner.x * 100" [style.top.%]="corner.y * 100"
+              (pointerdown)="beginCornerDrag(i, $event)" [attr.aria-label]="'Move document corner ' + (i + 1)"></button>
+          </ng-container>
+        </div>
+        <div class="page-editor-actions" *ngIf="editorMode === 'crop'">
+          <button type="button" class="scanner-button" (click)="resetCropSelection()">Reset selection</button>
+          <button type="button" class="scanner-button primary" (click)="applyCrop()" [disabled]="!cropStart || !cropEnd">Apply crop</button>
+          <span>Drag a rectangle around the area to keep.</span>
+        </div>
+        <div class="page-editor-actions" *ngIf="editorMode === 'perspective'">
+          <button type="button" class="scanner-button" (click)="detectDocumentEdges()" [disabled]="isDetectingEdges">{{ isDetectingEdges ? 'Detecting…' : 'Auto-detect edges' }}</button>
+          <button type="button" class="scanner-button" (click)="resetPerspectiveCorners()">Reset corners</button>
+          <button type="button" class="scanner-button primary" (click)="applyPerspectiveCorrection()">Correct perspective</button>
+          <span>Drag each corner to the document edge.</span>
+        </div>
+      </section>
+
+      <div class="page-grid" *ngIf="pages.length">
+        <article class="page-card" *ngFor="let page of pages; let i = index">
+          <div class="page-thumb"><canvas [width]="page.width" [height]="page.height" #previewCanvas></canvas><img [src]="page.toDataURL('image/jpeg', 0.55)" [alt]="'Scanned page ' + (i + 1)"></div>
+          <div class="page-card-footer"><strong>Page {{ i + 1 }}</strong><div><button type="button" (click)="rotatePage(i,-1)" aria-label="Rotate page left" title="Rotate left">↶</button><button type="button" (click)="rotatePage(i,1)" aria-label="Rotate page right" title="Rotate right">↷</button><button type="button" (click)="editPage(i)" aria-label="Crop page" title="Crop page">⌗</button><button type="button" (click)="movePage(i,-1)" [disabled]="i===0" aria-label="Move page up">↑</button><button type="button" (click)="movePage(i,1)" [disabled]="i===pages.length-1" aria-label="Move page down">↓</button><button type="button" class="remove" (click)="removePage(i)" aria-label="Delete page" title="Delete page"><i class="pi pi-trash" aria-hidden="true"></i></button></div></div>
+        </article>
+      </div>
+    </div>
+
+    <footer class="scanner-footer">
+      <span>Pages are processed in your browser. Camera access requires HTTPS or localhost.</span>
+      <div><button type="button" class="scanner-button" (click)="cancel()">Cancel</button><button type="button" class="scanner-button primary" (click)="createPdf()" [disabled]="!pages.length || isGeneratingPdf">{{ isGeneratingPdf ? 'Creating PDF…' : 'Create PDF' }}</button></div>
+    </footer>
+  </section>
+</div>

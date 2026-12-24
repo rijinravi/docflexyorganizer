@@ -631,3 +631,53 @@
     justify-content: center;
   }
 }
+
+
+/* Upload dialog and scanner entry point */
+.upload-dialog{
+  .p-dialog{border-radius:18px;overflow:hidden;box-shadow:0 24px 70px rgba(15,23,42,.2)}
+  .p-dialog-header{padding:1.35rem 1.6rem;background:linear-gradient(135deg,#f0fdfa 0%,#fff 78%)}
+  .p-dialog-content{padding:1.5rem 1.6rem}
+  .p-dialog-footer{padding:1rem 1.6rem}
+  .p-inputtext{min-height:42px}
+  .p-dropdown{min-height:42px;align-items:center}
+}
+.upload-scan-card{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+  padding:16px;border:1px solid #bfe5e2;border-radius:15px;
+  background:linear-gradient(120deg,#f0fdfa 0%,#f8fffe 58%,#fff 100%);
+  box-shadow:0 3px 10px rgba(15,118,110,.05)
+}
+.upload-scan-copy{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 250px}
+.upload-scan-icon{
+  display:flex;align-items:center;justify-content:center;flex:0 0 46px;width:46px;height:46px;
+  border-radius:13px;background:#d2f3ef;color:#087f83;font-size:20px
+}
+.upload-scan-copy strong{display:block;color:#153b3b;font-size:14px;font-weight:750}
+.upload-scan-copy p{margin:4px 0 0;color:#64748b;font-size:12px;line-height:1.45}
+.upload-scan-action{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 15px;
+  border:1px solid #087f83;border-radius:10px;background:#087f83;color:#fff;font-size:12px;
+  font-weight:700;white-space:nowrap;cursor:pointer;
+  transition:background .18s ease,transform .18s ease,box-shadow .18s ease
+}
+.upload-scan-action:hover:not(:disabled){background:#06696d;transform:translateY(-1px);box-shadow:0 5px 12px rgba(8,127,131,.2)}
+.upload-scan-action:disabled{opacity:.55;cursor:not-allowed}
+.upload-scan-ready{
+  display:flex;align-items:center;gap:8px;flex:1 0 100%;padding:10px 12px;
+  border:1px solid #b7e4ce;border-radius:9px;background:#f0fdf4;color:#166534;
+  font-size:12px;overflow-wrap:anywhere
+}
+.upload-scan-ready>i{font-size:16px;flex:0 0 auto}
+@media(max-width:640px){
+  .upload-dialog{
+    width:96vw!important;max-width:96vw!important;
+    .p-dialog{max-height:92dvh;border-radius:16px}
+    .p-dialog-header{padding:1rem 1.1rem}
+    .p-dialog-content{padding:1rem 1.1rem}
+    .p-dialog-footer{padding:.85rem 1.1rem}
+  }
+  .upload-scan-card{padding:13px;gap:12px}
+  .upload-scan-copy{flex-basis:100%}
+  .upload-scan-action{width:100%;min-height:44px}
+}
