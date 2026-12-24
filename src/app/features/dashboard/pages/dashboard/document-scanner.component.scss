@@ -242,3 +242,20 @@
   .camera-actions .camera-action{min-height:64px}
 }
 
+
+
+/* Icon-only camera controls; accessible names and hover tooltips remain available. */
+.camera-actions{grid-template-columns:repeat(3,64px);justify-content:center;align-items:center;gap:12px}
+.camera-actions .camera-action{
+  display:flex;align-items:center;justify-content:center;
+  width:64px;min-width:64px;height:56px;min-height:56px;
+  padding:0;border-radius:13px;box-sizing:border-box;
+}
+.camera-action>i{font-size:22px;line-height:1;margin:0}
+.camera-actions .file-button{cursor:pointer}
+@media(max-width:760px){
+  .camera-actions{grid-template-columns:repeat(3, minmax(0,1fr));gap:10px;padding:12px}
+  .camera-actions .camera-action{width:100%;min-width:0;height:54px;min-height:54px}
+  .camera-action>i{font-size:21px}
+}
+
