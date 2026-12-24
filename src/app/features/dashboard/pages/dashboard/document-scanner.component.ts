@@ -21,7 +21,7 @@ export class DocumentScannerComponent implements OnDestroy {
   cameraError = '';
   isStartingCamera = false;
   isGeneratingPdf = false;
-  private stream: MediaStream | null = null;
+  stream: MediaStream | null = null;
 
   async ngAfterViewInit(): Promise<void> {
     await this.startCamera();
