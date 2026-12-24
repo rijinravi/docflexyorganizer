@@ -766,14 +766,19 @@ button {
 
 
 
-:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #outerContainer,
-:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #mainContainer,
-:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #viewerContainer,
-:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #editorModeContainer,
-:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #sidebarContainer {
+/* This is a global stylesheet: do not use Angular's :host/::ng-deep here.
+   PDF.js paints the grey gutters on the viewer containers and viewer surface. */
+html body .file-viewer-container ngx-extended-pdf-viewer #outerContainer,
+html body .file-viewer-container ngx-extended-pdf-viewer #mainContainer,
+html body .file-viewer-container ngx-extended-pdf-viewer #viewerContainer,
+html body .file-viewer-container ngx-extended-pdf-viewer .pdfViewer,
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeContainer,
+html body .file-viewer-container ngx-extended-pdf-viewer #sidebarContainer {
   background: #292d33 !important;
+  --body-bg-color: #292d33;
+  --viewer-container-bg-color: #292d33;
 }
 
-:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer .page {
+html body .file-viewer-container ngx-extended-pdf-viewer .page {
   background: #ffffff !important;
 }
