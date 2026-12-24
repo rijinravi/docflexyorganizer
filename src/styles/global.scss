@@ -852,3 +852,34 @@ html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer {
 html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewer {
   background-color: transparent !important;
 }
+
+
+/* Compact PDF.js page counter: dark page-number box with a light total count.
+   Keep this scoped to the page navigation controls; do not alter toolbar layout. */
+html body .file-viewer-container ngx-extended-pdf-viewer #pageNumber {
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 28px !important;
+  margin: 0 4px !important;
+  padding: 0 3px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: #1f1f1f !important;
+  color: #ffffff !important;
+  text-align: center !important;
+  font-size: 14px !important;
+  line-height: 28px !important;
+  box-shadow: none !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #numPages {
+  color: #ffffff !important;
+  font-size: 14px !important;
+  line-height: 28px !important;
+  opacity: 1 !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewer .toolbarLabel {
+  color: #ffffff !important;
+}
