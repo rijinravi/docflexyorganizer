@@ -22,6 +22,23 @@ export class DocumentScannerComponent implements OnDestroy {
   isStartingCamera = false;
   isGeneratingPdf = false;
   stream: MediaStream | null = null;
+  editingPageIndex: number | null = null;
+  cropStart: { x: number; y: number } | null = null;
+  cropEnd: { x: number; y: number } | null = null;
+  isSelectingCrop = false;
+
+  get editingPage(): HTMLCanvasElement | null {
+    return this.editingPageIndex === null ? null : (this.pages[this.editingPageIndex] ?? null);
+  }
+
+  get cropSelectionStyle(): Record<string, string> {
+    if (!this.cropStart || !this.cropEnd) return { display: 'none' };
+    const left = Math.min(this.cropStart.x, this.cropEnd.x) * 100;
+    const top = Math.min(this.cropStart.y, this.cropEnd.y) * 100;
+    const width = Math.abs(this.cropEnd.x - this.cropStart.x) * 100;
+    const height = Math.abs(this.cropEnd.y - this.cropStart.y) * 100;
+    return { left: left + '%', top: top + '%', width: width + '%', height: height + '%' };
+  }
 
   async ngAfterViewInit(): Promise<void> {
     await this.startCamera();
@@ -123,7 +140,97 @@ export class DocumentScannerComponent implements OnDestroy {
     context.putImageData(image, 0, 0);
   }
 
-  removePage(index: number): void { this.pages = this.pages.filter((_, i) => i !== index); }
+  editPage(index: number): void {
+    if (index < 0 || index >= this.pages.length) return;
+    this.editingPageIndex = index;
+    this.resetCropSelection();
+  }
+
+  closePageEditor(): void {
+    this.editingPageIndex = null;
+    this.resetCropSelection();
+  }
+
+  rotatePage(index: number, direction: -1 | 1): void {
+    const source = this.pages[index];
+    if (!source) return;
+    const rotated = document.createElement('canvas');
+    rotated.width = source.height;
+    rotated.height = source.width;
+    const context = rotated.getContext('2d');
+    if (!context) return;
+    context.translate(rotated.width / 2, rotated.height / 2);
+    context.rotate(direction * Math.PI / 2);
+    context.drawImage(source, -source.width / 2, -source.height / 2);
+    this.replacePage(index, rotated);
+  }
+
+  onCropPointerDown(event: PointerEvent): void {
+    const point = this.getCropPoint(event);
+    if (!point) return;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    this.cropStart = point;
+    this.cropEnd = point;
+    this.isSelectingCrop = true;
+  }
+
+  onCropPointerMove(event: PointerEvent): void {
+    if (!this.isSelectingCrop) return;
+    this.cropEnd = this.getCropPoint(event);
+  }
+
+  onCropPointerUp(event: PointerEvent): void {
+    if (!this.isSelectingCrop) return;
+    this.cropEnd = this.getCropPoint(event);
+    this.isSelectingCrop = false;
+  }
+
+  applyCrop(): void {
+    const source = this.editingPage;
+    if (!source || !this.cropStart || !this.cropEnd) return;
+    const left = Math.round(Math.min(this.cropStart.x, this.cropEnd.x) * source.width);
+    const top = Math.round(Math.min(this.cropStart.y, this.cropEnd.y) * source.height);
+    const width = Math.round(Math.abs(this.cropEnd.x - this.cropStart.x) * source.width);
+    const height = Math.round(Math.abs(this.cropEnd.y - this.cropStart.y) * source.height);
+    if (width < 20 || height < 20) {
+      this.cameraError = 'Select a larger crop area before applying.';
+      return;
+    }
+    const cropped = document.createElement('canvas');
+    cropped.width = width;
+    cropped.height = height;
+    const context = cropped.getContext('2d');
+    if (!context) return;
+    context.drawImage(source, left, top, width, height, 0, 0, width, height);
+    this.replacePage(this.editingPageIndex!, cropped);
+    this.resetCropSelection();
+    this.editingPageIndex = null;
+    this.cameraError = '';
+  }
+
+  resetCropSelection(): void {
+    this.cropStart = null;
+    this.cropEnd = null;
+    this.isSelectingCrop = false;
+  }
+
+  private getCropPoint(event: PointerEvent): { x: number; y: number } {
+    const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)),
+      y: Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height))
+    };
+  }
+
+  private replacePage(index: number, page: HTMLCanvasElement): void {
+    this.pages = this.pages.map((current, i) => i === index ? page : current);
+  }
+
+  removePage(index: number): void {
+    this.pages = this.pages.filter((_, i) => i !== index);
+    if (this.editingPageIndex === index) this.closePageEditor();
+    else if (this.editingPageIndex !== null && this.editingPageIndex > index) this.editingPageIndex--;
+  }
   movePage(index: number, direction: -1 | 1): void {
     const target = index + direction;
     if (target < 0 || target >= this.pages.length) return;
