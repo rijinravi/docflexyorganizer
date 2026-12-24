@@ -496,7 +496,6 @@
 /* Mobile capture flow: camera first, then a dedicated page review screen. */
 .add-page-button { display:inline-flex; align-items:center; gap:7px; }
 @media (max-width:760px) {
-  .scanner-panel.mobile-camera-mode .scanner-header,
   .scanner-panel.mobile-camera-mode .scanner-controls,
   .scanner-panel.mobile-camera-mode .scanner-error,
   .scanner-panel.mobile-camera-mode .pages-heading,
@@ -505,6 +504,32 @@
   .scanner-panel.mobile-camera-mode .page-grid,
   .scanner-panel.mobile-camera-mode .scanner-footer { display:none !important; }
 
+  .scanner-panel.mobile-camera-mode { position:relative; }
+  .scanner-panel.mobile-camera-mode .scanner-header {
+    display:flex !important;
+    position:absolute;
+    z-index:20;
+    top:0;
+    left:0;
+    right:0;
+    height:64px;
+    padding:10px 14px;
+    border:0;
+    background:linear-gradient(rgba(0,0,0,.48),transparent);
+    pointer-events:none;
+  }
+  .scanner-panel.mobile-camera-mode .scanner-header > div { display:none; }
+  .scanner-panel.mobile-camera-mode .scanner-close {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-left:auto;
+    width:42px;
+    height:42px;
+    color:#fff;
+    background:rgba(15,23,42,.65);
+    pointer-events:auto;
+  }
   .scanner-panel.mobile-camera-mode .scanner-body {
     display:flex;
     flex:1 1 auto;
@@ -539,6 +564,7 @@
   }
   .scanner-panel.mobile-camera-mode .camera-actions {
     position:absolute;
+    z-index:15;
     left:0;
     right:0;
     bottom:0;
