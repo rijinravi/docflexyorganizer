@@ -1320,3 +1320,18 @@
   background-color: #0f766e !important;
   border-color: #5eead4 !important;
 }
+
+
+/* Match the PDF page workspace to the dark PDF.js toolbar. Keep the PDF page
+   itself white; only the surrounding canvas and empty workspace become dark. */
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #outerContainer,
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #mainContainer,
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #viewerContainer,
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #editorModeContainer,
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #sidebarContainer {
+  background: #292d33 !important;
+}
+
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer .page {
+  background: #ffffff !important;
+}
