@@ -116,6 +116,27 @@
              shrink-0">
 
 
+      <!-- Save Excel changes after explicit confirmation. -->
+      <button
+        *ngIf="isExcel && !isReadOnlyPreview"
+        pButton type="button" icon="pi pi-save" label="Save changes"
+        class="p-button-primary bg-emerald-600 hover:bg-emerald-700 text-white border-none h-[36px] px-3.5 rounded-lg flex items-center gap-2 text-sm font-semibold shadow-sm transition-all cursor-pointer"
+        (click)="requestSaveExcel()"
+        [disabled]="!hasUnsavedExcelChanges || isSavingExcel">
+      </button>
+
+      <!-- Save PDF annotations back to the existing document after explicit confirmation. -->
+      <button
+        *ngIf="isPdf && !isReadOnlyPreview"
+        pButton
+        type="button"
+        icon="pi pi-save"
+        label="Save changes"
+        class="p-button-primary bg-emerald-600 hover:bg-emerald-700 text-white border-none h-[36px] px-3.5 rounded-lg flex items-center gap-2 text-sm font-semibold shadow-sm transition-all cursor-pointer"
+        (click)="requestSavePdfAnnotations()"
+        [disabled]="!hasUnsavedPdfAnnotations || isSavingPdfAnnotations">
+      </button>
+
       <!-- Download -->
       <button
         *ngIf="!isReadOnlyPreview"
@@ -260,15 +281,60 @@
     </div>
   </div>
 
-  <!-- DOCUMENT INSIGHTS PANEL -->
-  <section *ngIf="showInsightsPanel" class="shrink-0 border-b border-indigo-100 bg-white px-6 py-4 max-h-[42vh] overflow-y-auto">
-    <div class="flex items-center justify-between gap-3 mb-3">
-      <div class="flex items-center gap-2">
-        <i class="pi pi-bolt text-indigo-600"></i>
-        <h3 class="font-semibold text-gray-800">Document Insights</h3>
-      </div>
-      <button type="button" class="text-gray-500 hover:text-gray-800" (click)="showInsightsPanel = false" aria-label="Close insights"><i class="pi pi-times"></i></button>
+  <p-dialog header="Save changes to this Excel document?" [(visible)]="showReplaceExcelConfirmation"
+    [modal]="true" [closable]="!isSavingExcel" [draggable]="false" [resizable]="false"
+    [style]="{ width: 'min(480px, 92vw)' }">
+    <div class="space-y-3 text-sm text-slate-700">
+      <p>You are about to replace <strong>{{ fileName }}</strong> with your edited workbook.</p>
+      <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900">
+        Other users with access will see the updated workbook. Older .xls files are saved in .xlsx format. Please review the compatibility notice before saving.
+      </p>
+      <p *ngIf="excelSaveMessage" class="text-xs text-slate-500" aria-live="polite">{{ excelSaveMessage }}</p>
     </div>
+    <ng-template pTemplate="footer">
+      <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
+        (click)="showReplaceExcelConfirmation = false" [disabled]="isSavingExcel">Cancel</button>
+      <button type="button" class="ml-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        (click)="confirmSaveExcel()" [disabled]="isSavingExcel">Confirm and replace</button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Explicit confirmation before overwriting the current PDF document. -->
+  <p-dialog
+    header="Save changes to this document?"
+    [(visible)]="showReplacePdfConfirmation"
+    [modal]="true"
+    [closable]="!isSavingPdfAnnotations"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: 'min(480px, 92vw)' }">
+    <div class="space-y-3 text-sm text-slate-700">
+      <p>You are about to replace <strong>{{ fileName }}</strong> with the PDF containing your text, pen and highlight annotations.</p>
+      <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900">
+        This updates the existing document. Other users with access will see the edited version. This action cannot be automatically undone.
+      </p>
+      <p *ngIf="pdfAnnotationSaveMessage" class="text-xs text-slate-500" aria-live="polite">{{ pdfAnnotationSaveMessage }}</p>
+    </div>
+    <ng-template pTemplate="footer">
+      <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700" (click)="showReplacePdfConfirmation = false">Cancel</button>
+      <button type="button" class="ml-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" (click)="confirmSavePdfAnnotations()" [disabled]="isSavingPdfAnnotations">Confirm and replace</button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- DOCUMENT INSIGHTS DIALOG -->
+  <p-dialog
+    header="Document Insights"
+    [(visible)]="showInsightsPanel"
+    [modal]="true"
+    [dismissableMask]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [closable]="true"
+    [style]="{ width: 'min(960px, 92vw)' }"
+    [contentStyle]="{ 'max-height': '72vh', 'overflow-y': 'auto', 'padding': '1.5rem' }"
+    [breakpoints]="{ '960px': '92vw', '640px': '96vw' }"
+    styleClass="document-insights-dialog">
+    <div class="document-insights-content space-y-5">
 
     <div *ngIf="isExtractingInsights" class="flex items-center gap-3 py-4 text-sm text-gray-600" aria-live="polite">
       <i class="pi pi-spin pi-spinner text-indigo-600 text-xl"></i> Extracting text and identifying important information...
@@ -289,11 +355,21 @@
       </div>
 
       <div *ngIf="insights.IsSearchable" class="space-y-3">
-        <div class="rounded-lg border p-3 text-sm" [ngClass]="insights.Status === 'Searchable' ? 'border-green-200 bg-green-50 text-green-800' : 'border-amber-200 bg-amber-50 text-amber-900'">
-          <div class="font-semibold">{{ insights.Status === 'Searchable' ? 'Searchable PDF' : 'Partially searchable PDF' }}</div>
-          <p>{{ insights.Message }}</p>
-          <p class="mt-1 text-xs">{{ insights.PagesWithText }} of {{ insights.TotalPages }} pages contain extractable text<span *ngIf="insights.PagesWithoutText > 0">. Pages needing OCR: {{ insights.NonSearchablePages.join(', ') }}</span>.</p>
+        <div class="flex flex-wrap items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
+             *ngIf="insights.Status === 'Searchable'; else partialSearchStatus">
+          <span class="inline-flex items-center gap-1.5 font-semibold">
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            Searchable PDF
+          </span>
+          <span class="text-green-700">· {{ insights.PagesWithText }} of {{ insights.TotalPages }} pages readable</span>
         </div>
+        <ng-template #partialSearchStatus>
+          <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+            <div class="font-semibold">Partially searchable PDF</div>
+            <p class="mt-1">{{ insights.Message }}</p>
+            <p class="mt-1 text-xs">{{ insights.PagesWithText }} of {{ insights.TotalPages }} pages contain extractable text. Pages needing OCR: {{ insights.NonSearchablePages.join(', ') }}.</p>
+          </div>
+        </ng-template>
 
         <div *ngIf="insights.ImportantInformation.length" class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div *ngFor="let item of insights.ImportantInformation" class="rounded-lg border border-gray-200 p-3">
@@ -312,7 +388,8 @@
         </details> -->
       </div>
     </ng-container>
-  </section>
+    </div>
+  </p-dialog>
 
   <!-- ========================================================= -->
   <!-- VIEWER CONTENT -->
@@ -358,48 +435,65 @@
     </div>
 
 
-    <!-- ======================================================= -->
-    <!-- PDF VIEWER -->
-    <!-- ======================================================= -->
-
-    <div
-      *ngIf="!isLoading && isPdf"
-      class="h-full w-full">
-
-      <ejs-pdfviewer
-        #pdfviewer
-        id="pdfViewer"
-        [documentPath]="pdfDocumentPath"
-        [toolbarSettings]="toolbarSettings"
-        resourceUrl="https://cdn.syncfusion.com/ej2/33.2.15/dist/ej2-pdfviewer-lib"
-        style="height:100%;width:100%;display:block">
-
-      </ejs-pdfviewer>
-
+    <div *ngIf="!isLoading && isPdf" class="h-full w-full flex flex-col">
+      <div class="pdf-search-toolbar pdf-search-toolbar-inline flex items-center gap-2" role="search">
+        <input type="search" [(ngModel)]="pdfFindText" (keyup.enter)="onPdfSearchInput()" placeholder="Find in PDF"
+          class="min-w-0 flex-1 rounded border border-gray-300 px-3 py-2 text-sm" aria-label="Find text in PDF">
+        <button type="button" (click)="onPdfSearchInput()" class="excel-find-button rounded px-3 py-2 text-sm font-semibold text-white">Find</button>
+        <button type="button" (click)="previousVoiceMatch()" class="pdf-tool-btn" title="Previous match"><i class="pi pi-chevron-up"></i><span>Previous</span></button>
+        <button type="button" (click)="nextVoiceMatch()" class="pdf-tool-btn" title="Next match"><i class="pi pi-chevron-down"></i><span>Next</span></button>
+      </div>
+      <div *ngIf="pdfAnnotationMatches.length" class="pdf-annotation-search-results" role="status" aria-live="polite">
+        <div class="pdf-annotation-search-heading">
+          <span>{{ pdfAnnotationMatches.length }} annotation match{{ pdfAnnotationMatches.length === 1 ? '' : 'es' }}</span>
+          <span class="pdf-annotation-search-hint">Added text</span>
+        </div>
+        <button *ngFor="let match of pdfAnnotationMatches; let i = index" type="button"
+          class="pdf-annotation-search-result" (click)="navigateToPdfAnnotation(match)"
+          [attr.aria-label]="'Go to annotation match on page ' + match.pageNumber">
+          <span class="pdf-annotation-search-page">Page {{ match.pageNumber }}</span>
+          <span class="pdf-annotation-search-text">{{ match.text }}</span>
+          <span class="pdf-annotation-search-tag">Annotation</span>
+        </button>
+      </div>
+      <ngx-extended-pdf-viewer #pdfviewer *ngIf="pdfDocumentPath" [src]="pdfDocumentPath" [(page)]="pdfPage" [height]="'100%'" [zoom]="'100%'" [textLayer]="true"
+        [showToolbar]="true" [showSidebarButton]="true" [showFindButton]="false" [showDownloadButton]="false" [showPrintButton]="false"
+        [showOpenFileButton]="false" [showHandToolButton]="true" [showPresentationModeButton]="false" [showRotateButton]="true"
+        [showPropertiesButton]="false" [showPagingButtons]="true" [showPageNumber]="true" [showZoomButtons]="true"
+        [showSecondaryToolbarButton]="false" [showSpreadButton]="false" [showBookModeButton]="false" [showBorders]="true"
+        [showTextEditor]="!isReadOnlyPreview" [showDrawEditor]="!isReadOnlyPreview" [showHighlightEditor]="!isReadOnlyPreview"
+        [showEraserEditor]="!isReadOnlyPreview" [showUndoRedoButtons]="!isReadOnlyPreview"
+        (annotationEditorEvent)="onPdfAnnotationChanged($event)" (pdfLoaded)="onPdfViewerReady($event)" (updateFindMatchesCount)="onPdfFindMatchesCount($event)" (pagesLoaded)="onPdfPagesLoaded($event)"
+        class="min-h-0 flex-1 block"></ngx-extended-pdf-viewer>
     </div>
 
-
-    <!-- ======================================================= -->
-    <!-- EXCEL VIEWER -->
-    <!-- ======================================================= -->
-
-    <div
-      *ngIf="!isLoading && isExcel"
-      class="h-full w-full">
-
-      <ejs-spreadsheet
-        #spreadsheet
-        id="spreadsheet"
-        [allowOpen]="true"
-        [openUrl]="spreadsheetOpenUrl"
-        (created)="onSpreadsheetCreated()"
-        (openComplete)="onSpreadsheetOpenComplete()"
-        style="height:100%;width:100%">
-
-      </ejs-spreadsheet>
-
+    <div *ngIf="!isLoading && isExcel" class="excel-editor-host flex-1 min-h-0 w-full">
+      <app-spreadsheet-editor-host #excelEditor
+        [bytes]="excelEditorBytes"
+        [fileName]="fileName"
+        [readOnly]="isReadOnlyPreview"
+        (dirtyChange)="onExcelDirtyChange($event)"
+        (workbookWarning)="onExcelWorkbookWarning($event)"
+        (workbookError)="spreadsheetMessage = $event.message || 'Unable to open this workbook.'">
+      </app-spreadsheet-editor-host>
+      <div *ngIf="worksheetNames.length > 1" class="excel-sheet-tabs" role="tablist" aria-label="Workbook sheets">
+        <button
+          *ngFor="let sheetName of worksheetNames; let sheetIndex = index"
+          type="button"
+          role="tab"
+          class="excel-sheet-tab"
+          [class.active]="activeWorksheet === sheetName"
+          [attr.aria-selected]="activeWorksheet === sheetName"
+          (click)="selectWorksheet(sheetName)">
+          {{ sheetName }}
+        </button>
+      </div>
+      <div *ngIf="excelWorkbookWarnings.length" class="excel-preservation-warning" role="status">
+        <strong>Workbook compatibility notice:</strong>
+        <span>{{ excelWorkbookWarnings.join(' ') }}</span>
+      </div>
+      <div *ngIf="spreadsheetMessage" class="border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{{ spreadsheetMessage }}</div>
     </div>
-
 
     <!-- ======================================================= -->
     <!-- UNSUPPORTED FILE -->

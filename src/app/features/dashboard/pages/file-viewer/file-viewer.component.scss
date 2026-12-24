@@ -5,28 +5,7 @@
     }
   }
 
-  // To make sure ejs pdfviewer and spreadsheet take full height
-  .e-pdfviewer {
-    height: 100% !important;
-
-    // Hide search, annotation edit, form designer, print, and download buttons from toolbar
-    .e-pv-text-search-container,
-    .e-pv-annotation-container,
-    .e-pv-formdesigner-container,
-    .e-pv-print-document-container,
-    .e-pv-download-document-container,
-    #pdfViewer_search,
-    #pdfViewer_annotation,
-    #pdfViewer_formdesigner,
-    #pdfViewer_print,
-    #pdfViewer_download {
-      display: none !important;
-    }
-  }
-  
-  .e-spreadsheet {
-    height: 100% !important;
-  }
+  ngx-extended-pdf-viewer { width: 100%; min-height: 0; }
 
   .notes-list {
     /* Custom scrollbar for notes list */
@@ -66,4 +45,1237 @@
 @keyframes voice-search-pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.25); }
   50% { box-shadow: 0 0 0 5px rgba(185, 28, 28, 0.08); }
+}
+
+.file-viewer-container {
+  .excel-readonly-grid { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 0.8125rem; }
+  .excel-readonly-grid th, .excel-readonly-grid td { border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 0.35rem 0.55rem; min-width: 6rem; max-width: 28rem; white-space: pre-wrap; overflow-wrap: anywhere; vertical-align: top; }
+  .excel-readonly-grid thead th { position: sticky; top: 0; z-index: 2; background: #f3f4f6; font-weight: 600; text-align: center; }
+  .excel-readonly-grid .row-number, .excel-readonly-grid .row-number-heading { position: sticky; left: 0; z-index: 1; min-width: 3rem; max-width: 3rem; background: #f3f4f6; text-align: right; color: #6b7280; font-weight: 600; }
+  .excel-readonly-grid .row-number-heading { z-index: 3; }
+  .excel-readonly-grid .excel-search-match { background: #fef3c7; }
+  .excel-readonly-grid .excel-search-current { outline: 2px solid #0d9488; outline-offset: -2px; background: #ccfbf1; }
+}
+
+
+/* Refined document workspace */
+.file-viewer-container {
+  min-height: 0;
+  background: #f8fafc;
+
+  > .toolbar { min-height: 62px; gap: 16px; position: relative; z-index: 3; }
+  .breadcrumb { gap: 2px; letter-spacing: 0; }
+  .actions { flex-wrap: wrap; justify-content: flex-end; }
+  .actions button.p-button {
+    min-height: 36px; border-radius: 8px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+    transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+  .actions button.p-button:hover:not(:disabled) {
+    box-shadow: 0 3px 8px rgba(15, 23, 42, .13); transform: translateY(-1px);
+  }
+  .voice-search-panel { padding: 9px 20px; background: #f0fdfa; border-bottom-color: #ccfbf1; }
+  .viewer-content { background: #e9eef4; padding: 12px; }
+  .viewer-content > div:has(> ngx-extended-pdf-viewer) {
+    overflow: hidden; border: 1px solid #dbe3ec; border-radius: 10px;
+    background: #fff; box-shadow: 0 2px 10px rgba(15, 23, 42, .07);
+  }
+  .pdf-search-toolbar { min-height: 58px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); z-index: 2; }
+  .pdf-search-toolbar input[type="search"] {
+    height: 38px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px;
+    color: #0f172a; background: #fff; outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .pdf-search-toolbar input[type="search"]:focus {
+    border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, .12);
+  }
+  .pdf-search-toolbar > button:not(.pdf-tool-btn) {
+    height: 38px; padding: 0 16px; border-radius: 8px;
+    background: #0f8b8d; color: #fff; font-size: 13px; font-weight: 600;
+  }
+  .pdf-search-toolbar > button:not(.pdf-tool-btn):hover { background: #0f766e; }
+  .pdf-tool-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 38px; padding: 0 12px; border: 1px solid #d5dee8; border-radius: 8px;
+    background: #fff; color: #475569; font-size: 12px; font-weight: 600;
+    transition: all .15s ease;
+  }
+  .pdf-tool-btn:hover { border-color: #99d5ce; background: #f0fdfa; color: #0f766e; }
+  ngx-extended-pdf-viewer #toolbarContainer,
+  ngx-extended-pdf-viewer .toolbar {
+    background: #fff !important; border-bottom: 1px solid #dbe3ec !important; box-shadow: none !important;
+  }
+  ngx-extended-pdf-viewer #toolbarViewer { min-height: 44px; }
+  ngx-extended-pdf-viewer #viewerContainer { background: #e9eef4 !important; }
+  ngx-extended-pdf-viewer .page {
+    margin: 14px auto !important; border: 1px solid #d8e0e9 !important;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, .14) !important;
+  }
+  ngx-extended-pdf-viewer .toolbarButton,
+  ngx-extended-pdf-viewer .dropdownToolbarButton { border-radius: 6px !important; }
+  ngx-extended-pdf-viewer .toolbarButton:hover,
+  ngx-extended-pdf-viewer .dropdownToolbarButton:hover { background-color: #f0fdfa !important; }
+  .excel-readonly-grid { color: #1e293b; }
+}
+@media (max-width: 900px) {
+  .file-viewer-container > .toolbar { align-items: flex-start; flex-direction: column; padding: 12px 14px; }
+  .file-viewer-container .breadcrumb { max-width: 100%; overflow-x: auto; }
+  .file-viewer-container .actions { width: 100%; justify-content: flex-start; }
+  .file-viewer-container .viewer-content { padding: 6px; }
+}
+@media (max-width: 560px) {
+  .file-viewer-container .actions button.p-button { flex: 1 1 calc(50% - 8px); justify-content: center; font-size: 12px; }
+  .file-viewer-container .pdf-search-toolbar { padding: 9px; }
+  .file-viewer-container .pdf-tool-btn { flex: 1 1 auto; }
+  .file-viewer-container .voice-search-panel { align-items: flex-start; flex-direction: column; padding: 9px 12px; }
+}
+
+
+/* Syncfusion-inspired PDF toolbar: compact, flat and utility-focused. */
+.file-viewer-container {
+  .viewer-content { padding: 0; background: #f3f4f6; }
+  .viewer-content > div:has(> ngx-extended-pdf-viewer) {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .pdf-search-toolbar {
+    min-height: 48px;
+    padding: 7px 10px;
+    gap: 8px;
+    background: #fafafa;
+    border-bottom: 1px solid #d6d6d6;
+    box-shadow: none;
+  }
+
+  .pdf-search-toolbar input[type="search"] {
+    height: 32px;
+    border-radius: 3px;
+    border-color: #bdbdbd;
+    box-shadow: none;
+    font-size: 13px;
+  }
+
+  .pdf-search-toolbar input[type="search"]:focus {
+    border-color: #0f8b8d;
+    box-shadow: 0 0 0 1px rgba(15, 139, 141, .15);
+  }
+
+  .pdf-search-toolbar > button:not(.pdf-tool-btn) {
+    height: 32px;
+    min-width: 48px;
+    border-radius: 3px;
+    padding: 0 12px;
+    background: #0f8b8d;
+    font-size: 12px;
+  }
+
+  .pdf-tool-btn {
+    height: 32px;
+    border-radius: 3px;
+    padding: 0 10px;
+    border-color: #c8c8c8;
+    color: #4b5563;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  ngx-extended-pdf-viewer #outerContainer,
+  ngx-extended-pdf-viewer #mainContainer {
+    background: #f3f4f6 !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarContainer {
+    height: 46px !important;
+    padding: 0 5px !important;
+    background: #fafafa !important;
+    border-bottom: 1px solid #d1d5db !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarViewer {
+    height: 45px !important;
+    background: transparent !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarViewerLeft,
+  ngx-extended-pdf-viewer #toolbarViewerMiddle,
+  ngx-extended-pdf-viewer #toolbarViewerRight {
+    align-items: center;
+  }
+
+  ngx-extended-pdf-viewer .toolbarButton,
+  ngx-extended-pdf-viewer .dropdownToolbarButton {
+    min-width: 30px !important;
+    height: 30px !important;
+    margin: 0 1px !important;
+    border: 1px solid transparent !important;
+    border-radius: 3px !important;
+    background-color: transparent !important;
+    color: #4b5563 !important;
+  }
+
+  ngx-extended-pdf-viewer .toolbarButton:hover,
+  ngx-extended-pdf-viewer .dropdownToolbarButton:hover {
+    border-color: #cbd5e1 !important;
+    background: #eef2f5 !important;
+  }
+
+  ngx-extended-pdf-viewer .toolbarButton.toggled,
+  ngx-extended-pdf-viewer .toolbarButton[ aria-pressed="true" ] {
+    color: #0f8b8d !important;
+    background: #e6f4f3 !important;
+  }
+
+  ngx-extended-pdf-viewer input,
+  ngx-extended-pdf-viewer select {
+    min-height: 28px !important;
+    border: 1px solid #bfc5cc !important;
+    border-radius: 2px !important;
+    background: #fff !important;
+    color: #374151 !important;
+    box-shadow: none !important;
+  }
+
+  ngx-extended-pdf-viewer #viewerContainer {
+    top: 46px !important;
+    background: #f1f3f5 !important;
+  }
+
+  ngx-extended-pdf-viewer .page {
+    margin: 12px auto !important;
+    border: 1px solid #d2d6dc !important;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, .18) !important;
+  }
+}
+
+
+/* Chrome PDF-viewer inspired presentation */
+.file-viewer-container {
+  .viewer-content { background: #202124 !important; padding: 0 !important; }
+
+  .pdf-search-toolbar {
+    min-height: 44px;
+    padding: 6px 12px;
+    background: #292a2d !important;
+    border-bottom: 1px solid #17181a !important;
+  }
+
+  .pdf-search-toolbar input[type="search"] {
+    max-width: 520px;
+    height: 32px;
+    color: #f1f3f4 !important;
+    background: #3c4043 !important;
+    border: 1px solid #5f6368 !important;
+    border-radius: 4px !important;
+  }
+  .pdf-search-toolbar input[type="search"]::placeholder { color: #bdc1c6; }
+  .pdf-search-toolbar input[type="search"]:focus {
+    border-color: #8ab4f8 !important;
+    box-shadow: 0 0 0 1px #8ab4f8 !important;
+  }
+  .pdf-search-toolbar > button:not(.pdf-tool-btn) {
+    height: 32px;
+    color: #202124;
+    background: #8ab4f8;
+    border-radius: 4px;
+  }
+  .pdf-tool-btn {
+    height: 32px;
+    color: #e8eaed;
+    background: #3c4043;
+    border-color: #5f6368;
+    border-radius: 4px;
+  }
+  .pdf-tool-btn:hover {
+    color: #fff;
+    background: #4b5054;
+    border-color: #80868b;
+  }
+
+  ngx-extended-pdf-viewer {
+    /* PDF.js toolbar glyphs use this token for their SVG mask icons. */
+    --icon-color: #e8eaed;
+    --toolbar-icon-bg-color: #e8eaed;
+    --toolbar-icon-hover-bg-color: #ffffff;
+    --toolbar-bg-color: #323639;
+    --toolbar-border-color: #202124;
+    --button-hover-color: #454a4e;
+    --button-active-color: #5f6368;
+    --field-bg-color: #202124;
+    --field-color: #f1f3f4;
+    --field-border-color: #5f6368;
+    --dropdown-btn-bg-color: #323639;
+    --doorhanger-bg-color: #292a2d;
+    --doorhanger-border-color: #5f6368;
+    --main-color: #f1f3f4;
+    --body-bg-color: #202124;
+  }
+
+  ngx-extended-pdf-viewer #outerContainer,
+  ngx-extended-pdf-viewer #mainContainer,
+  ngx-extended-pdf-viewer #viewerContainer {
+    background: #202124 !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarContainer {
+    height: 48px !important;
+    background: #323639 !important;
+    border-bottom: 1px solid #1b1c1d !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,.35) !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarViewer {
+    height: 47px !important;
+    background: #323639 !important;
+  }
+
+  /* Keep enabled PDF toolbar actions clearly visible on the dark Chrome-style bar.
+     Disabled actions remain visibly muted, rather than making every icon look inactive. */
+  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled),
+  ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled) {
+    opacity: 1 !important;
+    color: #f1f3f4 !important;
+    filter: none !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:disabled,
+  ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:disabled {
+    opacity: .38 !important;
+    cursor: not-allowed !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled)::before,
+  ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled)::before {
+    opacity: 1 !important;
+  }
+
+  ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled):hover,
+  ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled):hover {
+    background-color: #4b5054 !important;
+  }
+
+  ngx-extended-pdf-viewer .toolbarButton,
+  ngx-extended-pdf-viewer .dropdownToolbarButton {
+    color: #f1f3f4 !important;
+    border-color: transparent !important;
+    background-color: transparent !important;
+  }
+
+  ngx-extended-pdf-viewer .toolbarButton:hover,
+  ngx-extended-pdf-viewer .dropdownToolbarButton:hover {
+    background: #454a4e !important;
+    border-color: #5f6368 !important;
+  }
+
+  ngx-extended-pdf-viewer .toolbarButton.toggled {
+    background: #5f6368 !important;
+  }
+
+  ngx-extended-pdf-viewer .toolbarButton::before {
+    filter: invert(1) brightness(1.8);
+  }
+
+  ngx-extended-pdf-viewer input,
+  ngx-extended-pdf-viewer select {
+    color: #f1f3f4 !important;
+    background: #202124 !important;
+    border: 1px solid #5f6368 !important;
+    border-radius: 2px !important;
+  }
+
+  ngx-extended-pdf-viewer #viewerContainer {
+    top: 48px !important;
+    scrollbar-color: #5f6368 #202124;
+  }
+
+  ngx-extended-pdf-viewer .page {
+    margin: 12px auto 18px !important;
+    border: 0 !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,.55) !important;
+  }
+}
+
+/* Final visual polish: balanced DocFlexly header + Chrome-inspired PDF workspace. */
+.file-viewer-container {
+  background: #f8fafc;
+  > .toolbar {
+    min-height: 60px; padding: 10px 20px;
+    background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+  }
+  .breadcrumb { font-size: 13px; color: #64748b; }
+  .actions { gap: 8px; }
+  .actions button.p-button {
+    min-height: 38px; padding: 0 14px !important; border-radius: 8px !important;
+    font-size: 12px !important; letter-spacing: .01em;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+  }
+  .actions button.p-button:focus-visible {
+    outline: 3px solid rgba(13, 148, 136, .24); outline-offset: 2px;
+  }
+  .voice-search-panel {
+    min-height: 54px; padding: 9px 20px;
+    background: #ecfdf9; border-bottom: 1px solid #ccefe7;
+  }
+  .viewer-content { background: #e5e9ef !important; }
+  .pdf-search-toolbar {
+    min-height: 48px; padding: 7px 14px; gap: 9px;
+    background: #292d32 !important; border-bottom: 1px solid #171a1e !important;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, .16);
+  }
+  .pdf-search-toolbar input[type="search"] {
+    height: 34px; max-width: 560px; padding: 0 12px;
+    border: 1px solid #59616a !important; border-radius: 6px !important;
+    background: #3a4047 !important; color: #f8fafc !important; font-size: 13px;
+  }
+  .pdf-search-toolbar input[type="search"]::placeholder { color: #c1c8d0; }
+  .pdf-search-toolbar input[type="search"]:focus {
+    border-color: #7dd3c7 !important; box-shadow: 0 0 0 2px rgba(45, 212, 191, .16) !important;
+  }
+  .pdf-search-toolbar > button:not(.pdf-tool-btn) {
+    height: 34px; min-width: 48px; border: 1px solid #0f8b8d; border-radius: 6px;
+    background: #0f8b8d; color: #fff; font-size: 12px; font-weight: 650;
+  }
+  .pdf-search-toolbar > button:not(.pdf-tool-btn):hover { background: #0f766e; border-color: #0f766e; }
+  .pdf-tool-btn {
+    height: 34px; padding: 0 11px; border: 1px solid #555e68; border-radius: 6px;
+    background: #363c43; color: #edf2f7; font-size: 12px;
+  }
+  .pdf-tool-btn:hover { border-color: #8a969f; background: #454d56; color: #fff; }
+  ngx-extended-pdf-viewer #outerContainer,
+  ngx-extended-pdf-viewer #mainContainer,
+  ngx-extended-pdf-viewer #viewerContainer { background: #e5e9ef !important; }
+  ngx-extended-pdf-viewer #toolbarContainer {
+    background: #30353b !important; border-bottom: 1px solid #20252a !important;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, .14) !important;
+  }
+  ngx-extended-pdf-viewer #toolbarViewer { background: transparent !important; }
+  ngx-extended-pdf-viewer #toolbarViewerLeft,
+  ngx-extended-pdf-viewer #toolbarViewerMiddle,
+  ngx-extended-pdf-viewer #toolbarViewerRight { align-items: center; }
+  ngx-extended-pdf-viewer .toolbarButton,
+  ngx-extended-pdf-viewer .dropdownToolbarButton { border-radius: 6px !important; color: #e8edf2 !important; }
+  ngx-extended-pdf-viewer .toolbarButton:hover:not(:disabled),
+  ngx-extended-pdf-viewer .dropdownToolbarButton:hover:not(:disabled) { background: #48515a !important; }
+  ngx-extended-pdf-viewer #toolbarContainer input,
+  ngx-extended-pdf-viewer #toolbarContainer select {
+    min-height: 28px !important; border: 1px solid #66717c !important;
+    border-radius: 4px !important; background: #20262c !important; color: #f8fafc !important;
+  }
+  ngx-extended-pdf-viewer #viewerContainer { padding: 8px 0 20px; }
+  ngx-extended-pdf-viewer .page {
+    margin: 14px auto !important; border: 1px solid #d1d8e0 !important;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .18) !important;
+  }
+}
+@media (max-width: 900px) {
+  .file-viewer-container > .toolbar { padding: 10px 14px; }
+  .file-viewer-container .actions button.p-button { min-height: 36px; }
+  .file-viewer-container .pdf-search-toolbar input[type="search"] { max-width: none; }
+}
+@media (max-width: 560px) {
+  .file-viewer-container .pdf-search-toolbar { gap: 6px; }
+  .file-viewer-container .pdf-tool-btn { padding: 0 8px; }
+}
+
+
+/* PDF.js toolbar icon contrast: its glyphs are mask images, so color the mask
+   itself rather than relying on text color or an invert filter. */
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer {
+  --toolbar-icon-bg-color: #f1f5f9 !important;
+  --toolbar-icon-hover-bg-color: #ffffff !important;
+  --toolbar-icon-active-bg-color: #ffffff !important;
+}
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton::before,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton::before {
+  background-color: #f1f5f9 !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled):not([disabled]):hover::before,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled):not([disabled]):hover::before {
+  background-color: #ffffff !important;
+}
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:disabled::before,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton[disabled]::before,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:disabled::before,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton[disabled]::before {
+  background-color: #aeb8c2 !important;
+  opacity: .48 !important;
+}
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer #pageNumber,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarLabel,
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer #numPages {
+  color: #f1f5f9 !important;
+  opacity: 1 !important;
+}
+.file-viewer-container ngx-extended-pdf-viewer #toolbarContainer #pageNumber {
+  background: #20262c !important;
+  border: 1px solid #77818b !important;
+  border-radius: 4px !important;
+}
+
+
+/* Integrate Find into the PDF.js toolbar row to reclaim vertical document space. */
+.file-viewer-container .viewer-content > div:has(> ngx-extended-pdf-viewer) {
+  position: relative;
+}
+.file-viewer-container .pdf-search-toolbar-inline {
+  position: absolute !important;
+  z-index: 8;
+  top: 0;
+  left: 220px;
+  width: min(440px, calc(100% - 760px));
+  height: 48px;
+  min-height: 48px;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  background: #323639 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.file-viewer-container .pdf-search-toolbar-inline input[type="search"] {
+  flex: 1 1 180px;
+  min-width: 100px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #66717c !important;
+  border-radius: 5px !important;
+  background: #20262c !important;
+  color: #f8fafc !important;
+  font-size: 12px;
+}
+.file-viewer-container .pdf-search-toolbar-inline input[type="search"]::placeholder { color: #c1c8d0; }
+.file-viewer-container .pdf-search-toolbar-inline > button:not(.pdf-tool-btn) {
+  height: 32px;
+  min-width: 42px;
+  padding: 0 10px;
+  border: 1px solid #0f8b8d;
+  border-radius: 5px;
+  background: #0f8b8d;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+}
+.file-viewer-container .pdf-search-toolbar-inline .pdf-tool-btn {
+  height: 32px;
+  min-width: 34px;
+  padding: 0 8px;
+  border: 1px solid #59616a;
+  border-radius: 5px;
+  background: #3a4047;
+  color: #f1f5f9;
+  font-size: 11px;
+}
+.file-viewer-container .pdf-search-toolbar-inline .pdf-tool-btn span { display: none; }
+@media (max-width: 1100px) {
+  .file-viewer-container .pdf-search-toolbar-inline {
+    left: 205px;
+    width: min(390px, calc(100% - 650px));
+  }
+}
+@media (max-width: 760px) {
+  .file-viewer-container .pdf-search-toolbar-inline {
+    left: 185px;
+    width: calc(100% - 510px);
+  }
+  .file-viewer-container .pdf-search-toolbar-inline .pdf-tool-btn { display: none; }
+}
+@media (max-width: 560px) {
+  .file-viewer-container .pdf-search-toolbar-inline {
+    left: 150px;
+    width: calc(100% - 370px);
+    padding: 0 3px !important;
+  }
+  .file-viewer-container .pdf-search-toolbar-inline input[type="search"] { min-width: 60px; }
+  .file-viewer-container .pdf-search-toolbar-inline > button:not(.pdf-tool-btn) { min-width: 34px; padding: 0 5px; }
+}
+
+
+/* PDF.js annotation editor toolbar uses separate parameter bars from #toolbarContainer.
+   Keep its editor icons white against the dark viewer toolbar as well. */
+.file-viewer-container ngx-extended-pdf-viewer {
+  #editorModeButtons .toolbarButton,
+  .editorParamsToolbar .toolbarButton,
+  .editorFreeTextParamsToolbar .toolbarButton,
+  .editorInkParamsToolbar .toolbarButton,
+  .editorHighlightParamsToolbar .toolbarButton,
+  .editorStampParamsToolbar .toolbarButton,
+  .editorSignatureParamsToolbar .toolbarButton {
+    color: #f1f5f9 !important;
+    opacity: 1 !important;
+  }
+
+  #editorModeButtons .toolbarButton::before,
+  .editorParamsToolbar .toolbarButton::before,
+  .editorFreeTextParamsToolbar .toolbarButton::before,
+  .editorInkParamsToolbar .toolbarButton::before,
+  .editorHighlightParamsToolbar .toolbarButton::before,
+  .editorStampParamsToolbar .toolbarButton::before,
+  .editorSignatureParamsToolbar .toolbarButton::before {
+    background-color: #f1f5f9 !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+
+  #editorModeButtons .toolbarButton:hover::before,
+  .editorParamsToolbar .toolbarButton:hover::before,
+  .editorFreeTextParamsToolbar .toolbarButton:hover::before,
+  .editorInkParamsToolbar .toolbarButton:hover::before,
+  .editorHighlightParamsToolbar .toolbarButton:hover::before,
+  .editorStampParamsToolbar .toolbarButton:hover::before,
+  .editorSignatureParamsToolbar .toolbarButton:hover::before {
+    background-color: #ffffff !important;
+  }
+}
+
+
+/* Reach the PDF.js annotation editor controls inside ngx-extended-pdf-viewer's
+   internal DOM. The editor toolbar is separate from the main PDF toolbar. */
+:host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer {
+  #editorModeButtons button,
+  #editorModeButtons .toolbarButton,
+  .editorParamsToolbar button,
+  .editorParamsToolbar .toolbarButton,
+  .editorFreeTextParamsToolbar button,
+  .editorFreeTextParamsToolbar .toolbarButton,
+  .editorInkParamsToolbar button,
+  .editorInkParamsToolbar .toolbarButton,
+  .editorHighlightParamsToolbar button,
+  .editorHighlightParamsToolbar .toolbarButton,
+  .editorStampParamsToolbar button,
+  .editorStampParamsToolbar .toolbarButton,
+  .editorSignatureParamsToolbar button,
+  .editorSignatureParamsToolbar .toolbarButton {
+    color: #ffffff !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  #editorModeButtons button::before,
+  #editorModeButtons .toolbarButton::before,
+  .editorParamsToolbar button::before,
+  .editorParamsToolbar .toolbarButton::before,
+  .editorFreeTextParamsToolbar button::before,
+  .editorFreeTextParamsToolbar .toolbarButton::before,
+  .editorInkParamsToolbar button::before,
+  .editorInkParamsToolbar .toolbarButton::before,
+  .editorHighlightParamsToolbar button::before,
+  .editorHighlightParamsToolbar .toolbarButton::before,
+  .editorStampParamsToolbar button::before,
+  .editorStampParamsToolbar .toolbarButton::before,
+  .editorSignatureParamsToolbar button::before,
+  .editorSignatureParamsToolbar .toolbarButton::before {
+    background-color: #ffffff !important;
+    filter: brightness(0) invert(1) !important;
+    opacity: 1 !important;
+  }
+
+  #editorModeButtons button:disabled,
+  #editorModeButtons .toolbarButton:disabled,
+  .editorParamsToolbar button:disabled,
+  .editorParamsToolbar .toolbarButton:disabled {
+    opacity: .55 !important;
+  }
+}
+
+
+/* Excel viewer: match the dark PDF.js toolbar and clean document canvas. */
+.file-viewer-container .excel-workspace {
+  background: #e5e9ef !important;
+  color: #1f2937;
+}
+.file-viewer-container .excel-toolbar {
+  min-height: 48px;
+  flex: 0 0 auto;
+  gap: 9px;
+  background: #30353b !important;
+  border-bottom: 1px solid #20252a;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, .14);
+}
+.file-viewer-container .excel-toolbar-label {
+  color: #e8edf2 !important;
+}
+.file-viewer-container .excel-worksheet-select,
+.file-viewer-container .excel-search-input {
+  min-height: 34px;
+  border: 1px solid #66717c !important;
+  border-radius: 5px !important;
+  background: #20262c !important;
+  color: #f8fafc !important;
+  outline: none;
+}
+.file-viewer-container .excel-worksheet-select option {
+  background: #20262c;
+  color: #f8fafc;
+}
+.file-viewer-container .excel-search-input::placeholder { color: #c1c8d0; }
+.file-viewer-container .excel-search-input:focus,
+.file-viewer-container .excel-worksheet-select:focus {
+  border-color: #7dd3c7 !important;
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, .16);
+}
+.file-viewer-container .excel-find-button {
+  min-height: 34px;
+  border: 1px solid #0f8b8d;
+  border-radius: 6px;
+  background: #0f8b8d;
+  color: #fff;
+}
+.file-viewer-container .excel-find-button:hover { background: #0f766e; }
+.file-viewer-container .excel-nav-button {
+  min-height: 34px;
+  min-width: 34px;
+  border: 1px solid #59616a;
+  border-radius: 6px;
+  background: #3a4047;
+  color: #f1f5f9;
+}
+.file-viewer-container .excel-nav-button:hover:not(:disabled) {
+  background: #48515a;
+  border-color: #8a969f;
+}
+.file-viewer-container .excel-nav-button:disabled { opacity: .4; cursor: not-allowed; }
+.file-viewer-container .excel-match-count { color: #e8edf2; }
+.file-viewer-container .excel-workspace > .min-h-0.flex-1 {
+  background: #e5e9ef;
+  padding: 10px 12px 14px;
+  scrollbar-color: #7b8794 #d5dce4;
+}
+.file-viewer-container .excel-readonly-grid {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  color: #1f2937;
+  font-size: 12px;
+}
+.file-viewer-container .excel-readonly-grid th,
+.file-viewer-container .excel-readonly-grid td {
+  border-right: 1px solid #d7dee7;
+  border-bottom: 1px solid #d7dee7;
+  padding: 7px 9px;
+  min-width: 6rem;
+  max-width: 28rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.file-viewer-container .excel-readonly-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 26px;
+  padding: 4px 8px;
+  background: #30353b !important;
+  color: #f1f5f9 !important;
+  border-color: #48515a;
+  font-weight: 600;
+  text-align: center;
+}
+.file-viewer-container .excel-readonly-grid .row-number,
+.file-viewer-container .excel-readonly-grid .row-number-heading {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 2.5rem;
+  max-width: 2.5rem;
+  background: #eef1f5;
+  color: #64748b;
+  text-align: right;
+  font-weight: 600;
+}
+.file-viewer-container .excel-readonly-grid .row-number-heading {
+  z-index: 3;
+  background: #30353b !important;
+  color: #f1f5f9 !important;
+}
+.file-viewer-container .excel-readonly-grid .excel-search-match { background: #fef3c7 !important; }
+.file-viewer-container .excel-readonly-grid .excel-search-current {
+  outline: 2px solid #0f8b8d;
+  outline-offset: -2px;
+  background: #ccfbf1 !important;
+}
+
+
+/* Syncfusion-inspired spreadsheet chrome and selection affordances. */
+.file-viewer-container .excel-formula-bar {
+  min-height: 39px;
+  flex: 0 0 auto;
+  background: #f8fafc;
+  border-bottom: 1px solid #cbd5e1;
+  color: #334155;
+  font-size: 12px;
+}
+.file-viewer-container .excel-cell-reference {
+  min-width: 66px;
+  padding: 5px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  background: #fff;
+  color: #334155;
+  font-weight: 600;
+  text-align: center;
+}
+.file-viewer-container .excel-formula-divider {
+  width: 1px;
+  height: 22px;
+  background: #cbd5e1;
+}
+.file-viewer-container .excel-formula-symbol {
+  padding: 0 5px;
+  color: #64748b;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 700;
+}
+.file-viewer-container .excel-formula-value {
+  min-height: 26px;
+  padding: 5px 8px;
+  border: 1px solid #d7dee7;
+  border-radius: 3px;
+  background: #fff;
+  color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.file-viewer-container .excel-grid-scroll {
+  background: #fff;
+  scrollbar-color: #9aa6b2 #e8edf2;
+}
+.file-viewer-container .excel-readonly-grid {
+  table-layout: fixed;
+  border-top: 1px solid #cbd5e1;
+  border-left: 1px solid #cbd5e1;
+}
+.file-viewer-container .excel-readonly-grid th,
+.file-viewer-container .excel-readonly-grid td {
+  height: 28px;
+  min-width: 105px;
+  max-width: 360px;
+  padding: 4px 8px;
+  border-right: 1px solid #d8dee6;
+  border-bottom: 1px solid #d8dee6;
+  line-height: 1.35;
+}
+.file-viewer-container .excel-readonly-grid thead th {
+  height: 26px;
+  background: #e9edf2 !important;
+  color: #475569 !important;
+  border-color: #cbd5e1;
+  font-weight: 600;
+}
+.file-viewer-container .excel-readonly-grid .row-number-heading,
+.file-viewer-container .excel-readonly-grid .row-number {
+  width: 42px;
+  min-width: 42px;
+  max-width: 42px;
+  background: #e9edf2 !important;
+  color: #64748b !important;
+  border-color: #cbd5e1;
+  font-weight: 500;
+}
+.file-viewer-container .excel-readonly-grid .row-number-heading {
+  position: sticky;
+  top: 0;
+}
+.file-viewer-container .excel-readonly-grid td {
+  cursor: cell;
+  background: #fff;
+}
+.file-viewer-container .excel-readonly-grid td:hover {
+  background: #f1f7fb;
+}
+.file-viewer-container .excel-readonly-grid td.excel-active-cell {
+  position: relative;
+  outline: 2px solid #1683d8;
+  outline-offset: -2px;
+  z-index: 1;
+}
+.file-viewer-container .excel-readonly-grid td.excel-search-current {
+  background: #c7f0e5 !important;
+}
+.file-viewer-container .excel-readonly-grid td.excel-search-match {
+  background: #fff1b8 !important;
+}
+.file-viewer-container .excel-sheet-tabs {
+  min-height: 36px;
+  flex: 0 0 auto;
+  overflow-x: auto;
+  background: #eef2f6;
+  border-top: 1px solid #cbd5e1;
+}
+.file-viewer-container .excel-sheet-tab {
+  max-width: 220px;
+  padding: 7px 15px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 4px 4px 0 0;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 500;
+}
+.file-viewer-container .excel-sheet-tab:hover {
+  background: #fff;
+  color: #0f766e;
+}
+.file-viewer-container .excel-sheet-tab.active {
+  background: #fff;
+  border-color: #cbd5e1;
+  border-bottom-color: #0f8b8d;
+  color: #0f766e;
+  font-weight: 700;
+}
+@media (max-width: 700px) {
+  .file-viewer-container .excel-toolbar { gap: 6px; }
+  .file-viewer-container .excel-formula-bar { padding-left: 8px; padding-right: 8px; }
+  .file-viewer-container .excel-readonly-grid th,
+  .file-viewer-container .excel-readonly-grid td { min-width: 88px; }
+}
+
+
+/* Refined compact spreadsheet controls and formula bar. */
+.file-viewer-container .excel-toolbar {
+  min-height: 54px;
+  padding: 8px 16px;
+  gap: 14px;
+  background: linear-gradient(180deg, #343a40 0%, #2d3339 100%) !important;
+  border-bottom: 1px solid #20262c;
+}
+.file-viewer-container .excel-sheet-picker {
+  flex: 0 0 auto;
+}
+.file-viewer-container .excel-toolbar-label {
+  color: #dbe3eb !important;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.file-viewer-container .excel-worksheet-select {
+  width: clamp(150px, 16vw, 220px);
+  min-height: 36px;
+  padding-right: 30px;
+  border: 1px solid #65717d !important;
+  border-radius: 6px !important;
+  background-color: #20262c !important;
+  color: #f8fafc !important;
+  font-weight: 600;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.18);
+}
+.file-viewer-container .excel-search-group {
+  flex: 0 1 560px;
+}
+.file-viewer-container .excel-search-field {
+  flex: 1 1 250px;
+  min-width: 160px;
+  position: relative;
+}
+.file-viewer-container .excel-search-icon {
+  position: absolute;
+  left: 11px;
+  z-index: 1;
+  color: #9eabb8;
+  font-size: 12px;
+  pointer-events: none;
+}
+.file-viewer-container .excel-search-input {
+  width: 100%;
+  min-height: 36px;
+  padding-left: 32px !important;
+  border: 1px solid #65717d !important;
+  border-radius: 6px !important;
+  background: #20262c !important;
+  color: #f8fafc !important;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.18);
+}
+.file-viewer-container .excel-search-input::placeholder { color: #aeb8c2; }
+.file-viewer-container .excel-find-button {
+  min-height: 36px;
+  padding: 0 17px;
+  border: 1px solid #14a3a0;
+  border-radius: 6px;
+  background: #0f8b8d;
+  box-shadow: 0 1px 2px rgba(0,0,0,.16);
+}
+.file-viewer-container .excel-find-button:hover {
+  background: #0d7779;
+  border-color: #31b7b1;
+}
+.file-viewer-container .excel-nav-button {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 6px;
+  font-size: 17px;
+  line-height: 1;
+}
+.file-viewer-container .excel-match-count {
+  color: #dbe3eb;
+  padding: 0 3px;
+  font-variant-numeric: tabular-nums;
+}
+.file-viewer-container .excel-formula-bar {
+  min-height: 48px;
+  padding: 6px 16px;
+  gap: 12px;
+  background: #f7f9fb;
+  border-bottom: 1px solid #cbd5e1;
+  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+.file-viewer-container .excel-name-box-wrap {
+  display: flex;
+  flex: 0 0 94px;
+  flex-direction: column;
+  gap: 2px;
+}
+.file-viewer-container .excel-formula-caption {
+  padding-left: 2px;
+  color: #7b8794;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.file-viewer-container .excel-cell-reference {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 27px;
+  padding: 3px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #fff;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 1px rgba(15,23,42,.04);
+}
+.file-viewer-container .excel-formula-divider {
+  width: 1px;
+  height: 30px;
+  flex: 0 0 1px;
+  background: #d7dee7;
+}
+.file-viewer-container .excel-formula-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 29px;
+  flex: 0 0 32px;
+  padding: 0;
+  border: 1px solid #d5dde6;
+  border-radius: 4px;
+  background: #edf2f6;
+  color: #536273;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 700;
+}
+.file-viewer-container .excel-formula-value {
+  display: flex;
+  align-items: center;
+  min-height: 31px;
+  padding: 5px 11px;
+  border: 1px solid #d5dde6;
+  border-radius: 4px;
+  background: #fff;
+  color: #253343;
+  font-size: 12px;
+  line-height: 1.4;
+  box-shadow: inset 0 1px 1px rgba(15,23,42,.035);
+}
+@media (max-width: 760px) {
+  .file-viewer-container .excel-toolbar {
+    align-items: stretch;
+    gap: 8px;
+  }
+  .file-viewer-container .excel-sheet-picker {
+    width: 100%;
+  }
+  .file-viewer-container .excel-worksheet-select {
+    flex: 1;
+    width: auto;
+    max-width: none;
+  }
+  .file-viewer-container .excel-search-group {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .file-viewer-container .excel-formula-bar {
+    gap: 7px;
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+  .file-viewer-container .excel-name-box-wrap {
+    flex-basis: 72px;
+  }
+}
+
+
+/* Open-source XLSX editor fills the document workspace and respects readonly previews. */
+/* The viewer itself must be a flex column; otherwise the Excel child's flex:1
+   has no height-constrained flex parent and the library's internal frame
+   measures zero height. */
+.file-viewer-container .viewer-content:has(> .excel-editor-host) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.file-viewer-container .excel-editor-host {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #f3f6f9;
+}
+
+.file-viewer-container .excel-editor-host app-spreadsheet-editor-host {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.file-viewer-container .excel-sheet-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 2px;
+  min-height: 38px;
+  padding: 0 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-top: 1px solid #d5dce4;
+  background: #eef2f6;
+}
+
+.file-viewer-container .excel-sheet-tab {
+  flex: 0 0 auto;
+  max-width: 220px;
+  padding: 8px 16px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 5px 5px 0 0;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-viewer-container .excel-sheet-tab:hover {
+  background: #e2e8f0;
+  color: #0f766e;
+}
+
+.file-viewer-container .excel-sheet-tab.active {
+  border-color: #d5dce4;
+  border-bottom-color: #0d9488;
+  background: #fff;
+  color: #0f766e;
+}
+
+.file-viewer-container .excel-preservation-warning {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px;
+  border-top: 1px solid #f1d18a;
+  background: #fff8e7;
+  color: #7c4a03;
+  font-size: 12px;
+}
+
+
+
+.pdf-annotation-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow: auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.pdf-annotation-search-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pdf-annotation-search-hint {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.pdf-annotation-search-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #fff;
+  color: #334155;
+  text-align: left;
+  font-size: 12px;
+}
+
+.pdf-annotation-search-result:hover {
+  border-color: #99f6e4;
+  background: #f0fdfa;
+}
+
+.pdf-annotation-search-page {
+  flex: 0 0 auto;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.pdf-annotation-search-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdf-annotation-search-tag {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #ccfbf1;
+  color: #115e59;
+  font-size: 10px;
+  font-weight: 600;
 }

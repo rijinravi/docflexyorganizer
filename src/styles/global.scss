@@ -15,8 +15,6 @@
 @import "../../node_modules/@syncfusion/ej2-dropdowns/styles/material.css";
 @import "../../node_modules/@syncfusion/ej2-navigations/styles/material.css";
 @import "../../node_modules/@syncfusion/ej2-splitbuttons/styles/material.css";
-@import "../../node_modules/@syncfusion/ej2-angular-pdfviewer/styles/material.css";
-@import "../../node_modules/@syncfusion/ej2-angular-spreadsheet/styles/material.css";
 
 // ── Base Resets ───────────────────────────────────────────────────────────
 *, *::before, *::after {
@@ -728,3 +726,180 @@ button {
   }
 }
 
+/* PDF.js toolbar and workspace overrides (global because PDF.js renders inside a child component). */
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer {
+  --toolbar-icon-bg-color: #f1f3f4 !important;
+  --icon-color: #f1f3f4 !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled),
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .dropdownToolbarButton:not(:disabled),
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton,
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons button,
+html body .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar .toolbarButton,
+html body .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar button {
+  opacity: 1 !important;
+  filter: none !important;
+  color: #f1f3f4 !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton:not(:disabled)::before,
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton::before,
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons button::before,
+html body .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar .toolbarButton::before,
+html body .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar button::before {
+  opacity: 1 !important;
+  filter: brightness(0) invert(1) !important;
+  background: #f1f3f4 !important;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton:hover,
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons button:hover {
+  background-color: #454a4e !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton[aria-pressed="true"],
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton.toggled {
+  background-color: #0f766e !important;
+  border-color: #5eead4 !important;
+}
+
+
+
+/* This is a global stylesheet: do not use Angular's :host/::ng-deep here.
+   PDF.js paints the grey gutters on the viewer containers and viewer surface. */
+html body .file-viewer-container ngx-extended-pdf-viewer #outerContainer,
+html body .file-viewer-container ngx-extended-pdf-viewer #mainContainer,
+html body .file-viewer-container ngx-extended-pdf-viewer #viewerContainer,
+html body .file-viewer-container ngx-extended-pdf-viewer .pdfViewer,
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeContainer,
+html body .file-viewer-container ngx-extended-pdf-viewer #sidebarContainer {
+  background: #292d33 !important;
+  --body-bg-color: #292d33;
+  --viewer-container-bg-color: #292d33;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer .page {
+  background: #ffffff !important;
+}
+
+
+/* PDF.js toolbar icons are inline SVGs whose paths use fill="currentColor".
+   Set the color on the actual toolbar button and its SVG descendants. */
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton svg,
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton,
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton svg,
+html body .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar .toolbarButton,
+html body .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar .toolbarButton svg {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer .toolbarButton svg path,
+html body .file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton svg path,
+html body .file-viewer-container ngx-extended-pdf-viewer .editorParamsToolbar .toolbarButton svg path {
+  fill: currentColor !important;
+}
+
+/* Final PDF workspace polish: keep the existing DocFlexly header/actions,
+   while presenting the PDF controls as one continuous Chrome-style toolbar. */
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewer,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewerLeft,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewerMiddle,
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewerRight {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer {
+  background: #323639 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #viewerContainer {
+  padding-top: 0 !important;
+  scroll-padding-top: 0 !important;
+  background: #292d33 !important;
+}
+
+html body .file-viewer-container .pdf-search-toolbar-inline {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: #323639 !important;
+}
+
+/* Remove PDF.js default top margin above the first page. The highlighted
+   strip is the viewer canvas showing through that page margin. Keep spacing
+   after each page so multi-page documents remain visually separated. */
+html body .file-viewer-container ngx-extended-pdf-viewer .pdfViewer .page {
+  margin: 0 auto 10px !important;
+}
+
+
+/* Safe PDF toolbar background only. Avoid changing PDF.js toolbar layout,
+   visibility, editor-mode controls, or annotation editor state. */
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer {
+  background-color: #323639 !important;
+  border-bottom-color: #454a4e !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewer {
+  background-color: transparent !important;
+}
+
+
+/* Compact PDF.js page counter: dark page-number box with a light total count.
+   Keep this scoped to the page navigation controls; do not alter toolbar layout. */
+html body .file-viewer-container ngx-extended-pdf-viewer #pageNumber {
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 28px !important;
+  margin: 0 4px !important;
+  padding: 0 3px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: #1f1f1f !important;
+  color: #ffffff !important;
+  text-align: center !important;
+  font-size: 14px !important;
+  line-height: 28px !important;
+  box-shadow: none !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #numPages {
+  color: #ffffff !important;
+  font-size: 14px !important;
+  line-height: 28px !important;
+  opacity: 1 !important;
+}
+
+html body .file-viewer-container ngx-extended-pdf-viewer #toolbarViewer .toolbarLabel {
+  color: #ffffff !important;
+}
+
+
+/* Remove the thin underline/shadow below the custom PDF search row only. */
+html body .file-viewer-container .pdf-search-toolbar-inline {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+
+html body .file-viewer-container .pdf-search-toolbar-inline::before,
+html body .file-viewer-container .pdf-search-toolbar-inline::after {
+  content: none !important;
+  display: none !important;
+}
+
+html body .file-viewer-container .pdf-search-toolbar-inline input[type="search"] {
+  box-shadow: none !important;
+  outline: 0 !important;
+  border-bottom-color: #6b7280 !important;
+}
