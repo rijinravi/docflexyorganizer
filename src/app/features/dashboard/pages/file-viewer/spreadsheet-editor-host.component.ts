@@ -92,6 +92,10 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
         // DocFlexly opens workbooks on the first worksheet consistently,
         // rather than inheriting an accidental last-sheet selection.
         this.binding?.setActiveSheet(0);
+        // The editor can initially focus the workbook's detected used range,
+        // which paints a large blue selection on first render. Start with a
+        // normal single-cell selection instead.
+        this.binding?.select('A1');
       }).catch(error => {
         this.workbookError.emit(
           error instanceof Error ? error : new Error(String(error))
