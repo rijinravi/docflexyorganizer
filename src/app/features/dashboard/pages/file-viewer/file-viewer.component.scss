@@ -1208,3 +1208,74 @@
   color: #7c4a03;
   font-size: 12px;
 }
+
+
+/* Annotation matches are presented beneath the existing PDF Find controls. */
+.pdf-annotation-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow: auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.pdf-annotation-search-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pdf-annotation-search-hint {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.pdf-annotation-search-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #fff;
+  color: #334155;
+  text-align: left;
+  font-size: 12px;
+}
+
+.pdf-annotation-search-result:hover {
+  border-color: #99f6e4;
+  background: #f0fdfa;
+}
+
+.pdf-annotation-search-page {
+  flex: 0 0 auto;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.pdf-annotation-search-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdf-annotation-search-tag {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #ccfbf1;
+  color: #115e59;
+  font-size: 10px;
+  font-weight: 600;
+}
