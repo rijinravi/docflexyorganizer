@@ -1307,3 +1307,31 @@
     background: #0f766e !important;
     border-color: #5eead4 !important;
   }
+
+
+/* PDF.js annotation-editor buttons should look available before interaction.
+   These controls use masked pseudo-elements, so set the mask fill explicitly. */
+.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton,
+.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons button {
+  opacity: 1 !important;
+  filter: none !important;
+  color: #f1f3f4 !important;
+  background-color: transparent !important;
+}
+
+.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton::before,
+.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons button::before {
+  opacity: 1 !important;
+  background-color: #f1f3f4 !important;
+}
+
+.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton:hover,
+.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons button:hover {
+  background-color: #454a4e !important;
+}
+
+.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton[aria-pressed="true"],
+.file-viewer-container ngx-extended-pdf-viewer #editorModeButtons .toolbarButton.toggled {
+  background-color: #0f766e !important;
+  border-color: #5eead4 !important;
+}
