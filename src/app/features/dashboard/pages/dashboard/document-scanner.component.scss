@@ -684,3 +684,157 @@
   }
   .scanner-panel.mobile-camera-mode .camera-actions input { display:none !important; }
 }
+
+
+/* Final mobile review layout: compact page cards and permanently reachable PDF actions. */
+@media (max-width:760px) {
+  .scanner-panel:not(.mobile-camera-mode) {
+    display:flex !important;
+    flex-direction:column !important;
+    height:100dvh !important;
+    max-height:100dvh !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .scanner-header {
+    position:relative !important;
+    flex:0 0 auto !important;
+    padding:12px 14px !important;
+    min-height:0 !important;
+    background:#fff !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .scanner-header h2 {font-size:20px !important;}
+  .scanner-panel:not(.mobile-camera-mode) .scanner-header p {font-size:11px !important;line-height:1.35 !important;}
+  .scanner-panel:not(.mobile-camera-mode) .scanner-body {
+    display:block !important;
+    flex:1 1 0 !important;
+    min-height:0 !important;
+    height:auto !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    padding:10px 12px 14px !important;
+    box-sizing:border-box !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .scanner-camera {display:none !important;}
+  .scanner-panel:not(.mobile-camera-mode) .scanner-controls {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:7px !important;
+    min-height:0 !important;
+    margin:0 0 12px !important;
+    padding:9px !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .scanner-controls>span {
+    min-width:0 !important;
+    width:100% !important;
+    font-size:11px !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .filter-options {
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    width:100% !important;
+    gap:5px !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .filter-options button {
+    min-width:0 !important;
+    min-height:36px !important;
+    padding:5px 3px !important;
+    font-size:10px !important;
+    white-space:normal !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .pages-heading {
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:8px !important;
+    margin:10px 0 !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .pages-heading>div {
+    display:flex !important;
+    flex-direction:column !important;
+    gap:3px !important;
+    min-width:0 !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .pages-heading strong {font-size:14px !important;}
+  .scanner-panel:not(.mobile-camera-mode) .pages-heading span {font-size:10px !important;line-height:1.25 !important;}
+  .scanner-panel:not(.mobile-camera-mode) .add-page-button {
+    flex:0 0 auto !important;
+    min-height:36px !important;
+    padding:7px 9px !important;
+    font-size:10px !important;
+    white-space:nowrap !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .page-grid {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:8px !important;
+    width:100% !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .page-card {min-width:0 !important;}
+  .scanner-panel:not(.mobile-camera-mode) .page-thumb {
+    height:clamp(90px,22vw,125px) !important;
+    padding:5px !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .page-card-footer {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:5px !important;
+    padding:6px !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .page-card-footer strong {font-size:11px !important;}
+  .scanner-panel:not(.mobile-camera-mode) .page-card-footer>div {
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:4px !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .page-card-footer button {
+    width:100% !important;
+    height:28px !important;
+    min-width:0 !important;
+    font-size:13px !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .page-editor {margin:10px 0 !important;padding:9px !important;}
+  .scanner-panel:not(.mobile-camera-mode) .scanner-footer {
+    display:flex !important;
+    position:relative !important;
+    z-index:30 !important;
+    flex:0 0 auto !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:7px !important;
+    width:100% !important;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom)) !important;
+    border-top:1px solid #dbe3e8 !important;
+    background:#fff !important;
+    box-shadow:0 -5px 18px rgba(15,23,42,.08) !important;
+    box-sizing:border-box !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .scanner-footer>span {
+    display:block !important;
+    flex:none !important;
+    font-size:9px !important;
+    line-height:1.25 !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .scanner-footer>div {
+    display:grid !important;
+    grid-template-columns:1fr 1.25fr !important;
+    width:100% !important;
+    gap:8px !important;
+    margin:0 !important;
+  }
+  .scanner-panel:not(.mobile-camera-mode) .scanner-footer>div .scanner-button {
+    display:flex !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:42px !important;
+    padding:8px !important;
+    font-size:12px !important;
+  }
+}
+@media (max-width:380px) {
+  .scanner-panel:not(.mobile-camera-mode) .page-grid {grid-template-columns:1fr !important;}
+  .scanner-panel:not(.mobile-camera-mode) .pages-heading {align-items:flex-start !important;}
+}
