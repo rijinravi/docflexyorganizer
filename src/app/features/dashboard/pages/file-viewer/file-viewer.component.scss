@@ -1210,7 +1210,7 @@
 }
 
 
-/* Annotation matches are presented beneath the existing PDF Find controls. */
+
 .pdf-annotation-search-results {
   display: flex;
   flex-direction: column;
@@ -1281,9 +1281,7 @@
 }
 
 
-/* PDF.js renders its toolbar inside the ngx-extended-pdf-viewer component template.
-   Angular emulated encapsulation requires ::ng-deep for styles to reach those
-   internal elements; ordinary descendant selectors stop at the component host. */
+
 :host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #toolbarContainer {
   --toolbar-icon-bg-color: #f1f3f4 !important;
   --icon-color: #f1f3f4 !important;
@@ -1322,8 +1320,7 @@
 }
 
 
-/* Match the PDF page workspace to the dark PDF.js toolbar. Keep the PDF page
-   itself white; only the surrounding canvas and empty workspace become dark. */
+
 :host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #outerContainer,
 :host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #mainContainer,
 :host ::ng-deep .file-viewer-container ngx-extended-pdf-viewer #viewerContainer,
