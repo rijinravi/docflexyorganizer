@@ -31,6 +31,7 @@ export class DocumentScannerComponent implements OnDestroy {
   perspectiveCorners: ScanPoint[] = [];
   activeCornerIndex: number | null = null;
   isDetectingEdges = false;
+  isMobileCameraMode = false;
 
   get editingPage(): HTMLCanvasElement | null {
     return this.editingPageIndex === null ? null : (this.pages[this.editingPageIndex] ?? null);
@@ -46,6 +47,7 @@ export class DocumentScannerComponent implements OnDestroy {
   }
 
   async ngAfterViewInit(): Promise<void> {
+    this.isMobileCameraMode = window.matchMedia('(max-width: 760px)').matches;
     await this.startCamera();
   }
 
@@ -68,6 +70,7 @@ export class DocumentScannerComponent implements OnDestroy {
       if (video) {
         video.srcObject = this.stream;
         await video.play();
+        if (window.matchMedia('(max-width: 760px)').matches) this.isMobileCameraMode = true;
       }
     } catch (error: any) {
       this.cameraError = error?.name === 'NotAllowedError'
@@ -76,6 +79,13 @@ export class DocumentScannerComponent implements OnDestroy {
     } finally {
       this.isStartingCamera = false;
     }
+  }
+
+
+  async scanAnotherPage(): Promise<void> {
+    this.cameraError = '';
+    this.isMobileCameraMode = true;
+    await this.startCamera();
   }
 
   stopCamera(): void {
@@ -96,6 +106,10 @@ export class DocumentScannerComponent implements OnDestroy {
     context.drawImage(video, 0, 0, canvas.width, canvas.height);
     this.applyFilter(canvas);
     this.pages = [...this.pages, canvas];
+    if (window.matchMedia('(max-width: 760px)').matches) {
+      this.isMobileCameraMode = false;
+      this.stopCamera();
+    }
   }
 
   async addPhoto(event: Event): Promise<void> {
@@ -114,6 +128,10 @@ export class DocumentScannerComponent implements OnDestroy {
       this.pages = [...this.pages, canvas];
     }
     input.value = '';
+    if (window.matchMedia('(max-width: 760px)').matches && files.length) {
+      this.isMobileCameraMode = false;
+      this.stopCamera();
+    }
   }
 
   private loadImage(file: File): Promise<HTMLImageElement> {
