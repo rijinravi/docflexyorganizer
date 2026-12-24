@@ -165,6 +165,12 @@ export class DocumentScannerComponent implements OnDestroy {
     this.resetPerspectiveCorners();
   }
 
+  get perspectivePolygonPoints(): string {
+    return this.perspectiveCorners
+      .map(point => `${point.x * 100},${point.y * 100}`)
+      .join(' ');
+  }
+
   resetPerspectiveCorners(): void {
     this.perspectiveCorners = [
       { x: .05, y: .05 }, { x: .95, y: .05 },
