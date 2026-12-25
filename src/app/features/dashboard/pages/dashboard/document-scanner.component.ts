@@ -33,6 +33,16 @@ export class DocumentScannerComponent implements OnDestroy {
   isDetectingEdges = false;
   isMobileCameraMode = false;
   private editingOriginal: HTMLCanvasElement | null = null;
+  zoomScale = 1;
+  zoomTranslateX = 0;
+  zoomTranslateY = 0;
+  private cropPointers = new Map<number, { x: number; y: number }>();
+  private pinchStartDistance = 0;
+  private pinchStartScale = 1;
+  private panStart = { x: 0, y: 0 };
+  private panOrigin = { x: 0, y: 0 };
+  private isPanningCrop = false;
+  private activeCropHandle: number | null = null;
 
   get isMobileEditorMode(): boolean {
     return this.editingPageIndex !== null && window.matchMedia('(max-width: 760px)').matches;
@@ -176,12 +186,14 @@ export class DocumentScannerComponent implements OnDestroy {
     this.editorMode = 'crop';
     this.resetCropSelection();
     this.resetPerspectiveCorners();
+    this.resetCropZoom();
   }
 
   closePageEditor(): void {
     this.editingPageIndex = null;
     this.editingOriginal = null;
     this.resetCropSelection();
+    this.resetCropZoom();
     this.editorMode = 'crop';
     this.resetPerspectiveCorners();
   }
@@ -404,23 +416,101 @@ export class DocumentScannerComponent implements OnDestroy {
   }
 
   onCropPointerDown(event: PointerEvent): void {
+    if (this.editorMode !== 'crop') return;
+    event.preventDefault();
+    const stage = event.currentTarget as HTMLElement;
+    stage.setPointerCapture(event.pointerId);
+    this.cropPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (this.cropPointers.size === 2) {
+      this.isSelectingCrop = false;
+      this.isPanningCrop = false;
+      const points = [...this.cropPointers.values()];
+      this.pinchStartDistance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+      this.pinchStartScale = this.zoomScale;
+      return;
+    }
+
+    if (this.zoomScale > 1.01) {
+      this.isPanningCrop = true;
+      this.panStart = { x: event.clientX, y: event.clientY };
+      this.panOrigin = { x: this.zoomTranslateX, y: this.zoomTranslateY };
+      return;
+    }
     const point = this.getCropPoint(event);
     if (!point) return;
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     this.cropStart = point;
     this.cropEnd = point;
     this.isSelectingCrop = true;
   }
 
   onCropPointerMove(event: PointerEvent): void {
-    if (!this.isSelectingCrop) return;
-    this.cropEnd = this.getCropPoint(event);
+    if (this.cropPointers.has(event.pointerId)) {
+      this.cropPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    }
+    if (this.cropPointers.size >= 2) {
+      const points = [...this.cropPointers.values()];
+      const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+      if (this.pinchStartDistance > 0) {
+        this.zoomScale = Math.max(1, Math.min(4, this.pinchStartScale * distance / this.pinchStartDistance));
+      }
+      return;
+    }
+    if (this.isPanningCrop) {
+      this.zoomTranslateX = this.panOrigin.x + event.clientX - this.panStart.x;
+      this.zoomTranslateY = this.panOrigin.y + event.clientY - this.panStart.y;
+      return;
+    }
+    if (this.activeCropHandle !== null) {
+      const point = this.getCropPoint(event);
+      if (!point || !this.cropStart || !this.cropEnd) return;
+      const start = { ...this.cropStart }, end = { ...this.cropEnd };
+      const handle = this.activeCropHandle;
+      if (handle === 0 || handle === 3) start.x = point.x; else end.x = point.x;
+      if (handle === 0 || handle === 1) start.y = point.y; else end.y = point.y;
+      this.cropStart = start; this.cropEnd = end;
+      return;
+    }
+    if (this.isSelectingCrop) this.cropEnd = this.getCropPoint(event);
   }
 
   onCropPointerUp(event: PointerEvent): void {
-    if (!this.isSelectingCrop) return;
-    this.cropEnd = this.getCropPoint(event);
-    this.isSelectingCrop = false;
+    if (this.cropPointers.has(event.pointerId)) this.cropPointers.delete(event.pointerId);
+    if (this.cropPointers.size < 2) this.pinchStartDistance = 0;
+    this.isPanningCrop = false;
+    this.activeCropHandle = null;
+    if (this.isSelectingCrop && this.cropPointers.size === 0) {
+      this.cropEnd = this.getCropPoint(event);
+      this.isSelectingCrop = false;
+    }
+  }
+
+  beginCropHandle(index: number, event: PointerEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.activeCropHandle = index;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  }
+
+  resetCropZoom(): void {
+    this.zoomScale = 1;
+    this.zoomTranslateX = 0;
+    this.zoomTranslateY = 0;
+    this.cropPointers.clear();
+    this.pinchStartDistance = 0;
+    this.isPanningCrop = false;
+  }
+
+  zoomCropBy(amount: number): void {
+    this.zoomScale = Math.max(1, Math.min(4, this.zoomScale + amount));
+    if (this.zoomScale === 1) {
+      this.zoomTranslateX = 0;
+      this.zoomTranslateY = 0;
+    }
+  }
+
+  get cropContentTransform(): string {
+    return `translate(${this.zoomTranslateX}px, ${this.zoomTranslateY}px) scale(${this.zoomScale})`;
   }
 
   applyCrop(): void {
@@ -458,7 +548,9 @@ export class DocumentScannerComponent implements OnDestroy {
   }
 
   private getCropPoint(event: PointerEvent): { x: number; y: number } {
-    const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const stage = event.currentTarget as HTMLElement;
+    const image = stage.querySelector('img');
+    const bounds = (image ?? stage).getBoundingClientRect();
     return {
       x: Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)),
       y: Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height))
