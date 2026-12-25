@@ -431,7 +431,7 @@ export class DocumentScannerComponent implements OnDestroy {
       return;
     }
 
-    if (this.zoomScale > 1.01) {
+    if (this.zoomScale > 1.01 && this.cropStart && this.cropEnd) {
       this.isPanningCrop = true;
       this.panStart = { x: event.clientX, y: event.clientY };
       this.panOrigin = { x: this.zoomTranslateX, y: this.zoomTranslateY };
