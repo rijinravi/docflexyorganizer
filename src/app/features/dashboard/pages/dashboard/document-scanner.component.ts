@@ -32,6 +32,7 @@ export class DocumentScannerComponent implements OnDestroy {
   activeCornerIndex: number | null = null;
   isDetectingEdges = false;
   isMobileCameraMode = false;
+  private editingOriginal: HTMLCanvasElement | null = null;
 
   get isMobileEditorMode(): boolean {
     return this.editingPageIndex !== null && window.matchMedia('(max-width: 760px)').matches;
@@ -171,6 +172,7 @@ export class DocumentScannerComponent implements OnDestroy {
   editPage(index: number): void {
     if (index < 0 || index >= this.pages.length) return;
     this.editingPageIndex = index;
+    this.editingOriginal = this.cloneCanvas(this.pages[index]);
     this.editorMode = 'crop';
     this.resetCropSelection();
     this.resetPerspectiveCorners();
@@ -178,9 +180,33 @@ export class DocumentScannerComponent implements OnDestroy {
 
   closePageEditor(): void {
     this.editingPageIndex = null;
+    this.editingOriginal = null;
     this.resetCropSelection();
     this.editorMode = 'crop';
     this.resetPerspectiveCorners();
+  }
+
+
+  saveMobileEdit(): void {
+    this.editingOriginal = null;
+    this.closePageEditor();
+  }
+
+  revertMobileEdit(): void {
+    if (this.editingPageIndex === null || !this.editingOriginal) return;
+    this.replacePage(this.editingPageIndex, this.cloneCanvas(this.editingOriginal));
+    this.editingOriginal = this.cloneCanvas(this.editingOriginal);
+    this.resetCropSelection();
+    this.resetPerspectiveCorners();
+    this.editorMode = 'crop';
+  }
+
+  private cloneCanvas(source: HTMLCanvasElement): HTMLCanvasElement {
+    const copy = document.createElement('canvas');
+    copy.width = source.width;
+    copy.height = source.height;
+    copy.getContext('2d')?.drawImage(source, 0, 0);
+    return copy;
   }
 
   setEditorMode(mode: 'crop' | 'perspective'): void {
@@ -416,7 +442,16 @@ export class DocumentScannerComponent implements OnDestroy {
     context.drawImage(source, left, top, width, height, 0, 0, width, height);
     this.replacePage(this.editingPageIndex!, cropped);
     this.resetCropSelection();
+    if (this.isMobileEditorMode) {
+      this.replacePage(this.editingPageIndex!, cropped);
+      this.resetCropSelection();
+      this.cameraError = '';
+      return;
+    }
+    this.replacePage(this.editingPageIndex!, cropped);
+    this.resetCropSelection();
     this.editingPageIndex = null;
+    this.editingOriginal = null;
     this.cameraError = '';
   }
 
