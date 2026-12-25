@@ -1205,3 +1205,29 @@
   }
   .scanner-panel.mobile-editor-mode .scanner-footer {display:none !important;}
 }
+
+
+/* Page preview opens the editor on double-click / double-tap; keep the card actions uncluttered. */
+.page-thumb { position:relative; cursor:zoom-in; }
+.page-edit-hint {
+  position:absolute;
+  left:50%;
+  bottom:6px;
+  transform:translateX(-50%);
+  padding:3px 7px;
+  border-radius:10px;
+  color:#fff;
+  background:rgba(15,23,42,.68);
+  font-size:9px;
+  line-height:1.2;
+  white-space:nowrap;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .15s ease;
+}
+.page-thumb:hover .page-edit-hint,
+.page-thumb:focus-visible .page-edit-hint { opacity:1; }
+.page-thumb:focus-visible { outline:2px solid #0b9996; outline-offset:-2px; }
+@media (max-width:760px) {
+  .page-edit-hint { opacity:1; font-size:8px; bottom:5px; }
+}
