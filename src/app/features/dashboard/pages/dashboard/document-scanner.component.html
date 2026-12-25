@@ -54,12 +54,19 @@
           <button type="button" [class.active]="editorMode === 'crop'" (click)="setEditorMode('crop')">Rectangle crop</button>
           <button type="button" [class.active]="editorMode === 'perspective'" (click)="setEditorMode('perspective')">Perspective</button>
         </div>
-        <div class="crop-stage" (pointerdown)="editorMode === 'crop' && onCropPointerDown($event)"
+        <div class="crop-stage" (pointerdown)="editorMode === 'crop' ? onCropPointerDown($event) : null"
           (pointermove)="editorMode === 'crop' ? onCropPointerMove($event) : moveCorner($event)"
           (pointerup)="editorMode === 'crop' ? onCropPointerUp($event) : endCornerDrag()"
           (pointercancel)="editorMode === 'crop' ? onCropPointerUp($event) : endCornerDrag()">
-          <img [src]="page.toDataURL('image/jpeg', 0.92)" alt="Page editing preview" draggable="false">
-          <div *ngIf="editorMode === 'crop'" class="crop-selection" [ngStyle]="cropSelectionStyle"></div>
+          <div class="crop-content" [style.transform]="editorMode === 'crop' ? cropContentTransform : 'none'">
+            <img [src]="page.toDataURL('image/jpeg', 0.92)" alt="Page editing preview" draggable="false">
+            <div *ngIf="editorMode === 'crop'" class="crop-selection" [ngStyle]="cropSelectionStyle">
+              <button *ngFor="let handle of [0,1,2,3]" type="button" class="crop-handle"
+                [class.top-left]="handle === 0" [class.top-right]="handle === 1"
+                [class.bottom-right]="handle === 2" [class.bottom-left]="handle === 3"
+                (pointerdown)="beginCropHandle(handle, $event)" [attr.aria-label]="'Adjust crop corner ' + (handle + 1)"></button>
+            </div>
+          </div>
           <svg *ngIf="editorMode === 'perspective'" class="perspective-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
             <polygon [attr.points]="perspectivePolygonPoints"></polygon>
           </svg>
@@ -77,7 +84,8 @@
         </div>
         <div class="mobile-editor-crop-actions" *ngIf="isMobileEditorMode && editorMode === 'crop'">
           <span>Drag the corners or edges to select the area to keep.</span>
-          <button type="button" (click)="resetCropSelection()">Reset crop</button>
+          <button type="button" (click)="resetCropSelection(); resetCropZoom()">Reset</button>
+          <button type="button" (click)="zoomCropBy(-0.25)" [disabled]="zoomScale <= 1">−</button><button type="button" (click)="zoomCropBy(0.25)">+</button>
           <button type="button" class="apply" (click)="applyCrop()" [disabled]="!cropStart || !cropEnd">Apply</button>
         </div>
         <div class="mobile-editor-crop-actions" *ngIf="isMobileEditorMode && editorMode === 'perspective'">
