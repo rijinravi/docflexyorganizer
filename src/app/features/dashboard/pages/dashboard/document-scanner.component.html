@@ -1,8 +1,16 @@
 <div class="scanner-backdrop" role="dialog" aria-modal="true" aria-label="Document scanner">
   <section class="scanner-panel" [class.mobile-camera-mode]="isMobileCameraMode" [class.mobile-editor-mode]="isMobileEditorMode">
-    <header class="scanner-header">
-      <div><span class="scanner-eyebrow">DOCFLEXY</span><h2>{{ isMobileEditorMode ? 'Adjust page ' + (editingPageIndex! + 1) : 'Scan documents' }}</h2><p>{{ isMobileEditorMode ? 'Crop, rotate or straighten this page before continuing.' : 'Capture pages, enhance them and combine them into one PDF.' }}</p></div>
-      <button type="button" class="scanner-close" [attr.aria-label]="isMobileEditorMode ? 'Back to pages' : 'Close scanner'" (click)="isMobileEditorMode ? closePageEditor() : cancel()">×</button>
+    <header class="scanner-header" *ngIf="!isMobileEditorMode">
+      <div><span class="scanner-eyebrow">DOCFLEXY</span><h2>Scan documents</h2><p>Capture pages, enhance them and combine them into one PDF.</p></div>
+      <button type="button" class="scanner-close" aria-label="Close scanner" (click)="cancel()">×</button>
+    </header>
+    <header class="mobile-editor-topbar" *ngIf="isMobileEditorMode">
+      <button type="button" class="editor-top-action" (click)="closePageEditor()" aria-label="Back to pages"><i class="pi pi-arrow-left"></i></button>
+      <strong>Edit page {{ editingPageIndex! + 1 }}</strong>
+      <div class="editor-top-actions">
+        <button type="button" class="editor-top-action" (click)="revertMobileEdit()">Revert</button>
+        <button type="button" class="editor-save" (click)="saveMobileEdit()">Save</button>
+      </div>
     </header>
 
     <div class="scanner-body">
@@ -42,7 +50,7 @@
           <div><strong>Edit page {{ editingPageIndex! + 1 }}</strong><span>Adjust the page to fit the document. Drag to select the area to keep.</span></div>
           <button type="button" class="editor-close" (click)="closePageEditor()" aria-label="Close page editor">×</button>
         </div>
-        <div class="editor-mode-tabs">
+        <div class="editor-mode-tabs" *ngIf="!isMobileEditorMode">
           <button type="button" [class.active]="editorMode === 'crop'" (click)="setEditorMode('crop')">Rectangle crop</button>
           <button type="button" [class.active]="editorMode === 'perspective'" (click)="setEditorMode('perspective')">Perspective</button>
         </div>
@@ -61,14 +69,30 @@
               (pointerdown)="beginCornerDrag(i, $event)" [attr.aria-label]="'Move document corner ' + (i + 1)"></button>
           </ng-container>
         </div>
-        <div class="page-editor-actions" *ngIf="editorMode === 'crop'">
+        <div class="mobile-editor-tools" *ngIf="isMobileEditorMode">
+          <button type="button" [class.active]="editorMode === 'crop'" (click)="setEditorMode('crop')"><i class="pi pi-crop-alt"></i><span>Crop</span></button>
+          <button type="button" (click)="rotatePage(editingPageIndex!, 1)"><i class="pi pi-refresh"></i><span>Rotate</span></button>
+          <button type="button" [class.active]="editorMode === 'perspective'" (click)="setEditorMode('perspective')"><i class="pi pi-expand"></i><span>Perspective</span></button>
+          <button type="button" (click)="detectDocumentEdges()" [disabled]="isDetectingEdges"><i class="pi pi-sparkles"></i><span>{{ isDetectingEdges ? 'Detecting' : 'Auto edge' }}</span></button>
+        </div>
+        <div class="mobile-editor-crop-actions" *ngIf="isMobileEditorMode && editorMode === 'crop'">
+          <span>Drag the corners or edges to select the area to keep.</span>
+          <button type="button" (click)="resetCropSelection()">Reset crop</button>
+          <button type="button" class="apply" (click)="applyCrop()" [disabled]="!cropStart || !cropEnd">Apply</button>
+        </div>
+        <div class="mobile-editor-crop-actions" *ngIf="isMobileEditorMode && editorMode === 'perspective'">
+          <span>Move the four handles to the document corners.</span>
+          <button type="button" (click)="resetPerspectiveCorners()">Reset</button>
+          <button type="button" class="apply" (click)="applyPerspectiveCorrection()">Straighten</button>
+        </div>
+        <div class="page-editor-actions" *ngIf="editorMode === 'crop' && !isMobileEditorMode">
           <button type="button" class="scanner-button" (click)="rotatePage(editingPageIndex!, -1)" aria-label="Rotate left">↶ Rotate</button>
           <button type="button" class="scanner-button" (click)="rotatePage(editingPageIndex!, 1)" aria-label="Rotate right">↷ Rotate</button>
           <button type="button" class="scanner-button" (click)="resetCropSelection()">Reset selection</button>
           <button type="button" class="scanner-button primary" (click)="applyCrop()" [disabled]="!cropStart || !cropEnd">Apply crop</button>
           <span>Drag around the document, then apply crop. You can also choose Perspective.</span>
         </div>
-        <div class="page-editor-actions" *ngIf="editorMode === 'perspective'">
+        <div class="page-editor-actions" *ngIf="editorMode === 'perspective' && !isMobileEditorMode">
           <button type="button" class="scanner-button" (click)="detectDocumentEdges()" [disabled]="isDetectingEdges">{{ isDetectingEdges ? 'Detecting…' : 'Auto-detect edges' }}</button>
           <button type="button" class="scanner-button" (click)="resetPerspectiveCorners()">Reset corners</button>
           <button type="button" class="scanner-button primary" (click)="applyPerspectiveCorrection()">Correct perspective</button>
@@ -84,7 +108,7 @@
       </div>
     </div>
 
-    <footer class="scanner-footer">
+    <footer class="scanner-footer" *ngIf="!isMobileEditorMode">
       <span>Pages are processed in your browser. Camera access requires HTTPS or localhost.</span>
       <div><button type="button" class="scanner-button" (click)="cancel()">Cancel</button><button type="button" class="scanner-button primary" (click)="createPdf()" [disabled]="!pages.length || isGeneratingPdf">{{ isGeneratingPdf ? 'Creating PDF…' : 'Create PDF' }}</button></div>
     </footer>
