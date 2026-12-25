@@ -1231,3 +1231,66 @@
 @media (max-width:760px) {
   .page-edit-hint { opacity:1; font-size:8px; bottom:5px; }
 }
+
+
+/* Touch-first crop workspace: pinch to zoom, one-finger pan when zoomed, drag corner handles. */
+@media (max-width:760px) {
+  .scanner-panel.mobile-editor-mode .crop-stage {
+    width:100% !important;
+    max-width:100% !important;
+    max-height:calc(100dvh - 250px) !important;
+    overflow:hidden !important;
+    touch-action:none !important;
+    user-select:none !important;
+    -webkit-user-select:none !important;
+  }
+  .scanner-panel.mobile-editor-mode .crop-content {
+    position:relative !important;
+    display:inline-block !important;
+    flex:0 0 auto !important;
+    transform-origin:center center !important;
+    will-change:transform !important;
+    line-height:0 !important;
+  }
+  .scanner-panel.mobile-editor-mode .crop-content>img {
+    display:block !important;
+    pointer-events:none !important;
+    max-width:min(100%,calc(100vw - 24px)) !important;
+    max-height:calc(100dvh - 250px) !important;
+    object-fit:contain !important;
+  }
+  .scanner-panel.mobile-editor-mode .crop-selection {
+    position:absolute !important;
+    z-index:3 !important;
+    border:2px solid #fff !important;
+    box-shadow:0 0 0 9999px rgba(0,0,0,.52) !important;
+    box-sizing:border-box !important;
+    min-width:20px !important;
+    min-height:20px !important;
+  }
+  .scanner-panel.mobile-editor-mode .crop-handle {
+    position:absolute !important;
+    width:24px !important;
+    height:24px !important;
+    padding:0 !important;
+    border:3px solid #087f83 !important;
+    border-radius:50% !important;
+    background:#fff !important;
+    box-shadow:0 1px 6px rgba(0,0,0,.45) !important;
+    touch-action:none !important;
+    z-index:5 !important;
+  }
+  .scanner-panel.mobile-editor-mode .crop-handle.top-left {left:-12px;top:-12px}
+  .scanner-panel.mobile-editor-mode .crop-handle.top-right {right:-12px;top:-12px}
+  .scanner-panel.mobile-editor-mode .crop-handle.bottom-right {right:-12px;bottom:-12px}
+  .scanner-panel.mobile-editor-mode .crop-handle.bottom-left {left:-12px;bottom:-12px}
+  .scanner-panel.mobile-editor-mode .mobile-editor-crop-actions {
+    flex-wrap:wrap !important;
+  }
+  .scanner-panel.mobile-editor-mode .mobile-editor-crop-actions span {
+    flex-basis:100% !important;
+  }
+  .scanner-panel.mobile-editor-mode .mobile-editor-crop-actions button {
+    min-width:42px !important;
+  }
+}
