@@ -891,3 +891,129 @@
     padding-bottom:120px !important;
   }
 }
+
+
+/* Mobile capture review: open each new capture in a focused, large crop workspace. */
+@media (max-width:760px) {
+  .scanner-panel.mobile-editor-mode {
+    display:flex !important;
+    flex-direction:column !important;
+    height:100dvh !important;
+    max-height:100dvh !important;
+    overflow:hidden !important;
+  }
+  .scanner-panel.mobile-editor-mode .scanner-header {
+    display:flex !important;
+    flex:0 0 auto !important;
+    align-items:center !important;
+    padding:12px 14px !important;
+    background:#fff !important;
+  }
+  .scanner-panel.mobile-editor-mode .scanner-header h2 {font-size:19px !important;}
+  .scanner-panel.mobile-editor-mode .scanner-header p {font-size:11px !important;}
+  .scanner-panel.mobile-editor-mode .scanner-body {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    min-height:0 !important;
+    overflow:auto !important;
+    padding:10px 12px 120px !important;
+    background:#f5f8fa !important;
+  }
+  .scanner-panel.mobile-editor-mode .scanner-camera,
+  .scanner-panel.mobile-editor-mode .scanner-controls,
+  .scanner-panel.mobile-editor-mode .scanner-error,
+  .scanner-panel.mobile-editor-mode .pages-heading,
+  .scanner-panel.mobile-editor-mode .empty-pages,
+  .scanner-panel.mobile-editor-mode .page-grid {display:none !important;}
+  .scanner-panel.mobile-editor-mode .page-editor {
+    display:flex !important;
+    flex:1 0 auto !important;
+    flex-direction:column !important;
+    gap:10px !important;
+    margin:0 !important;
+    padding:12px !important;
+    border-radius:16px !important;
+    background:#fff !important;
+    border:1px solid #dce7e9 !important;
+    box-shadow:0 4px 18px rgba(15,23,42,.06) !important;
+  }
+  .scanner-panel.mobile-editor-mode .page-editor-heading {
+    align-items:center !important;
+    margin:0 !important;
+  }
+  .scanner-panel.mobile-editor-mode .page-editor-heading span {font-size:11px !important;}
+  .scanner-panel.mobile-editor-mode .editor-mode-tabs {
+    display:grid !important;
+    grid-template-columns:1fr 1fr !important;
+    width:100% !important;
+    margin:0 !important;
+  }
+  .scanner-panel.mobile-editor-mode .editor-mode-tabs button {
+    min-height:42px !important;
+    font-size:12px !important;
+  }
+  .scanner-panel.mobile-editor-mode .crop-stage {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:100% !important;
+    height:clamp(300px,56dvh,620px) !important;
+    max-height:62dvh !important;
+    min-height:240px !important;
+    margin:0 !important;
+    border-radius:12px !important;
+    background:#101827 !important;
+    touch-action:pan-y !important;
+  }
+  .scanner-panel.mobile-editor-mode .crop-stage img {
+    width:100% !important;
+    height:100% !important;
+    max-width:100% !important;
+    max-height:100% !important;
+    object-fit:contain !important;
+  }
+  .scanner-panel.mobile-editor-mode .page-editor-actions {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:8px !important;
+    margin:0 !important;
+  }
+  .scanner-panel.mobile-editor-mode .page-editor-actions .scanner-button {
+    width:100% !important;
+    min-height:42px !important;
+    padding:8px 5px !important;
+    font-size:11px !important;
+  }
+  .scanner-panel.mobile-editor-mode .page-editor-actions span {
+    grid-column:1 / -1 !important;
+    margin:0 !important;
+    font-size:10px !important;
+    line-height:1.35 !important;
+  }
+  .scanner-panel.mobile-editor-mode .scanner-footer {
+    display:flex !important;
+    position:fixed !important;
+    left:16px !important;
+    right:16px !important;
+    bottom:0 !important;
+    z-index:2147483001 !important;
+    flex:0 0 auto !important;
+    min-height:72px !important;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom)) !important;
+    background:#fff !important;
+    border-top:1px solid #dbe3e8 !important;
+    box-shadow:0 -6px 18px rgba(15,23,42,.12) !important;
+  }
+  .scanner-panel.mobile-editor-mode .scanner-footer>span {display:none !important;}
+  .scanner-panel.mobile-editor-mode .scanner-footer>div {
+    display:grid !important;
+    grid-template-columns:1fr 1.3fr !important;
+    width:100% !important;
+    gap:8px !important;
+  }
+  .scanner-panel.mobile-editor-mode .scanner-footer>div .scanner-button {
+    min-height:46px !important;
+    width:100% !important;
+  }
+}
