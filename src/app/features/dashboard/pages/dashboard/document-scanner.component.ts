@@ -443,13 +443,9 @@ export class DocumentScannerComponent implements OnDestroy {
     this.replacePage(this.editingPageIndex!, cropped);
     this.resetCropSelection();
     if (this.isMobileEditorMode) {
-      this.replacePage(this.editingPageIndex!, cropped);
-      this.resetCropSelection();
       this.cameraError = '';
       return;
     }
-    this.replacePage(this.editingPageIndex!, cropped);
-    this.resetCropSelection();
     this.editingPageIndex = null;
     this.editingOriginal = null;
     this.cameraError = '';
