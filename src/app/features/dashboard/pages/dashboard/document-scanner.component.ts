@@ -33,6 +33,10 @@ export class DocumentScannerComponent implements OnDestroy {
   isDetectingEdges = false;
   isMobileCameraMode = false;
 
+  get isMobileEditorMode(): boolean {
+    return this.editingPageIndex !== null && window.matchMedia('(max-width: 760px)').matches;
+  }
+
   get editingPage(): HTMLCanvasElement | null {
     return this.editingPageIndex === null ? null : (this.pages[this.editingPageIndex] ?? null);
   }
@@ -109,6 +113,7 @@ export class DocumentScannerComponent implements OnDestroy {
     if (window.matchMedia('(max-width: 760px)').matches) {
       this.isMobileCameraMode = false;
       this.stopCamera();
+      this.editPage(this.pages.length - 1);
     }
   }
 
