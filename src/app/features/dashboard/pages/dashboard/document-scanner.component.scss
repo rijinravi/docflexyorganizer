@@ -1019,3 +1019,189 @@
     width:100% !important;
   }
 }
+
+
+/* Native-gallery-inspired editor, mobile only. Desktop keeps the existing page editor. */
+@media (max-width:760px) {
+  .scanner-panel.mobile-editor-mode {
+    position:fixed !important;
+    inset:0 !important;
+    z-index:2147482000 !important;
+    width:100vw !important;
+    height:100dvh !important;
+    max-height:100dvh !important;
+    min-height:0 !important;
+    display:flex !important;
+    flex-direction:column !important;
+    overflow:hidden !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:#101114 !important;
+  }
+  .scanner-panel.mobile-editor-mode .mobile-editor-topbar {
+    display:flex !important;
+    flex:0 0 58px !important;
+    align-items:center !important;
+    gap:12px !important;
+    padding:0 14px !important;
+    color:#fff !important;
+    background:#171820 !important;
+    border:0 !important;
+  }
+  .scanner-panel.mobile-editor-mode .mobile-editor-topbar strong {
+    flex:1 1 auto !important;
+    font-size:15px !important;
+    font-weight:600 !important;
+  }
+  .scanner-panel.mobile-editor-mode .editor-top-actions {
+    display:flex !important;
+    align-items:center !important;
+    gap:10px !important;
+  }
+  .scanner-panel.mobile-editor-mode .editor-top-action {
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    min-width:40px !important;
+    height:40px !important;
+    padding:0 8px !important;
+    border:0 !important;
+    border-radius:20px !important;
+    color:#fff !important;
+    background:transparent !important;
+    font-size:13px !important;
+  }
+  .scanner-panel.mobile-editor-mode .editor-save {
+    min-width:62px !important;
+    height:38px !important;
+    padding:0 15px !important;
+    border:0 !important;
+    border-radius:20px !important;
+    color:#101114 !important;
+    background:#fff !important;
+    font-size:13px !important;
+    font-weight:700 !important;
+  }
+  .scanner-panel.mobile-editor-mode .scanner-body {
+    display:flex !important;
+    flex:1 1 0 !important;
+    min-height:0 !important;
+    flex-direction:column !important;
+    justify-content:center !important;
+    overflow:hidden !important;
+    padding:12px 12px 0 !important;
+    background:#101114 !important;
+  }
+  .scanner-panel.mobile-editor-mode .scanner-camera,
+  .scanner-panel.mobile-editor-mode .scanner-controls,
+  .scanner-panel.mobile-editor-mode .scanner-error,
+  .scanner-panel.mobile-editor-mode .pages-heading,
+  .scanner-panel.mobile-editor-mode .empty-pages,
+  .scanner-panel.mobile-editor-mode .page-grid,
+  .scanner-panel.mobile-editor-mode .page-editor-heading,
+  .scanner-panel.mobile-editor-mode .editor-mode-tabs,
+  .scanner-panel.mobile-editor-mode .page-editor-actions {display:none !important;}
+  .scanner-panel.mobile-editor-mode .page-editor {
+    display:flex !important;
+    flex:1 1 auto !important;
+    min-height:0 !important;
+    flex-direction:column !important;
+    justify-content:center !important;
+    gap:12px !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:transparent !important;
+    box-shadow:none !important;
+  }
+  .scanner-panel.mobile-editor-mode .crop-stage {
+    position:relative !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:100% !important;
+    height:auto !important;
+    max-width:100% !important;
+    max-height:calc(100dvh - 230px) !important;
+    min-height:0 !important;
+    margin:0 auto !important;
+    overflow:hidden !important;
+    border-radius:2px !important;
+    background:#090a0d !important;
+    touch-action:none !important;
+  }
+  .scanner-panel.mobile-editor-mode .crop-stage img {
+    display:block !important;
+    width:auto !important;
+    height:auto !important;
+    max-width:100% !important;
+    max-height:calc(100dvh - 240px) !important;
+    object-fit:contain !important;
+  }
+  .scanner-panel.mobile-editor-mode .crop-selection {
+    border:2px solid #fff !important;
+    box-shadow:0 0 0 9999px rgba(0,0,0,.48) !important;
+  }
+  .scanner-panel.mobile-editor-mode .mobile-editor-tools {
+    display:grid !important;
+    flex:0 0 72px !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    align-items:center !important;
+    gap:4px !important;
+    margin:0 -12px !important;
+    padding:7px 8px calc(7px + env(safe-area-inset-bottom)) !important;
+    background:#171820 !important;
+    border-top:1px solid rgba(255,255,255,.08) !important;
+  }
+  .scanner-panel.mobile-editor-mode .mobile-editor-tools button {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:5px !important;
+    min-width:0 !important;
+    height:58px !important;
+    border:0 !important;
+    border-radius:10px !important;
+    color:#d8d9df !important;
+    background:transparent !important;
+    font-size:10px !important;
+  }
+  .scanner-panel.mobile-editor-mode .mobile-editor-tools button i {font-size:20px !important;}
+  .scanner-panel.mobile-editor-mode .mobile-editor-tools button.active {
+    color:#fff !important;
+    background:#343744 !important;
+  }
+  .scanner-panel.mobile-editor-mode .mobile-editor-crop-actions {
+    display:flex !important;
+    flex:0 0 auto !important;
+    align-items:center !important;
+    gap:8px !important;
+    min-height:44px !important;
+    padding:5px 0 9px !important;
+    color:#d5d6dc !important;
+  }
+  .scanner-panel.mobile-editor-mode .mobile-editor-crop-actions span {
+    flex:1 1 auto !important;
+    font-size:10px !important;
+    line-height:1.25 !important;
+  }
+  .scanner-panel.mobile-editor-mode .mobile-editor-crop-actions button {
+    flex:0 0 auto !important;
+    min-height:34px !important;
+    padding:0 11px !important;
+    border:1px solid #4a4d58 !important;
+    border-radius:18px !important;
+    color:#fff !important;
+    background:#292c35 !important;
+    font-size:11px !important;
+  }
+  .scanner-panel.mobile-editor-mode .mobile-editor-crop-actions button.apply {
+    border-color:#fff !important;
+    color:#171820 !important;
+    background:#fff !important;
+    font-weight:700 !important;
+  }
+  .scanner-panel.mobile-editor-mode .scanner-footer {display:none !important;}
+}
