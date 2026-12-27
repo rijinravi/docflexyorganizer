@@ -113,6 +113,26 @@
         appendTo="body">
       </p-dropdown>
 
+      <!-- Move documents -->
+      <button *ngIf="!isSpecialUser && !isReadOnlyPreview && !isGlobalSearchMode"
+        pButton
+        type="button"
+        [label]="isMoveMode ? 'Cancel Move' : 'Move'"
+        [icon]="isMoveMode ? 'pi pi-times' : 'pi pi-folder'"
+        class="h-[38px] px-4 rounded-lg flex items-center gap-2 text-sm font-semibold border-none"
+        [ngClass]="isMoveMode ? 'p-button-secondary' : 'p-button-outlined p-button-primary'"
+        (click)="toggleMoveMode()">
+      </button>
+
+      <button *ngIf="isMoveMode && selectedFiles.length > 0"
+        pButton
+        type="button"
+        [label]="'Move ' + selectedFiles.length + ' Selected'"
+        icon="pi pi-arrow-right-arrow-left"
+        class="h-[38px] px-4 rounded-lg flex items-center gap-2 text-sm font-semibold border-none bg-teal-600 text-white"
+        (click)="openMoveDialog()">
+      </button>
+
       <!-- Delete Option -->
 
       <button *ngIf="!isSpecialUser && !isReadOnlyPreview"
@@ -206,7 +226,7 @@
             -->
 
              <th
-      *ngIf="isDeleteMode"
+      *ngIf="isDeleteMode || isMoveMode"
       class="w-12 text-center">
 
       <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
@@ -261,7 +281,7 @@
 
              <!-- Selection checkbox -->
     <td
-      *ngIf="isDeleteMode"
+      *ngIf="isDeleteMode || isMoveMode"
       class="w-12 text-center"
       (click)="$event.stopPropagation()">
 
@@ -592,6 +612,53 @@
 
   </ng-template>
 
+
+  <p-dialog
+    header="Move documents"
+    [(visible)]="showMoveDialog"
+    [modal]="true"
+    [style]="{ width: '480px', maxWidth: '94vw' }"
+    [draggable]="false"
+    [resizable]="false"
+    [closable]="!isMovingFiles"
+    (onHide)="closeMoveDialog()">
+    <div class="flex flex-col gap-3 py-2">
+      <p class="text-sm text-gray-600">
+        Move {{ selectedFiles.length }} selected document(s) to another department in this enterprise.
+      </p>
+
+      <div class="rounded-lg border border-gray-100 bg-gray-50 p-3">
+        <div class="text-xs text-gray-500">Current department</div>
+        <div class="mt-1 font-semibold text-gray-800">{{ departmentName }}</div>
+      </div>
+
+      <label class="text-sm font-semibold text-gray-700" for="move-target-department">Destination department</label>
+      <p-dropdown
+        inputId="move-target-department"
+        [options]="moveTargetDepartments"
+        [(ngModel)]="targetDepartmentId"
+        optionLabel="DepartmentName"
+        optionValue="DepartmentId"
+        placeholder="Select destination department"
+        styleClass="w-full"
+        [filter]="true"
+        appendTo="body">
+      </p-dropdown>
+
+      <div *ngIf="moveError" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">
+        {{ moveError }}
+      </div>
+    </div>
+    <ng-template pTemplate="footer">
+      <div class="flex justify-end gap-2">
+        <button pButton type="button" label="Cancel" class="p-button-text p-button-secondary"
+          (click)="closeMoveDialog()" [disabled]="isMovingFiles"></button>
+        <button pButton type="button" label="Move documents" icon="pi pi-folder"
+          class="bg-teal-600 border-none text-white"
+          (click)="confirmMoveFiles()" [loading]="isMovingFiles" [disabled]="isMovingFiles || !targetDepartmentId"></button>
+      </div>
+    </ng-template>
+  </p-dialog>
 
   <!-- ========================================================= -->
   <!-- UPLOAD FILE DIALOG -->
