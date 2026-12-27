@@ -903,3 +903,316 @@ html body .file-viewer-container .pdf-search-toolbar-inline input[type="search"]
   outline: 0 !important;
   border-bottom-color: #6b7280 !important;
 }
+
+
+/* ==========================================================================
+   Consistent application-wide dark theme
+   Keep every feature page on the same surface/text tokens as the department
+   workspace. These overrides cover older feature styles that still contain
+   fixed light-mode colors instead of the shared CSS variables.
+   ========================================================================== */
+
+.dark body {
+  background: var(--me-surface-ground) !important;
+  color: var(--me-text-primary) !important;
+}
+
+/* Enterprise overview (the landing page shown before opening a department). */
+.dark .enterprise-dashboard-page {
+  background: var(--me-surface-ground) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .enterprise-dashboard-page .enterprise-dashboard-heading h1,
+.dark .enterprise-dashboard-page .enterprise-kpi-card strong,
+.dark .enterprise-dashboard-page .enterprise-panel-heading h2,
+.dark .enterprise-dashboard-page .enterprise-departments-heading h2,
+.dark .enterprise-dashboard-page .donut-hole strong,
+.dark .enterprise-dashboard-page .legend-row strong,
+.dark .enterprise-dashboard-page .department-bar-row strong {
+  color: var(--me-text-primary) !important;
+}
+.dark .enterprise-dashboard-page .enterprise-dashboard-heading p,
+.dark .enterprise-dashboard-page .enterprise-departments-heading p,
+.dark .enterprise-dashboard-page .enterprise-departments-heading > span,
+.dark .enterprise-dashboard-page .enterprise-panel-heading p,
+.dark .enterprise-dashboard-page .enterprise-panel-heading > strong,
+.dark .enterprise-dashboard-page .enterprise-kpi-card span:not(.pi),
+.dark .enterprise-dashboard-page .legend-row,
+.dark .enterprise-dashboard-page .legend-row small,
+.dark .enterprise-dashboard-page .department-bar-row,
+.dark .enterprise-dashboard-page .donut-hole span {
+  color: var(--me-text-secondary) !important;
+}
+.dark .enterprise-dashboard-page .enterprise-kpi-card,
+.dark .enterprise-dashboard-page .enterprise-panel,
+.dark .enterprise-dashboard-page .enterprise-department-card,
+.dark .enterprise-dashboard-page .enterprise-department-list > *,
+.dark .enterprise-dashboard-page .donut-hole {
+  background: var(--me-surface-card) !important;
+  border-color: var(--me-surface-border) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .enterprise-dashboard-page .enterprise-current-pill,
+.dark .enterprise-dashboard-page .enterprise-picker select,
+.dark .enterprise-dashboard-page .enterprise-department-card,
+.dark .enterprise-dashboard-page .enterprise-storage-summary {
+  background: var(--me-surface-card) !important;
+  border-color: var(--me-surface-border) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .enterprise-dashboard-page .enterprise-picker label {
+  color: var(--me-text-secondary) !important;
+}
+.dark .enterprise-dashboard-page .department-bar-track,
+.dark .enterprise-dashboard-page .enterprise-storage-summary {
+  border-color: var(--me-surface-border) !important;
+}
+.dark .enterprise-dashboard-page .kpi-departments,
+.dark .enterprise-dashboard-page .kpi-documents,
+.dark .enterprise-dashboard-page .kpi-storage {
+  filter: brightness(.82) saturate(.9);
+}
+
+/* Subscription, activation and payment screens. */
+.dark .subscription-wrap,
+.dark .subscription-page {
+  background: var(--me-surface-ground) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .subscription-panel,
+.dark .subscription-card,
+.dark .current-plan,
+.dark .plan-option,
+.dark .recovery-status,
+.dark .support-menu-panel {
+  background: var(--me-surface-card) !important;
+  border-color: var(--me-surface-border) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .subscription-wrap h1,
+.dark .subscription-wrap h2,
+.dark .subscription-wrap h3,
+.dark .subscription-page h1,
+.dark .subscription-page h2,
+.dark .subscription-page h3,
+.dark .subscription-wrap strong,
+.dark .subscription-page strong {
+  color: var(--me-text-primary);
+}
+.dark .subscription-wrap .muted,
+.dark .subscription-page .muted,
+.dark .subscription-wrap .payment-item,
+.dark .subscription-wrap .payment-description > span,
+.dark .subscription-wrap .payment-muted {
+  color: var(--me-text-secondary) !important;
+}
+.dark .subscription-wrap .details,
+.dark .subscription-wrap .history,
+.dark .subscription-wrap .payment-item,
+.dark .subscription-page .total {
+  border-color: var(--me-surface-border) !important;
+}
+.dark .subscription-wrap .scheduled-downgrade,
+.dark .subscription-wrap .notice,
+.dark .subscription-page .recovery-row .resend,
+.dark .subscription-page .support-menu > summary,
+.dark .subscription-page .support-menu-panel {
+  background: var(--me-surface-ground) !important;
+  border-color: var(--me-surface-border) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .subscription-page input,
+.dark .subscription-wrap input,
+.dark .subscription-wrap select {
+  background: var(--me-surface-ground) !important;
+  border-color: var(--me-surface-border) !important;
+  color: var(--me-text-primary) !important;
+}
+
+/* Analytics, administration and team management. */
+.dark .analytics-page,
+.dark .admin-page,
+.dark .team-page {
+  color: var(--me-text-primary) !important;
+}
+.dark .analytics-page .kpi-card,
+.dark .analytics-page .panel,
+.dark .admin-page .surface-card,
+.dark .admin-page .metric-card,
+.dark .team-page .surface-card,
+.dark .team-page .metric-card,
+.dark .team-page .members-card,
+.dark .team-page .invite-card {
+  background: var(--me-surface-card) !important;
+  border-color: var(--me-surface-border) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .analytics-page .panel-heading h2,
+.dark .analytics-page .outcome-row strong,
+.dark .analytics-page .rank-row strong,
+.dark .analytics-page .department-label strong,
+.dark .analytics-page .channel-row strong,
+.dark .admin-page h1,
+.dark .admin-page h2,
+.dark .admin-page h3,
+.dark .team-page h1,
+.dark .team-page h2,
+.dark .team-page h3,
+.dark .team-page .metric-content strong,
+.dark .team-page .member-name-line strong {
+  color: var(--me-text-primary) !important;
+}
+.dark .analytics-page .kpi-icon,
+.dark .analytics-page .rank-number,
+.dark .analytics-page .warning-rank,
+.dark .admin-page .metric-icon,
+.dark .team-page .metric-icon,
+.dark .team-page .section-icon,
+.dark .team-page .member-avatar,
+.dark .team-page .member-count,
+.dark .team-page .empty-icon {
+  background: var(--me-surface-ground) !important;
+  color: var(--me-primary) !important;
+}
+.dark .analytics-page .rank-label,
+.dark .analytics-page .channel-name,
+.dark .analytics-page .department-label,
+.dark .analytics-page .panel-heading p,
+.dark .analytics-page .kpi-top,
+.dark .analytics-page .report-meta,
+.dark .analytics-page .analytics-footnote,
+.dark .team-page p,
+.dark .team-page .member-email,
+.dark .team-page .member-meta,
+.dark .team-page .helper-text,
+.dark .admin-page p {
+  color: var(--me-text-secondary);
+}
+.dark .team-page input,
+.dark .team-page select,
+.dark .team-page textarea,
+.dark .admin-page input,
+.dark .admin-page select,
+.dark .admin-page textarea,
+.dark .analytics-page select {
+  background: var(--me-surface-ground) !important;
+  color: var(--me-text-primary) !important;
+  border-color: var(--me-surface-border) !important;
+}
+.dark .team-page .members-footer,
+.dark .team-page .seat-notice,
+.dark .team-page .department-chip,
+.dark .team-page .member-department-chip,
+.dark .team-page .assignment-label select {
+  background: var(--me-surface-ground) !important;
+  border-color: var(--me-surface-border) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .analytics-page .progress-track,
+.dark .analytics-page .outcome-track,
+.dark .analytics-page .department-track {
+  background: var(--me-surface-ground) !important;
+}
+
+/* Help/support and meeting workspaces. */
+.dark .help-page {
+  background: var(--me-surface-ground) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .help-page .hero,
+.dark .help-page .tutorial-card,
+.dark .help-page .guide-section,
+.dark .help-page .faq-item,
+.dark .help-page .contact-panel,
+.dark .help-page .art-window {
+  background: var(--me-surface-card) !important;
+  border-color: var(--me-surface-border) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .help-page h1,
+.dark .help-page h2,
+.dark .help-page h3,
+.dark .help-page .brand,
+.dark .help-page .faq-item summary {
+  color: var(--me-text-primary) !important;
+}
+.dark .help-page p,
+.dark .help-page li,
+.dark .help-page .tutorial-footer,
+.dark .help-page .help-footer,
+.dark .help-page .art-window-bar {
+  color: var(--me-text-secondary) !important;
+}
+.dark .help-page .art-sidebar {
+  background: var(--me-surface-ground) !important;
+}
+.dark .live-meeting-page,
+.dark .live-meeting-page .bg-gray-50 {
+  background: var(--me-surface-ground) !important;
+  color: var(--me-text-primary) !important;
+}
+
+/* Scanner and document viewer surfaces; do not recolor the actual PDF pages. */
+.dark .scanner-backdrop .scanner-panel,
+.dark .file-viewer-container .notes-dialog .p-dialog-content,
+.dark .file-viewer-container .notes-dialog .p-dialog-header,
+.dark .file-viewer-container .delete-note-confirm-dialog .p-dialog-content,
+.dark .file-viewer-container .delete-note-confirm-dialog .p-dialog-header {
+  background: var(--me-surface-card) !important;
+  color: var(--me-text-primary) !important;
+  border-color: var(--me-surface-border) !important;
+}
+.dark .scanner-backdrop .scanner-panel {
+  border-color: var(--me-surface-border) !important;
+}
+.dark .file-viewer-container .note-card {
+  background: var(--me-surface-ground) !important;
+  border-color: var(--me-surface-border) !important;
+}
+.dark .file-viewer-container .note-card,
+.dark .file-viewer-container .note-card p,
+.dark .file-viewer-container .note-card span {
+  color: var(--me-text-primary);
+}
+
+/* Shared PrimeNG overlays, tables and controls. */
+.dark .p-dialog,
+.dark .p-overlaypanel,
+.dark .p-dropdown-panel,
+.dark .p-select-overlay,
+.dark .p-datepicker,
+.dark .p-menu,
+.dark .p-tieredmenu,
+.dark .p-contextmenu {
+  background: var(--me-surface-card) !important;
+  border-color: var(--me-surface-border) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .p-dialog .p-dialog-header,
+.dark .p-dialog .p-dialog-content,
+.dark .p-dialog .p-dialog-footer,
+.dark .p-datatable .p-datatable-thead > tr > th,
+.dark .p-datatable .p-datatable-tbody > tr > td {
+  background: var(--me-surface-card) !important;
+  border-color: var(--me-surface-border) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .p-inputtext,
+.dark .p-dropdown,
+.dark .p-select,
+.dark .p-multiselect,
+.dark .p-datepicker-input {
+  background: var(--me-surface-ground) !important;
+  border-color: var(--me-surface-border) !important;
+  color: var(--me-text-primary) !important;
+}
+.dark .p-dropdown-item,
+.dark .p-select-option,
+.dark .p-menuitem-link {
+  color: var(--me-text-primary) !important;
+}
+.dark .p-dropdown-item:hover,
+.dark .p-select-option:hover,
+.dark .p-menuitem-link:hover {
+  background: var(--me-primary-light) !important;
+}
