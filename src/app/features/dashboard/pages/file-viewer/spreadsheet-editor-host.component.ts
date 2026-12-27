@@ -98,7 +98,7 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
     // Register and mount the package's complete editor, not its grid-only
     // surface. This provides the ribbon, formula bar and native sheet tabs.
     defineXlsxEditor();
-    const editor = document.createElement('xlsx-editor') as XlsxEditorElement;
+    const editor = document.createElement('xlsx-editor') as unknown as XlsxEditorElement;
     editor.fileName = this.fileName;
     editor.readOnly = this.readOnly;
     editor.theme = 'light';
