@@ -107,22 +107,16 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
 
     // Keep the ribbon tabs available but start with its command panel collapsed.
     // Remove the built-in title-bar controls that duplicate DocFlexly actions.
-    editor.hiddenActions = [
-      'command-search',
-      'save',
-      'comments',
-      'share'
-    ];
+    // These are application capabilities, not ribbon actions: disabling them
+    // removes their commands from the title bar, command search, and menus.
+    // DocFlexly owns persistence through its separate Save Changes action.
+    editor.hiddenActions = ['close'];
     editor.customization = {
       capabilities: {
+        save: false,
         share: false,
-        comment: false
-      },
-      options: {
-        defaults: {
-          'general.collapseRibbonAutomatically': true,
-          'general.collapseSearchByDefault': true
-        }
+        comment: false,
+        find: false
       }
     };
 
