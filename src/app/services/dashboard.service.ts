@@ -191,4 +191,11 @@ export class DashboardService {
       body: { fileContentIds }
     });
   }
+
+  moveFiles(fileContentIds: number[], targetDepartmentId: number): Observable<any> {
+    return this.http.post(`${this.baseUrl}/FileContent/Move`, {
+      fileContentIds,
+      targetDepartmentId
+    });
+  }
 }
