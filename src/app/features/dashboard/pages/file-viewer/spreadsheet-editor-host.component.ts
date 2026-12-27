@@ -19,6 +19,11 @@ type XlsxEditorElement = HTMLElement & {
   theme: 'light' | 'dark' | 'auto';
   showToolbar: boolean;
   showFormulaBar: boolean;
+  hiddenActions: string[];
+  customization: {
+    capabilities: { share: boolean; comment: boolean };
+    options: { defaults: Record<string, boolean> };
+  };
   load(bytes: Uint8Array | ArrayBuffer, fileName?: string): Promise<void>;
   save(): Promise<Blob>;
   markClean(): void;
@@ -99,6 +104,27 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
     editor.theme = 'light';
     editor.showToolbar = true;
     editor.showFormulaBar = true;
+
+    // Keep the ribbon tabs available but start with its command panel collapsed.
+    // Remove the built-in title-bar controls that duplicate DocFlexly actions.
+    editor.hiddenActions = [
+      'command-search',
+      'save',
+      'comments',
+      'share'
+    ];
+    editor.customization = {
+      capabilities: {
+        share: false,
+        comment: false
+      },
+      options: {
+        defaults: {
+          'general.collapseRibbonAutomatically': true,
+          'general.collapseSearchByDefault': true
+        }
+      }
+    };
 
     editor.addEventListener('dirty-change', event => {
       this.dirtyChange.emit(Boolean((event as CustomEvent<boolean>).detail));
