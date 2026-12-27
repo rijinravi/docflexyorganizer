@@ -993,6 +993,24 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     });
   }
 
+  deleteNote(note: FileNote) {
+    if (this.isReadOnlyPreview || !note?.CanDelete || !note.FileContentNotesID) return;
+    const confirmed = window.confirm('Delete this note? This will remove it from the document notes list.');
+    if (!confirmed) return;
+
+    this.dashboardService.deleteNote(note.FileContentNotesID).subscribe({
+      next: () => {
+        this.notesList = this.notesList.filter(x => x.FileContentNotesID !== note.FileContentNotesID);
+      },
+      error: (err) => {
+        console.error('Failed to delete note', err);
+        window.alert(err?.status === 403
+          ? 'You can only delete notes you created.'
+          : 'Unable to delete this note. Please try again.');
+      }
+    });
+  }
+
   saveNote() {
     if (this.isReadOnlyPreview || !this.newNoteText.trim() || !this.fileId) return;
 
