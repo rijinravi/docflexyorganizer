@@ -69,23 +69,13 @@ export class HelpSupportComponent {
         'Preview PDFs and Excel workbooks in the browser',
         'Use PDF text and image annotation tools and save supported changes',
         'Work with Excel sheets and save workbook changes',
-        'Download or print documents and use viewer search tools'
+        'Download or print documents and use viewer search tools',
+        'Open the Notes panel, add notes and review previous notes',
+        'Identify note authors and creation dates, and delete notes when no longer needed'
       ]
     },
     {
       number: '05',
-      title: 'Document Notes & Collaboration',
-      description: 'Keep useful context with a document so teammates can understand important details.',
-      duration: 'Document collaboration',
-      topics: [
-        'Open the Notes panel from the document viewer',
-        'Add notes and review the previous notes list',
-        'Identify the note author and creation date',
-        'Delete a note when it is no longer needed'
-      ]
-    },
-    {
-      number: '06',
       title: 'Team, Department & Document Access Management',
       description: 'Control who can access enterprise content and keep documents organized as teams change.',
       duration: 'Team administration',
@@ -97,7 +87,7 @@ export class HelpSupportComponent {
       ]
     },
     {
-      number: '08',
+      number: '06',
       title: 'Personalize Your Workspace',
       description: 'Make DocFlexly more comfortable to use across different screens and working environments.',
       duration: 'Workspace preferences',
