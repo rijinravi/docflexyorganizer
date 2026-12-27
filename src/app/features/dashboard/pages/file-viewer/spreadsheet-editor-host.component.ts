@@ -102,7 +102,8 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
     const editor = document.createElement('xlsx-editor') as unknown as XlsxEditorElement;
     editor.fileName = this.fileName;
     editor.readOnly = this.readOnly;
-    editor.theme = this.isDarkTheme() ? 'dark' : 'light';
+    // Inherit the application-wide Office theme from data-office-theme.
+    editor.theme = 'auto';
     editor.showToolbar = true;
     editor.showFormulaBar = true;
 
@@ -193,12 +194,12 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
     this.themeObserver?.disconnect();
     this.themeObserver = new MutationObserver(() => {
       if (this.editor) {
-        this.editor.theme = this.isDarkTheme() ? 'dark' : 'light';
+        this.editor.theme = 'auto';
       }
     });
     this.themeObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['class']
+      attributeFilter: ['class', 'data-office-theme']
     });
   }
 
