@@ -27,7 +27,7 @@
       <div class="form-row">
         <label>Email address</label>
         <div class="email-row">
-          <input type="email" [formControl]="emailForm.controls.email" placeholder="you@company.com">
+          <input type="email" [formControl]="emailForm.controls.email" autocomplete="off" placeholder="you@company.com">
           <button type="button" (click)="checkEmail()" [disabled]="busy">{{busy?'Checking…':'Validate email'}}</button>
         </div>
         <div class="recovery-row">
@@ -40,7 +40,7 @@
         <label>Email verification code</label>
         <div class="email-row otp-row">
           <span class="sensitive-input-wrap otp-input-wrap">
-            <input [value]="otp" (input)="otp=$any($event.target).value" [type]="showOtp ? 'text' : 'password'" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
+            <input [value]="otp" (input)="otp=$any($event.target).value" [type]="showOtp ? 'text' : 'password'" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6-digit code">
             <button type="button" class="sensitive-toggle" (click)="showOtp = !showOtp" [attr.aria-label]="showOtp ? 'Hide verification code' : 'Show verification code'" [attr.aria-pressed]="showOtp"><i class="pi" [ngClass]="showOtp ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true"></i></button>
           </span>
           <button type="button" (click)="verifyOtp()" [disabled]="busy">Verify code</button>
@@ -69,16 +69,16 @@
     <ng-container *ngIf="paymentComplete">
       <h1>Request your enterprise</h1>
       <p class="muted">Payment is verified. Submit your organization details for manual approval.</p>
-      <form [formGroup]="enterpriseForm" (ngSubmit)="submitEnterprise()">
-        <div class="form-row"><label>Enterprise name *</label><input formControlName="enterpriseName"></div>
-        <div class="form-row"><label>Address</label><input formControlName="addressLine1"></div>
+      <form [formGroup]="enterpriseForm" (ngSubmit)="submitEnterprise()" autocomplete="off">
+        <div class="form-row"><label>Enterprise name *</label><input formControlName="enterpriseName" autocomplete="off"></div>
+        <div class="form-row"><label>Address</label><input formControlName="addressLine1" autocomplete="off"></div>
         <div class="two">
-          <div class="form-row"><label>City</label><input formControlName="city"></div>
-          <div class="form-row"><label>State</label><input formControlName="state"></div>
+          <div class="form-row"><label>City</label><input formControlName="city" autocomplete="off"></div>
+          <div class="form-row"><label>State</label><input formControlName="state" autocomplete="off"></div>
         </div>
         <div class="two">
-          <div class="form-row"><label>PIN code</label><input formControlName="zip" inputmode="numeric" autocomplete="postal-code" maxlength="6" minlength="6" pattern="[1-9][0-9]{5}" placeholder="6-digit PIN code" (input)="onEnterpriseZipInput($event)"><small *ngIf="enterpriseForm.controls.zip.invalid && enterpriseForm.controls.zip.touched">Enter a valid 6-digit Indian PIN code.</small></div>
-          <div class="form-row"><label>Mobile number *</label><span class="sensitive-input-wrap"><input formControlName="phone" [type]="showEnterprisePhone ? 'tel' : 'password'" inputmode="numeric" autocomplete="tel-national" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" (input)="onEnterprisePhoneInput($event)"><button type="button" class="sensitive-toggle" (click)="showEnterprisePhone = !showEnterprisePhone" [attr.aria-label]="showEnterprisePhone ? 'Hide mobile number' : 'Show mobile number'" [attr.aria-pressed]="showEnterprisePhone"><i class="pi" [ngClass]="showEnterprisePhone ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true"></i></button></span><small *ngIf="enterpriseForm.controls.phone.invalid && enterpriseForm.controls.phone.touched">Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.</small></div>
+          <div class="form-row"><label>PIN code</label><input formControlName="zip" inputmode="numeric" autocomplete="off" maxlength="6" minlength="6" pattern="[1-9][0-9]{5}" placeholder="6-digit PIN code" (input)="onEnterpriseZipInput($event)"><small *ngIf="enterpriseForm.controls.zip.invalid && enterpriseForm.controls.zip.touched">Enter a valid 6-digit Indian PIN code.</small></div>
+          <div class="form-row"><label>Mobile number *</label><span class="sensitive-input-wrap"><input formControlName="phone" [type]="showEnterprisePhone ? 'tel' : 'password'" inputmode="numeric" autocomplete="off" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" (input)="onEnterprisePhoneInput($event)"><button type="button" class="sensitive-toggle" (click)="showEnterprisePhone = !showEnterprisePhone" [attr.aria-label]="showEnterprisePhone ? 'Hide mobile number' : 'Show mobile number'" [attr.aria-pressed]="showEnterprisePhone"><i class="pi" [ngClass]="showEnterprisePhone ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true"></i></button></span><small *ngIf="enterpriseForm.controls.phone.invalid && enterpriseForm.controls.phone.touched">Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.</small></div>
         </div>
         <button class="primary" [disabled]="busy">{{busy?'Submitting…':'Submit enterprise request'}}</button>
       </form>
