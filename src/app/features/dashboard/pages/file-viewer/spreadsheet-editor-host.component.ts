@@ -91,6 +91,7 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
   private viewInitialized = false;
   private destroyed = false;
   private lastLoadedBytes?: Uint8Array | ArrayBuffer;
+  private themeObserver?: MutationObserver;
 
   ngAfterViewInit(): void {
     this.viewInitialized = true;
@@ -101,7 +102,7 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
     const editor = document.createElement('xlsx-editor') as unknown as XlsxEditorElement;
     editor.fileName = this.fileName;
     editor.readOnly = this.readOnly;
-    editor.theme = 'light';
+    editor.theme = this.isDarkTheme() ? 'dark' : 'light';
     editor.showToolbar = true;
     editor.showFormulaBar = true;
 
@@ -152,6 +153,7 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
 
     this.editor = editor;
     this.surfaceHost.nativeElement.appendChild(editor);
+    this.observeApplicationTheme();
 
     if (this.bytes) {
       void this.loadWorkbook(this.bytes);
@@ -174,8 +176,30 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.themeObserver?.disconnect();
+    this.themeObserver = undefined;
     this.editor?.remove();
     this.editor = undefined;
+  }
+
+
+  /** Keep the spreadsheet editor synchronized with DocFlexly's theme toggle. */
+  private isDarkTheme(): boolean {
+    return document.documentElement.classList.contains('dark') ||
+      localStorage.getItem('theme') === 'dark';
+  }
+
+  private observeApplicationTheme(): void {
+    this.themeObserver?.disconnect();
+    this.themeObserver = new MutationObserver(() => {
+      if (this.editor) {
+        this.editor.theme = this.isDarkTheme() ? 'dark' : 'light';
+      }
+    });
+    this.themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
   }
 
   private async loadWorkbook(bytes: Uint8Array | ArrayBuffer): Promise<void> {
