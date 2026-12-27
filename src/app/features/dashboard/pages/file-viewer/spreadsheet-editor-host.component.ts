@@ -115,6 +115,9 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
       capabilities: {
         share: false,
         comment: false
+      },
+      options: {
+        defaults: {}
       }
     };
 
