@@ -15,9 +15,9 @@
   <section class="create-panel" *ngIf="showEnterpriseForm">
     <h2>New enterprise</h2>
     <div class="form-grid">
-      <label>Enterprise name<input [(ngModel)]="enterpriseName" placeholder="Enterprise name" /></label>
-      <label>Email address<input [(ngModel)]="enterpriseEmail" type="email" placeholder="admin@company.com" /></label>
-      <label>Primary city<input [(ngModel)]="enterpriseCity" placeholder="City" /></label>
+      <label>Enterprise name<input [(ngModel)]="enterpriseName" name="admin-enterprise-name" autocomplete="off" placeholder="Enterprise name" /></label>
+      <label>Email address<input [(ngModel)]="enterpriseEmail" name="admin-enterprise-email" type="email" autocomplete="off" placeholder="admin@company.com" /></label>
+      <label>Primary city<input [(ngModel)]="enterpriseCity" name="admin-enterprise-city" autocomplete="off" placeholder="City" /></label>
     </div>
     <div class="form-actions">
       <button class="secondary-btn" type="button" (click)="showEnterpriseForm = false">Cancel</button>
@@ -54,7 +54,7 @@
       <div class="create-panel compact" *ngIf="showDepartmentForm">
         <h3>Create department</h3>
         <div class="inline-form">
-          <input [(ngModel)]="departmentName" placeholder="Department name" />
+          <input [(ngModel)]="departmentName" name="admin-department-name" autocomplete="off" placeholder="Department name" />
           <input aria-label="Department color" type="color" [(ngModel)]="departmentColor" />
           <button type="button" class="primary-btn" [disabled]="saving || !departmentName.trim()" (click)="createDepartment()">Save</button>
         </div>
@@ -151,7 +151,7 @@
           Existing active login accounts are listed below. Select Link beside an account to add it to this enterprise.
         </div>
 
-        <input class="search-input" [(ngModel)]="userFilter" placeholder="Search users by name or email…" />
+        <input class="search-input" [(ngModel)]="userFilter" name="admin-user-filter" autocomplete="off" placeholder="Search users by name or email…" />
         <div class="loading" *ngIf="usersLoading">Loading users…</div>
 
         <div class="user-list" *ngIf="!selectedDepartmentId && !usersLoading">
