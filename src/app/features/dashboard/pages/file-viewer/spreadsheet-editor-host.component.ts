@@ -189,6 +189,11 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
       fileName: this.fileName,
       readOnly: this.readOnly,
       canEdit: !this.readOnly,
+      // Keep the built-in Excel ribbon and formula bar visible so users can
+      // enter formulas (for example =SUM(A1:A10)) and use the editor's
+      // calculation engine. Formula results recalculate as workbook values change.
+      showToolbar: true,
+      showFormulaBar: true,
       theme: 'light' as const,
       onDirtyChange: (dirty: boolean) => this.dirtyChange.emit(dirty),
       onWorkbookWarning: (warnings: string[]) => this.workbookWarning.emit(warnings),
