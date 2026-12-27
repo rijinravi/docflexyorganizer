@@ -10,13 +10,28 @@ import {
   SimpleChanges,
   ViewChild
 } from '@angular/core';
-import { mountEditorSurface, type EditorBinding } from 'xlsx-angular-viewer';
+import { defineXlsxEditor } from 'xlsx-angular-viewer';
+
+type XlsxEditorElement = HTMLElement & {
+  bytes?: Uint8Array | ArrayBuffer;
+  fileName: string;
+  readOnly: boolean;
+  theme: 'light' | 'dark' | 'auto';
+  showToolbar: boolean;
+  showFormulaBar: boolean;
+  load(bytes: Uint8Array | ArrayBuffer, fileName?: string): Promise<void>;
+  save(): Promise<Blob>;
+  markClean(): void;
+  select(reference: string): void;
+  setActiveSheet(index: number): void;
+};
 
 /**
- * Angular host for the framework-neutral spreadsheet surface.
+ * Hosts the full xlsx-angular-viewer editor.
  *
- * Using mountEditorSurface avoids importing the package's Angular component
- * declaration, whose published .d.ts omits Angular's static component metadata.
+ * The previous mountEditorSurface API intentionally renders only the grid.
+ * The full <xlsx-editor> element is required for the Excel ribbon, formula
+ * bar, native worksheet tabs, and built-in formula/calculation workflows.
  */
 @Component({
   selector: 'app-spreadsheet-editor-host',
@@ -30,31 +45,27 @@ import { mountEditorSurface, type EditorBinding } from 'xlsx-angular-viewer';
       width: 100%;
       height: 100%;
       min-width: 0;
-      min-height: 480px;
+      min-height: 0;
       overflow: hidden;
     }
 
     .xlsx-editor-surface {
       display: flex;
       flex: 1 1 0%;
-      flex-direction: column;
       width: 100%;
       height: 100%;
       min-width: 0;
-      min-height: 480px;
+      min-height: 0;
       overflow: hidden;
     }
 
-    /* xlsx-editor is a custom element; custom elements are inline by default.
-       Its internal .xve-frame uses the host's height, so give it a real block
-       formatting context and a definite minimum height. */
     .xlsx-editor-surface xlsx-editor {
       display: block;
       flex: 1 1 0%;
       width: 100%;
       height: 100%;
       min-width: 0;
-      min-height: 480px;
+      min-height: 0;
     }
   `]
 })
@@ -66,83 +77,115 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
   @Output() dirtyChange = new EventEmitter<boolean>();
   @Output() workbookWarning = new EventEmitter<string[]>();
   @Output() workbookError = new EventEmitter<Error>();
+  @Output() sheetChange = new EventEmitter<{ index: number; name: string }>();
 
   @ViewChild('surfaceHost', { static: true })
   private surfaceHost!: ElementRef<HTMLElement>;
 
-  private binding?: EditorBinding;
+  private editor?: XlsxEditorElement;
   private viewInitialized = false;
+  private destroyed = false;
+  private lastLoadedBytes?: Uint8Array | ArrayBuffer;
 
   ngAfterViewInit(): void {
     this.viewInitialized = true;
 
-    // mountEditorSurface initially forwards its options before appending the
-    // custom element to the host. Loading bytes in that first update can run
-    // before the element is connected, and the binding intentionally swallows
-    // that initial load rejection. Mount without bytes, then load after mount.
-    const options = this.createOptions();
-    const initialBytes = options.bytes;
-    options.bytes = undefined;
+    // Register and mount the package's complete editor, not its grid-only
+    // surface. This provides the ribbon, formula bar and native sheet tabs.
+    defineXlsxEditor();
+    const editor = document.createElement('xlsx-editor') as XlsxEditorElement;
+    editor.fileName = this.fileName;
+    editor.readOnly = this.readOnly;
+    editor.theme = 'light';
+    editor.showToolbar = true;
+    editor.showFormulaBar = true;
 
-    this.binding = mountEditorSurface(this.surfaceHost.nativeElement, options);
-    this.configureConditionalScrollbars();
+    editor.addEventListener('dirty-change', event => {
+      this.dirtyChange.emit(Boolean((event as CustomEvent<boolean>).detail));
+    });
+    editor.addEventListener('workbook-warning', event => {
+      const warnings = (event as CustomEvent<string[]>).detail;
+      this.workbookWarning.emit(Array.isArray(warnings) ? warnings : []);
+    });
+    editor.addEventListener('workbook-error', event => {
+      const detail = (event as CustomEvent<unknown>).detail;
+      this.workbookError.emit(detail instanceof Error ? detail : new Error(String(detail || 'Unable to open this workbook.')));
+    });
+    editor.addEventListener('sheet-change', event => {
+      const detail = (event as CustomEvent<{ index: number; name: string }>).detail;
+      if (detail && Number.isInteger(detail.index) && typeof detail.name === 'string') {
+        this.sheetChange.emit(detail);
+      }
+    });
 
-    if (initialBytes) {
-      void this.binding.load(initialBytes, this.fileName).then(() => {
-        // DocFlexly opens workbooks on the first worksheet consistently,
-        // rather than inheriting an accidental last-sheet selection.
-        this.binding?.setActiveSheet(0);
-        // The editor can initially focus the workbook's detected used range,
-        // which paints a large blue selection on first render. Start with a
-        // normal single-cell selection instead.
-        this.binding?.select('A1');
-      }).catch(error => {
-        this.workbookError.emit(
-          error instanceof Error ? error : new Error(String(error))
-        );
-      });
+    this.editor = editor;
+    this.surfaceHost.nativeElement.appendChild(editor);
+
+    if (this.bytes) {
+      void this.loadWorkbook(this.bytes);
     }
   }
 
-  ngOnChanges(_changes: SimpleChanges): void {
-    if (this.viewInitialized) {
-      this.binding?.update(this.createOptions());
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!this.viewInitialized || !this.editor) return;
+
+    if (changes['readOnly']) {
+      this.editor.readOnly = this.readOnly;
+    }
+    if (changes['fileName']) {
+      this.editor.fileName = this.fileName;
+    }
+    if (changes['bytes'] && this.bytes && this.bytes !== this.lastLoadedBytes) {
+      void this.loadWorkbook(this.bytes);
     }
   }
 
   ngOnDestroy(): void {
-    this.binding?.destroy();
-    this.binding = undefined;
+    this.destroyed = true;
+    this.editor?.remove();
+    this.editor = undefined;
+  }
+
+  private async loadWorkbook(bytes: Uint8Array | ArrayBuffer): Promise<void> {
+    if (!this.editor) return;
+    this.lastLoadedBytes = bytes;
+    try {
+      await this.editor.load(bytes, this.fileName);
+      if (this.destroyed || !this.editor) return;
+
+      // Start consistently on the first worksheet and at cell A1.
+      this.editor.setActiveSheet(0);
+      this.editor.select('A1');
+      this.configureConditionalScrollbars();
+    } catch (error) {
+      if (!this.destroyed) {
+        this.workbookError.emit(error instanceof Error ? error : new Error(String(error)));
+      }
+    }
   }
 
   save(): Promise<Blob> {
-    if (!this.binding) {
+    if (!this.editor) {
       return Promise.reject(new Error('The spreadsheet editor is not ready.'));
     }
-    return this.binding.save();
+    return this.editor.save();
   }
 
   markClean(): void {
-    this.binding?.markClean();
+    this.editor?.markClean();
   }
 
   select(reference: string): void {
-    this.binding?.select(reference);
+    this.editor?.select(reference);
   }
 
   setActiveSheet(index: number): void {
-    this.binding?.setActiveSheet(index);
+    this.editor?.setActiveSheet(index);
   }
 
-  /**
-   * Keep both worksheet scroll axes available, but only show a scrollbar
-   * when the worksheet content actually exceeds the visible grid viewport.
-   * The editor renders its grid inside its own Shadow DOM, so these styles
-   * must be installed there rather than in the Angular component stylesheet.
-   */
+  /** Keep worksheet scrollbars available inside the editor's Shadow DOM. */
   private configureConditionalScrollbars(): void {
-    const editor = this.surfaceHost.nativeElement.querySelector('xlsx-editor');
-    const shadowRoot = editor?.shadowRoot;
+    const shadowRoot = this.editor?.shadowRoot;
     if (!shadowRoot || shadowRoot.querySelector('#docflexly-scrollbar-style')) return;
 
     const style = document.createElement('style');
@@ -154,16 +197,8 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
         scrollbar-color: #8b98a5 #e8edf2;
         overscroll-behavior: contain;
       }
-
-      .xg-scroller::-webkit-scrollbar {
-        width: 12px;
-        height: 12px;
-      }
-
-      .xg-scroller::-webkit-scrollbar-track {
-        background: #e8edf2;
-      }
-
+      .xg-scroller::-webkit-scrollbar { width: 12px; height: 12px; }
+      .xg-scroller::-webkit-scrollbar-track { background: #e8edf2; }
       .xg-scroller::-webkit-scrollbar-thumb {
         min-width: 28px;
         min-height: 28px;
@@ -171,33 +206,9 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
         border-radius: 8px;
         background: #8b98a5;
       }
-
-      .xg-scroller::-webkit-scrollbar-thumb:hover {
-        background: #64748b;
-      }
-
-      .xg-scroller::-webkit-scrollbar-corner {
-        background: #e8edf2;
-      }
+      .xg-scroller::-webkit-scrollbar-thumb:hover { background: #64748b; }
+      .xg-scroller::-webkit-scrollbar-corner { background: #e8edf2; }
     `;
     shadowRoot.appendChild(style);
-  }
-
-  private createOptions() {
-    return {
-      bytes: this.bytes,
-      fileName: this.fileName,
-      readOnly: this.readOnly,
-      canEdit: !this.readOnly,
-      // Keep the built-in Excel ribbon and formula bar visible so users can
-      // enter formulas (for example =SUM(A1:A10)) and use the editor's
-      // calculation engine. Formula results recalculate as workbook values change.
-      showToolbar: true,
-      showFormulaBar: true,
-      theme: 'light' as const,
-      onDirtyChange: (dirty: boolean) => this.dirtyChange.emit(dirty),
-      onWorkbookWarning: (warnings: string[]) => this.workbookWarning.emit(warnings),
-      onWorkbookError: (error: Error) => this.workbookError.emit(error)
-    };
   }
 }
