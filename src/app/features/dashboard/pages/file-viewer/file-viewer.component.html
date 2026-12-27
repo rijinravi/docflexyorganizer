@@ -679,9 +679,21 @@
               {{ note.CreatedBy || 'User' }}
             </span>
 
-            <span>
-              {{ note.CreateDate | date:'medium' }}
-            </span>
+            <div class="flex items-center gap-2">
+              <span>
+                {{ note.CreateDate | date:'medium' }}
+              </span>
+              <button
+                *ngIf="note.CanDelete"
+                pButton
+                type="button"
+                icon="pi pi-trash"
+                class="p-button-text p-button-rounded p-button-danger p-button-sm"
+                aria-label="Delete note"
+                title="Delete note"
+                (click)="deleteNote(note)">
+              </button>
+            </div>
 
           </div>
 
