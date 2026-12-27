@@ -62,6 +62,7 @@ export interface FileNote {
   FileContentID: number;
   FileNotes: string;
   CreateDate: string;
+  CreatedBy?: string | null;
 }
 
 export interface AddNotePayload {
