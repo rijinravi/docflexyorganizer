@@ -110,13 +110,11 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
     // These are application capabilities, not ribbon actions: disabling them
     // removes their commands from the title bar, command search, and menus.
     // DocFlexly owns persistence through its separate Save Changes action.
-    editor.hiddenActions = ['close'];
+    editor.hiddenActions = ['close', 'save', 'find'];
     editor.customization = {
       capabilities: {
-        save: false,
         share: false,
-        comment: false,
-        find: false
+        comment: false
       }
     };
 
