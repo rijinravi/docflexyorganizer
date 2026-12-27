@@ -434,3 +434,71 @@
 }
 .service-status-banner strong { display:block; margin-bottom:0.25rem; }
 .service-status-banner p { margin:0.2rem 0 0; }
+
+
+/* Keep the login page in light mode and protect its labels from global theme
+   rules used by authenticated application screens. */
+:host .form-side,
+:host .form-content {
+  background-color: #ffffff !important;
+  color: #1f2937 !important;
+}
+
+:host .welcome-heading {
+  display: block !important;
+  color: #087d91 !important;
+}
+
+:host .welcome-subtext {
+  color: #5f6b76 !important;
+}
+
+:host .input-group {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+:host .input-group > label {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #374151 !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+
+:host .input-wrapper input,
+:host .password-input-wrapper input {
+  background-color: #eff5fa !important;
+  color: #1f2937 !important;
+  -webkit-text-fill-color: #1f2937 !important;
+  caret-color: #1f2937;
+}
+
+:host .input-wrapper input::placeholder,
+:host .password-input-wrapper input::placeholder {
+  color: #6b7280 !important;
+  -webkit-text-fill-color: #6b7280 !important;
+  opacity: 1;
+}
+
+/* Chrome/Edge autofill can otherwise retain dark-mode text styling. */
+:host .input-wrapper input:-webkit-autofill,
+:host .password-input-wrapper input:-webkit-autofill,
+:host .input-wrapper input:-webkit-autofill:hover,
+:host .password-input-wrapper input:-webkit-autofill:hover,
+:host .input-wrapper input:-webkit-autofill:focus,
+:host .password-input-wrapper input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #1f2937 !important;
+  box-shadow: 0 0 0 1000px #eff5fa inset !important;
+  caret-color: #1f2937 !important;
+}
+
+:host .subscribe-link {
+  color: #5f6b76 !important;
+}
+
+:host .subscribe-link a {
+  color: #087d80 !important;
+}
