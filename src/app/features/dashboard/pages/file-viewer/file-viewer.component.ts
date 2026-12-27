@@ -106,6 +106,10 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   newNoteText = '';
   isSavingNote = false;
   isLoadingNotes = false;
+  showDeleteNoteDialog = false;
+  notePendingDeletion: FileNote | null = null;
+  isDeletingNote = false;
+  deleteNoteError = '';
 
 
   workbook: XLSX.WorkBook | null = null;
@@ -995,18 +999,37 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   deleteNote(note: FileNote) {
     if (this.isReadOnlyPreview || !note?.CanDelete || !note.FileContentNotesID) return;
-    const confirmed = window.confirm('Delete this note? This will remove it from the document notes list.');
-    if (!confirmed) return;
+    this.notePendingDeletion = note;
+    this.deleteNoteError = '';
+    this.showDeleteNoteDialog = true;
+  }
 
+  cancelDeleteNote() {
+    if (this.isDeletingNote) return;
+    this.showDeleteNoteDialog = false;
+    this.notePendingDeletion = null;
+    this.deleteNoteError = '';
+  }
+
+  confirmDeleteNote() {
+    const note = this.notePendingDeletion;
+    if (!note || this.isDeletingNote) return;
+
+    this.isDeletingNote = true;
+    this.deleteNoteError = '';
     this.dashboardService.deleteNote(note.FileContentNotesID).subscribe({
       next: () => {
         this.notesList = this.notesList.filter(x => x.FileContentNotesID !== note.FileContentNotesID);
+        this.isDeletingNote = false;
+        this.showDeleteNoteDialog = false;
+        this.notePendingDeletion = null;
       },
       error: (err) => {
         console.error('Failed to delete note', err);
-        window.alert(err?.status === 403
-          ? 'You can only delete notes you created.'
-          : 'Unable to delete this note. Please try again.');
+        this.isDeletingNote = false;
+        this.deleteNoteError = err?.status === 403
+          ? 'You do not have permission to delete this note.'
+          : 'We could not delete this note. Please try again.';
       }
     });
   }
