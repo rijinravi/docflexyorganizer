@@ -97,18 +97,6 @@ export class HelpSupportComponent {
       ]
     },
     {
-      number: '07',
-      title: 'Subscriptions & Administration',
-      description: 'Understand the administrative tools used to manage enterprise subscriptions and access.',
-      duration: 'Administration',
-      topics: [
-        'Review subscription plans, storage, payment and renewal information',
-        'Review enterprise subscription approval requests',
-        'Manage enterprises, departments and linked users',
-        'Understand the difference between enterprise and team-member permissions'
-      ]
-    },
-    {
       number: '08',
       title: 'Personalize Your Workspace',
       description: 'Make DocFlexly more comfortable to use across different screens and working environments.',
