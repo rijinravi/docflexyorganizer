@@ -106,6 +106,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   uploadSubmitted = false;
   isDeleteMode = false;
   isMoveMode = false;
+  canMoveDocuments = false;
   showMoveDialog = false;
   targetDepartmentId: number | null = null;
   isMovingFiles = false;
@@ -423,7 +424,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
   loadDepartments() {
     const user = this.authService.getCurrentUser();
     const enterpriseId = user?.selectedEnterpriseId ? Number(user.selectedEnterpriseId) : 0;
-    
+
+    this.canMoveDocuments = false;
+    if (enterpriseId > 0) {
+      this.subs.add(this.dashboardService.canMoveDocuments(enterpriseId).subscribe({
+        next: result => this.canMoveDocuments = result?.canMove === true,
+        error: () => this.canMoveDocuments = false
+      }));
+    }
 
     const obs$ = this.dashboardService.getDepartmentsByEnterpriseId(enterpriseId);
 
@@ -579,7 +587,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 }
 
   toggleMoveMode(): void {
-    if (this.isSpecialUser || this.isReadOnlyPreview || this.isGlobalSearchMode) return;
+    if (this.isSpecialUser || this.isReadOnlyPreview || this.isGlobalSearchMode || !this.canMoveDocuments) return;
     this.isMoveMode = !this.isMoveMode;
     this.isDeleteMode = false;
     this.selectedFiles = [];
