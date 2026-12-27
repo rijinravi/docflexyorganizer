@@ -461,7 +461,8 @@
         [showOpenFileButton]="false" [showHandToolButton]="false" [showPresentationModeButton]="false" [showRotateButton]="true"
         [showPropertiesButton]="false" [showPagingButtons]="true" [showPageNumber]="true" [showZoomButtons]="true"
         [showSecondaryToolbarButton]="false" [showSpreadButton]="false" [showBookModeButton]="false" [showBorders]="true"
-        [showEditorButtons]="false"
+        [showEditorButtons]="true" [showTextEditor]="!isReadOnlyPreview" [showStampEditor]="!isReadOnlyPreview"
+        [showDrawEditor]="false" [showHighlightEditor]="false" [showEraserEditor]="false" [showUndoRedoButtons]="false"
         (annotationEditorEvent)="onPdfAnnotationChanged($event)" (pdfLoaded)="onPdfViewerReady($event)" (updateFindMatchesCount)="onPdfFindMatchesCount($event)" (pagesLoaded)="onPdfPagesLoaded($event)"
         class="min-h-0 flex-1 block"></ngx-extended-pdf-viewer>
     </div>
