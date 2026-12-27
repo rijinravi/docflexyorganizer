@@ -80,6 +80,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
       ? raw
       : '#f59e0b';
   }
+
+  get moveTargetDepartments(): Department[] {
+    return this.departments.filter(dept => Number(dept.DepartmentId) !== Number(this.departmentId));
+  }
   
   startDate?: string;
   endDate?: string;
