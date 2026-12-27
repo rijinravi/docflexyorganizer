@@ -101,6 +101,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   uploadError = '';
   uploadSubmitted = false;
   isDeleteMode = false;
+  isMoveMode = false;
+  showMoveDialog = false;
+  targetDepartmentId: number | null = null;
+  isMovingFiles = false;
+  moveError = '';
+  moveSuccess = '';
   selectedFiles: any[] = [];
  
 
@@ -566,6 +572,65 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   });
 }
+
+  toggleMoveMode(): void {
+    if (this.isSpecialUser || this.isReadOnlyPreview || this.isGlobalSearchMode) return;
+    this.isMoveMode = !this.isMoveMode;
+    this.isDeleteMode = false;
+    this.selectedFiles = [];
+    this.moveError = '';
+    this.moveSuccess = '';
+  }
+
+  openMoveDialog(): void {
+    if (!this.isMoveMode || this.selectedFiles.length === 0) return;
+    this.targetDepartmentId = null;
+    this.moveError = '';
+    this.showMoveDialog = true;
+  }
+
+  closeMoveDialog(): void {
+    if (this.isMovingFiles) return;
+    this.showMoveDialog = false;
+    this.moveError = '';
+  }
+
+  confirmMoveFiles(): void {
+    if (this.isSpecialUser || this.isReadOnlyPreview || this.isMovingFiles) return;
+    if (!this.targetDepartmentId) {
+      this.moveError = 'Select a destination department.';
+      return;
+    }
+
+    const ids = this.selectedFiles
+      .map(file => Number(file.FileContentID))
+      .filter(id => Number.isInteger(id) && id > 0);
+    if (!ids.length) {
+      this.moveError = 'Select at least one document.';
+      return;
+    }
+
+    this.isMovingFiles = true;
+    this.moveError = '';
+    this.dashboardService.moveFiles(ids, this.targetDepartmentId).subscribe({
+      next: (response: any) => {
+        this.isMovingFiles = false;
+        this.showMoveDialog = false;
+        this.moveSuccess = response?.message || 'Documents moved successfully.';
+        this.selectedFiles = [];
+        this.isMoveMode = false;
+        this.isDeleteMode = false;
+        this.loadFiles();
+        this.loadDepartments();
+      },
+      error: (error: any) => {
+        this.isMovingFiles = false;
+        this.moveError = error?.error?.message ||
+          error?.error ||
+          'Unable to move the selected documents. Please verify your permissions and try again.';
+      }
+    });
+  }
 
 deleteSelectedFiles(ids: number[]): void {
   if (this.isSpecialUser) return;
