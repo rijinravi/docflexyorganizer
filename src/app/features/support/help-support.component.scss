@@ -1,6 +1,6 @@
  :host{display:block;color:#1d343a}
 .help-page{min-height:100vh;background:#f5f8f9;padding:0 5vw 28px}
-.help-topbar{max-width:1180px;height:76px;margin:auto;display:flex;align-items:center;justify-content:space-between}
+.help-topbar{position:sticky;top:0;z-index:100;max-width:1180px;height:76px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;background:#f5f8f9;box-shadow:0 6px 14px -14px rgba(20,55,60,.45)}
 .brand{display:flex;align-items:center;gap:10px;color:#203b40;text-decoration:none;font-size:20px;font-weight:800}
 .brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#dff4f2;color:#078889}
 .back-link{color:#087d80;text-decoration:none;font-size:13px;font-weight:700}
