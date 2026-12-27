@@ -63,6 +63,7 @@ export interface FileNote {
   FileNotes: string;
   CreateDate: string;
   CreatedBy?: string | null;
+  CanDelete?: boolean;
 }
 
 export interface AddNotePayload {
@@ -178,6 +179,10 @@ export class DashboardService {
 
   addNote(payload: AddNotePayload): Observable<any> {
     return this.http.post(`${this.baseUrl}/FileContent/AddNotes`, payload);
+  }
+
+  deleteNote(noteId: number): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/FileContent/DeleteNote/${noteId}`);
   }
 
   uploadFile(formData: FormData): Observable<HttpEvent<any>> {
