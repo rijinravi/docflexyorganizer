@@ -75,13 +75,13 @@
 
     <div
       *ngIf="!isGlobalSearchMode"
-      class="toolbar flex items-center justify-end
+      class="toolbar flex flex-wrap items-center justify-end
              gap-3 p-4
              border-b border-gray-100
              bg-gray-50/50">
 
       <!-- Search -->
-      <div class="search-box relative w-72 h-[38px]">
+      <div class="search-box relative w-72 min-w-[200px] h-[38px] flex-1">
 
         <i
           class="pi pi-search absolute
@@ -119,8 +119,8 @@
         type="button"
         [label]="isMoveMode ? 'Cancel Move' : 'Move'"
         [icon]="isMoveMode ? 'pi pi-times' : 'pi pi-folder'"
-        class="h-[38px] px-4 rounded-lg flex items-center gap-2 text-sm font-semibold border-none"
-        [ngClass]="isMoveMode ? 'p-button-secondary' : 'p-button-outlined p-button-primary'"
+        class="move-mode-button h-[38px] min-w-[104px] px-4 rounded-lg flex items-center justify-center gap-2 text-sm font-semibold border-none shadow-sm"
+        [ngClass]="isMoveMode ? 'move-mode-cancel' : 'move-mode-active'"
         (click)="toggleMoveMode()">
       </button>
 
@@ -129,7 +129,7 @@
         type="button"
         [label]="'Move ' + selectedFiles.length + ' Selected'"
         icon="pi pi-arrow-right-arrow-left"
-        class="h-[38px] px-4 rounded-lg flex items-center gap-2 text-sm font-semibold border-none bg-teal-600 text-white"
+        class="move-selected-button h-[38px] px-4 rounded-lg flex items-center gap-2 text-sm font-semibold border-none shadow-sm"
         (click)="openMoveDialog()">
       </button>
 
