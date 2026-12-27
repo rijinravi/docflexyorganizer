@@ -1235,3 +1235,20 @@ html.dark app-customer-department-management .page .create-row,html.dark app-cus
 html.dark app-customer-department-management .page .department-card { border-color:var(--me-surface-border)!important; }
 html.dark app-customer-department-management .page .refresh,html.dark app-customer-department-management .page .edit-button,html.dark app-customer-department-management .page .cancel,html.dark app-customer-department-management .page .close { background:var(--me-surface-ground)!important; border-color:var(--me-surface-border)!important; color:var(--me-text-primary)!important; }
 html.dark app-customer-department-management .page .delete-dialog p,html.dark app-customer-department-management .page .delete-dialog small { color:var(--me-text-secondary)!important; }
+
+
+/* The team page's inner container is intentionally width-limited; paint its
+   full route host as well so the outer gutters follow the active theme. */
+html.dark app-manage-team {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  background: var(--me-surface-ground) !important;
+}
+html.dark app-manage-team .team-page {
+  background: transparent !important;
+}
+html.dark .page-content:has(app-manage-team),
+html.dark .main-area:has(app-manage-team) {
+  background: var(--me-surface-ground) !important;
+}
