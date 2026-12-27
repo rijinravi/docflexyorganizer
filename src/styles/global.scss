@@ -1216,3 +1216,22 @@ html body .file-viewer-container .pdf-search-toolbar-inline input[type="search"]
 .dark .p-menuitem-link:hover {
   background: var(--me-primary-light) !important;
 }
+
+
+/* Dark-mode page canvas corrections for screens using older surface tokens. */
+html.dark .team-page { min-height:calc(100vh - 40px); background:var(--me-surface-ground)!important; color:var(--me-text-primary)!important; }
+html.dark .team-page .page-header h1,html.dark .team-page .section-heading h2,html.dark .team-page .metric-content strong,html.dark .team-page .member-name-line strong { color:var(--me-text-primary)!important; }
+html.dark .team-page .page-header p,html.dark .team-page .section-heading p,html.dark .team-page .metric-label,html.dark .team-page .metric-note,html.dark .team-page .member-email,html.dark .team-page .helper-text { color:var(--me-text-secondary)!important; }
+html.dark .team-page .btn-outline { background:var(--me-surface-card)!important; border-color:var(--me-surface-border)!important; color:var(--me-text-primary)!important; }
+html.dark .team-page .seat-notice,html.dark .team-page .members-footer { background:var(--me-surface-ground)!important; color:var(--me-text-secondary)!important; border-color:var(--me-surface-border)!important; }
+
+html.dark app-customer-department-management .page { min-height:calc(100vh - 40px); background:var(--me-surface-ground)!important; color:var(--me-text-primary)!important; }
+html.dark app-customer-department-management .page h1,html.dark app-customer-department-management .page h2,html.dark app-customer-department-management .page h3,html.dark app-customer-department-management .page .department-info strong,html.dark app-customer-department-management .page .delete-dialog h2,html.dark app-customer-department-management .page .delete-stats strong { color:var(--me-text-primary)!important; }
+html.dark app-customer-department-management .page .panel,html.dark app-customer-department-management .page .delete-dialog { background:var(--me-surface-card)!important; border-color:var(--me-surface-border)!important; color:var(--me-text-primary)!important; }
+html.dark app-customer-department-management .page .heading p,html.dark app-customer-department-management .page .section-title p,html.dark app-customer-department-management .page .department-info small,html.dark app-customer-department-management .page .create-hint,html.dark app-customer-department-management .page .empty,html.dark app-customer-department-management .page .loading,html.dark app-customer-department-management .page .delete-intro,html.dark app-customer-department-management .page .delete-stats span { color:var(--me-text-secondary)!important; }
+html.dark app-customer-department-management .page input:not([type=color]),html.dark app-customer-department-management .page select { background:var(--me-surface-ground)!important; color:var(--me-text-primary)!important; border-color:var(--me-surface-border)!important; }
+html.dark app-customer-department-management .page input::placeholder { color:var(--me-text-secondary)!important; }
+html.dark app-customer-department-management .page .create-row,html.dark app-customer-department-management .page .visibility-control,html.dark app-customer-department-management .page .delete-stats>div { background:var(--me-surface-ground)!important; border-color:var(--me-surface-border)!important; }
+html.dark app-customer-department-management .page .department-card { border-color:var(--me-surface-border)!important; }
+html.dark app-customer-department-management .page .refresh,html.dark app-customer-department-management .page .edit-button,html.dark app-customer-department-management .page .cancel,html.dark app-customer-department-management .page .close { background:var(--me-surface-ground)!important; border-color:var(--me-surface-border)!important; color:var(--me-text-primary)!important; }
+html.dark app-customer-department-management .page .delete-dialog p,html.dark app-customer-department-management .page .delete-dialog small { color:var(--me-text-secondary)!important; }
