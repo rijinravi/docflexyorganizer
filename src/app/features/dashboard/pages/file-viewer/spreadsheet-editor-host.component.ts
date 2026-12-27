@@ -21,7 +21,7 @@ type XlsxEditorElement = HTMLElement & {
   showFormulaBar: boolean;
   hiddenActions: string[];
   customization: {
-    capabilities: { share: boolean; comment: boolean };
+    capabilities: Record<string, boolean>;
     options: { defaults: Record<string, boolean> };
   };
   load(bytes: Uint8Array | ArrayBuffer, fileName?: string): Promise<void>;
@@ -110,11 +110,17 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
     // These are application capabilities, not ribbon actions: disabling them
     // removes their commands from the title bar, command search, and menus.
     // DocFlexly owns persistence through its separate Save Changes action.
-    editor.hiddenActions = ['close', 'save', 'find'];
+    // Capabilities remove these actions from every UI surface, including
+    // the title bar and the "Tell me" command search. The custom type uses a
+    // string-keyed map because the package's capability type is broader than
+    // the minimal two-key type exposed by some installed declarations.
+    editor.hiddenActions = ['close'];
     editor.customization = {
       capabilities: {
+        save: false,
         share: false,
-        comment: false
+        comment: false,
+        find: false
       },
       options: {
         defaults: {}
