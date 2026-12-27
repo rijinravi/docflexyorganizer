@@ -198,4 +198,8 @@ export class DashboardService {
       targetDepartmentId
     });
   }
+
+  canMoveDocuments(enterpriseId: number): Observable<{ canMove: boolean }> {
+    return this.http.get<{ canMove: boolean }>(`${this.baseUrl}/FileContent/CanMove/${enterpriseId}`);
+  }
 }
