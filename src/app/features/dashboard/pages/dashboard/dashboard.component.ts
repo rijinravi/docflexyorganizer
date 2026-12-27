@@ -542,6 +542,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   onDeleteButtonClick(): void {
   if (this.isSpecialUser || this.isReadOnlyPreview) return;
+  this.isMoveMode = false;
 
   // First click - enable selection mode
   if (!this.isDeleteMode) {
