@@ -1365,3 +1365,82 @@ html.dark app-subscription-admin .feedback.success {
   background: rgba(22, 128, 74, .16) !important;
   color: #86efac !important;
 }
+
+
+/* Document workspace chrome follows the application theme. Document pages
+   and workbook cell formatting remain owned by the source document. */
+html.dark .file-viewer-container {
+  background: var(--me-surface-ground, #1b1d20) !important;
+  color: var(--me-text-primary, #f1f5f9) !important;
+}
+html.dark .file-viewer-container > .toolbar {
+  background: var(--me-surface-card, #292d32) !important;
+  border-color: var(--me-surface-border, #41464d) !important;
+  color: var(--me-text-primary, #f1f5f9) !important;
+  box-shadow: none !important;
+}
+html.dark .file-viewer-container .breadcrumb .text-gray-400,
+html.dark .file-viewer-container .breadcrumb .text-gray-600,
+html.dark .file-viewer-container .breadcrumb .text-gray-700 {
+  color: var(--me-text-secondary, #aab4c0) !important;
+}
+html.dark .file-viewer-container .breadcrumb .text-teal-700 {
+  color: #5eead4 !important;
+}
+html.dark .file-viewer-container .viewer-content {
+  background: var(--me-surface-ground, #1b1d20) !important;
+}
+html.dark .file-viewer-container .voice-search-panel {
+  background: #173b3a !important;
+  border-color: #285c58 !important;
+  color: #e2f7f3 !important;
+}
+html.dark .file-viewer-container .voice-search-panel .text-gray-800,
+html.dark .file-viewer-container .voice-search-panel .text-gray-600,
+html.dark .file-viewer-container .voice-search-panel .text-gray-500 {
+  color: #d1e5e3 !important;
+}
+html.dark .file-viewer-container .pdf-search-toolbar {
+  background: #292d32 !important;
+  border-color: #41464d !important;
+}
+html.dark .file-viewer-container .pdf-search-toolbar input[type="search"] {
+  background: #202428 !important;
+  border-color: #59616a !important;
+  color: #f1f5f9 !important;
+}
+html.dark .file-viewer-container .pdf-tool-btn {
+  background: #363c43 !important;
+  border-color: #555e68 !important;
+  color: #edf2f7 !important;
+}
+html.dark .file-viewer-container .excel-preservation-warning {
+  background: #3b321c !important;
+  border-color: #66501e !important;
+  color: #f9e7ad !important;
+}
+html.dark .file-viewer-container .excel-readonly-grid {
+  color: #e2e8f0 !important;
+}
+html.dark .file-viewer-container .excel-readonly-grid th,
+html.dark .file-viewer-container .excel-readonly-grid td {
+  border-color: #41464d !important;
+  background-color: #24282d;
+}
+html.dark .file-viewer-container .excel-readonly-grid thead th,
+html.dark .file-viewer-container .excel-readonly-grid .row-number,
+html.dark .file-viewer-container .excel-readonly-grid .row-number-heading {
+  background: #30363d !important;
+  color: #d1d5db !important;
+}
+html.dark .file-viewer-container .excel-readonly-grid .excel-search-match {
+  background: #59451a !important;
+}
+html.dark .file-viewer-container .excel-readonly-grid .excel-search-current {
+  background: #115e59 !important;
+  outline-color: #5eead4 !important;
+}
+html.dark .file-viewer-container .notes-dialog,
+html.dark .file-viewer-container .document-insights-dialog {
+  color: #f1f5f9;
+}
