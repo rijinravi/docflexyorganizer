@@ -319,6 +319,13 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.hasUnsavedExcelChanges = !!dirty;
   }
 
+  onExcelSheetChange(event: { index: number; name: string }): void {
+    if (!event || !Number.isInteger(event.index) || !event.name) return;
+    this.activeWorksheet = event.name;
+    this.spreadsheetMatches = [];
+    this.spreadsheetMatchIndex = -1;
+  }
+
   onExcelWorkbookWarning(warnings: string[]): void {
     this.excelWorkbookWarnings = Array.isArray(warnings) ? warnings : [];
   }
