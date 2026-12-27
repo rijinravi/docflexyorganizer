@@ -114,7 +114,12 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
     // the title bar and the "Tell me" command search. The custom type uses a
     // string-keyed map because the package's capability type is broader than
     // the minimal two-key type exposed by some installed declarations.
-    editor.hiddenActions = ['close'];
+    editor.hiddenActions = [
+      'close',
+      'file.save',
+      'file.share',
+      'review.show-comments'
+    ];
     editor.customization = {
       capabilities: {
         save: false,
@@ -184,6 +189,7 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
       this.editor.setActiveSheet(0);
       this.editor.select('A1');
       this.configureConditionalScrollbars();
+      this.hideUnwantedExcelChrome();
     } catch (error) {
       if (!this.destroyed) {
         this.workbookError.emit(error instanceof Error ? error : new Error(String(error)));
@@ -208,6 +214,28 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
 
   setActiveSheet(index: number): void {
     this.editor?.setActiveSheet(index);
+  }
+
+  /** Hide the package title-bar search and app mark without removing the ribbon. */
+  private hideUnwantedExcelChrome(): void {
+    const root = this.editor?.shadowRoot;
+    if (!root) return;
+
+    const titleBar = root.querySelector('office-ui-title-bar') as (HTMLElement & {
+      shadowRoot?: ShadowRoot;
+    }) | null;
+    const titleRoot = titleBar?.shadowRoot;
+    if (!titleRoot || titleRoot.querySelector('#docflexly-titlebar-cleanup')) return;
+
+    const style = document.createElement('style');
+    style.id = 'docflexly-titlebar-cleanup';
+    style.textContent = `
+      .search,
+      .mark {
+        display: none !important;
+      }
+    `;
+    titleRoot.appendChild(style);
   }
 
   /** Keep worksheet scrollbars available inside the editor's Shadow DOM. */
