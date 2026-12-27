@@ -1252,3 +1252,116 @@ html.dark .page-content:has(app-manage-team),
 html.dark .main-area:has(app-manage-team) {
   background: var(--me-surface-ground) !important;
 }
+
+
+/* Dark theme coverage for inline-template product administration pages. */
+html.dark app-product-subscriptions .page,
+html.dark app-subscription-admin .approval-page,
+html.dark app-admin .admin-page {
+  color: var(--me-text-primary, #f1f5f9) !important;
+}
+html.dark app-product-subscriptions .metrics article,
+html.dark app-product-subscriptions .panel,
+html.dark app-subscription-admin .approval-section,
+html.dark app-admin .enterprise-panel,
+html.dark app-admin .details-panel,
+html.dark app-admin .create-panel {
+  background: var(--me-surface-card, #292d32) !important;
+  border-color: var(--me-surface-border, #41464d) !important;
+  color: var(--me-text-primary, #f1f5f9) !important;
+  box-shadow: none !important;
+}
+html.dark app-product-subscriptions h1,
+html.dark app-product-subscriptions h2,
+html.dark app-product-subscriptions .metrics strong,
+html.dark app-product-subscriptions td,
+html.dark app-subscription-admin h1,
+html.dark app-subscription-admin h2,
+html.dark app-subscription-admin .request-main strong,
+html.dark app-admin h1,
+html.dark app-admin h2,
+html.dark app-admin h3,
+html.dark app-admin .entity-copy strong,
+html.dark app-admin .enterprise-row,
+html.dark app-admin .department-row,
+html.dark app-admin .user-row {
+  color: var(--me-text-primary, #f1f5f9) !important;
+}
+html.dark app-product-subscriptions p,
+html.dark app-product-subscriptions .metrics span,
+html.dark app-product-subscriptions .table-head span,
+html.dark app-product-subscriptions td small,
+html.dark app-product-subscriptions .loading,
+html.dark app-product-subscriptions .empty,
+html.dark app-subscription-admin .page-heading p,
+html.dark app-subscription-admin .section-heading p,
+html.dark app-subscription-admin .request-main span,
+html.dark app-subscription-admin .empty-state,
+html.dark app-admin .section-title small,
+html.dark app-admin .entity-copy small,
+html.dark app-admin .hint,
+html.dark app-admin .empty,
+html.dark app-admin .loading,
+html.dark app-admin .existing-users-note,
+html.dark app-admin .form-help {
+  color: var(--me-text-secondary, #aab4c0) !important;
+}
+html.dark app-product-subscriptions th,
+html.dark app-product-subscriptions td,
+html.dark app-product-subscriptions .table-head,
+html.dark app-admin .user-row {
+  border-color: var(--me-surface-border, #41464d) !important;
+}
+html.dark app-product-subscriptions th {
+  background: var(--me-surface-ground, #202428) !important;
+  color: var(--me-text-secondary, #aab4c0) !important;
+}
+html.dark app-subscription-admin .request-card {
+  background: var(--me-surface-card, #292d32) !important;
+  border-color: var(--me-surface-border, #41464d) !important;
+  color: var(--me-text-primary, #f1f5f9) !important;
+}
+html.dark app-subscription-admin .request-search,
+html.dark app-admin input:not([type="color"]),
+html.dark app-admin select,
+html.dark app-admin textarea,
+html.dark app-admin .search-input {
+  background: var(--me-surface-ground, #202428) !important;
+  border-color: var(--me-surface-border, #41464d) !important;
+  color: var(--me-text-primary, #f1f5f9) !important;
+}
+html.dark app-subscription-admin .request-search::placeholder,
+html.dark app-admin input::placeholder {
+  color: var(--me-text-secondary, #aab4c0) !important;
+}
+html.dark app-admin .secondary-btn,
+html.dark app-admin .link-btn.unlink,
+html.dark app-admin .count-pill {
+  background: var(--me-surface-ground, #202428) !important;
+  border-color: var(--me-surface-border, #41464d) !important;
+  color: var(--me-text-primary, #f1f5f9) !important;
+}
+html.dark app-admin .enterprise-row:hover,
+html.dark app-admin .department-row:hover,
+html.dark app-admin .enterprise-row.selected,
+html.dark app-admin .department-row.selected {
+  background: var(--me-primary-light, rgba(0, 135, 138, .16)) !important;
+}
+html.dark app-product-subscriptions .refresh,
+html.dark app-subscription-admin .refresh-btn,
+html.dark app-subscription-admin .secondary-btn {
+  background: var(--me-surface-ground, #202428) !important;
+  border-color: var(--me-surface-border, #41464d) !important;
+  color: var(--me-text-primary, #f1f5f9) !important;
+}
+html.dark app-product-subscriptions .error,
+html.dark app-subscription-admin .feedback.error,
+html.dark app-admin .notice.error {
+  background: rgba(180, 35, 24, .16) !important;
+  color: #fca5a5 !important;
+}
+html.dark app-admin .notice.success,
+html.dark app-subscription-admin .feedback.success {
+  background: rgba(22, 128, 74, .16) !important;
+  color: #86efac !important;
+}
