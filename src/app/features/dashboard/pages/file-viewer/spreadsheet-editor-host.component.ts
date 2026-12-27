@@ -190,6 +190,7 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
       this.editor.select('A1');
       this.configureConditionalScrollbars();
       this.hideUnwantedExcelChrome();
+      this.collapseRibbonByDefault();
     } catch (error) {
       if (!this.destroyed) {
         this.workbookError.emit(error instanceof Error ? error : new Error(String(error)));
@@ -236,6 +237,17 @@ export class SpreadsheetEditorHostComponent implements AfterViewInit, OnChanges,
       }
     `;
     titleRoot.appendChild(style);
+  }
+
+  /**
+   * Start with the Excel ribbon panels collapsed while keeping the tab row
+   * and formula bar visible. The native ribbon supports this attribute and
+   * opens a tab's commands as a temporary peek when the user selects it.
+   */
+  private collapseRibbonByDefault(): void {
+    const ribbon = this.editor?.shadowRoot?.querySelector('office-ui-ribbon');
+    if (!ribbon) return;
+    ribbon.setAttribute('collapsed', '');
   }
 
   /** Keep worksheet scrollbars available inside the editor's Shadow DOM. */
