@@ -536,11 +536,16 @@ export class HeaderComponent implements OnInit {
   }
 
   private applyTheme(isDark: boolean) {
+    const root = document.documentElement;
     if (isDark) {
-      document.documentElement.classList.add('dark');
+      root.classList.add('dark');
     } else {
-      document.documentElement.classList.remove('dark');
+      root.classList.remove('dark');
     }
+
+    // The OOXML editor uses the shared Office theme contract, not Tailwind's
+    // .dark class or the page's color-scheme alone.
+    root.setAttribute('data-office-theme', isDark ? 'dark' : 'light');
   }
 
   loadEnterprises() {
