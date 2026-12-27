@@ -114,7 +114,7 @@
       </p-dropdown>
 
       <!-- Move documents -->
-      <button *ngIf="!isSpecialUser && !isReadOnlyPreview && !isGlobalSearchMode"
+      <button *ngIf="!isSpecialUser && !isReadOnlyPreview && !isGlobalSearchMode && canMoveDocuments"
         pButton
         type="button"
         [label]="isMoveMode ? 'Cancel Move' : 'Move'"
@@ -189,6 +189,11 @@
 
     </div>
 
+
+    <div *ngIf="moveSuccess" class="mx-4 mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">
+      <i class="pi pi-check-circle mr-2"></i>{{ moveSuccess }}
+      <button type="button" class="float-right" aria-label="Dismiss message" (click)="moveSuccess = ''"><i class="pi pi-times"></i></button>
+    </div>
 
     <!-- ======================================================= -->
     <!-- TABLE CONTENT -->
