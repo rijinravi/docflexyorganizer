@@ -95,6 +95,8 @@
           type="text"
           pInputText
           [(ngModel)]="searchQuery"
+          name="document-search"
+          autocomplete="off"
           (keyup.enter)="onSearch()"
           placeholder="Search files..."
           class="w-full pl-9 h-full rounded-lg" />
