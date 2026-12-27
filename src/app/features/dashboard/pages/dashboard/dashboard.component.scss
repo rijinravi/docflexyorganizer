@@ -681,3 +681,61 @@
   .upload-scan-copy{flex-basis:100%}
   .upload-scan-action{width:100%;min-height:44px}
 }
+
+
+/* Keep the document toolbar usable on narrower screens and make Move stand out. */
+.dashboard-container .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dashboard-container .toolbar .move-mode-button,
+.dashboard-container .toolbar .move-selected-button {
+  flex: 0 0 auto;
+  min-height: 38px;
+  white-space: nowrap;
+  opacity: 1;
+  visibility: visible;
+}
+
+.dashboard-container .toolbar .move-mode-button.move-mode-active {
+  background: #0f766e !important;
+  color: #ffffff !important;
+  border: 1px solid #0f766e !important;
+}
+
+.dashboard-container .toolbar .move-mode-button.move-mode-active:hover {
+  background: #115e59 !important;
+  border-color: #115e59 !important;
+}
+
+.dashboard-container .toolbar .move-mode-button.move-mode-cancel {
+  background: #475569 !important;
+  color: #ffffff !important;
+  border: 1px solid #475569 !important;
+}
+
+.dashboard-container .toolbar .move-selected-button {
+  background: #0f766e !important;
+  color: #ffffff !important;
+  border: 1px solid #0f766e !important;
+}
+
+.dashboard-container .toolbar .move-selected-button:hover {
+  background: #115e59 !important;
+  border-color: #115e59 !important;
+}
+
+@media (max-width: 900px) {
+  .dashboard-container .toolbar {
+    justify-content: flex-start;
+  }
+
+  .dashboard-container .toolbar .search-box {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+}
