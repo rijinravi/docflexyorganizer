@@ -119,10 +119,11 @@ export class DashboardService {
   // Do not cache department membership in the browser. Membership can be revoked
   // by an administrator while the user remains signed in.
 
-  getAuditLogs(filters: { enterpriseId: number; fromDate: string; toDate: string; category: string; search: string; page: number; pageSize: number }): Observable<{ totalRecords: number; page: number; pageSize: number; totalPages: number; items: AuditLogItem[] }> {
+  getAuditLogs(filters: { enterpriseId: number; fromDate: string; toDate: string; category: string; search: string; page: number; pageSize: number; sortBy?: string; sortDirection?: string }): Observable<{ totalRecords: number; page: number; pageSize: number; totalPages: number; items: AuditLogItem[] }> {
     return this.http.get<any>(`${this.baseUrl}/Audit/Logs`, { params: {
       enterpriseId: String(filters.enterpriseId), fromDate: filters.fromDate, toDate: filters.toDate,
-      category: filters.category, search: filters.search, page: String(filters.page), pageSize: String(filters.pageSize)
+      category: filters.category, search: filters.search, page: String(filters.page), pageSize: String(filters.pageSize),
+      sortBy: filters.sortBy || 'occurredUtc', sortDirection: filters.sortDirection || 'desc'
     }});
   }
 
