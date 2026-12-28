@@ -72,6 +72,10 @@ export class EnterpriseSelectionComponent implements OnInit {
     return this.storageUsedPercent > 0 ? Math.max(this.storageUsedPercent, 0.15) : 0;
   }
   get storageBarColor(): string { return this.storageUsedPercent >= 95 ? '#dc2626' : this.storageUsedPercent >= 80 ? '#d97706' : '#0d9488'; }
+  get storageDonutStyle(): { [key: string]: string } {
+    const used = this.storageUsedPercent;
+    return { background: `conic-gradient(${this.storageBarColor} 0% ${used}%, #e8eef2 ${used}% 100%)` };
+  }
   private formatStorage(mb: number): string { return mb < 1024 ? `${mb.toFixed(1)} MB` : `${(mb / 1024).toFixed(2)} GB`; }
   get departmentDistribution(): Array<{ id: number; name: string; count: number; color: string; percent: number }> {
     const rows = this.departments.map(d => ({ id: d.DepartmentId, name: d.DepartmentName, count: Number(d.DocumentCount || 0), color: this.getDepartmentColor(d), percent: 0 }));
