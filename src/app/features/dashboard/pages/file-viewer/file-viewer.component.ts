@@ -69,6 +69,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   showReplacePdfConfirmation = false;
   isSavingPdfAnnotations = false;
   pdfAnnotationSaveMessage = '';
+  pdfVersionLimitReached = false;
 
   isLoading = true;
 
@@ -876,15 +877,34 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   requestSavePdfAnnotations(): void {
-    if (this.isReadOnlyPreview || !this.isPdf || !this.hasUnsavedPdfAnnotations || this.isSavingPdfAnnotations) return;
-    this.showReplacePdfConfirmation = true;
+    if (this.isReadOnlyPreview || !this.isPdf || !this.hasUnsavedPdfAnnotations || this.isSavingPdfAnnotations || !this.fileId) return;
+
+    // Check the saved updated-version count before showing the replacement confirmation.
+    // The original copy is excluded; users may keep up to four updated copies.
+    this.pdfAnnotationSaveMessage = '';
+    this.pdfVersionLimitReached = false;
+    this.dashboardService.getDocumentVersionHistory(this.fileId).subscribe({
+      next: items => {
+        const updatedVersionCount = (items || []).filter(version => !version.IsOriginal).length;
+        if (updatedVersionCount >= 4) {
+          this.pdfVersionLimitReached = true;
+          this.pdfAnnotationSaveMessage = "You've reached the 4-updated-version limit. Delete an older updated version from Version History before replacing this document. The original copy is protected.";
+        }
+        this.showReplacePdfConfirmation = true;
+      },
+      error: error => {
+        this.pdfVersionLimitReached = true;
+        this.pdfAnnotationSaveMessage = error?.error?.message || 'Unable to check version history. Please try again before replacing the document.';
+        this.showReplacePdfConfirmation = true;
+      }
+    });
   }
 
   handlePdfSaveConfirmationAction(): void {
-    // When the version limit is reached, OK acknowledges the message;
-    // it must not retry the same save request.
-    if (this.pdfAnnotationSaveMessage && !this.isSavingPdfAnnotations) {
+    if (this.isSavingPdfAnnotations) return;
+    if (this.pdfVersionLimitReached) {
       this.showReplacePdfConfirmation = false;
+      this.pdfVersionLimitReached = false;
       this.pdfAnnotationSaveMessage = '';
       return;
     }
@@ -916,7 +936,10 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
           this.pdfAnnotationSaveMessage = error?.error?.code === 'version_limit_reached'
             ? `You've reached the 5-version limit (the original copy plus 4 updates). To save another edit, open Version History and delete an older updated version first. The original copy is protected and cannot be deleted.`
             : (error?.error?.message || 'Unable to save changes. Your existing document has not been replaced.');
-          if (error?.error?.code === 'version_limit_reached') this.showReplacePdfConfirmation = true;
+          if (error?.error?.code === 'version_limit_reached') {
+            this.pdfVersionLimitReached = true;
+            this.showReplacePdfConfirmation = true;
+          }
         }
       });
     } catch (error: any) {
