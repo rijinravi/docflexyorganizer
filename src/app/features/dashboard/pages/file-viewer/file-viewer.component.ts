@@ -43,8 +43,10 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   isExcel = false;
 
   /** A team-member preview must never expose document mutation or export actions. */
+  isHistoricalVersionPreview = false;
+
   get isReadOnlyPreview(): boolean {
-    return this.authService.isViewAsSession();
+    return this.authService.isViewAsSession() || this.isHistoricalVersionPreview;
   }
 
   pdfDocumentPath: string = '';
@@ -235,6 +237,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   loadFile() {
     if (!this.fileId) return;
+    this.isHistoricalVersionPreview = false;
     this.isLoading = true;
     this.documentBlob = null;
     this.hasDocumentContent = false;
@@ -1000,6 +1003,54 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.versionHistoryError = error?.error?.message || 'Unable to load document version history.';
       }
     });
+  }
+
+  openHistoricalVersion(version: DocumentVersionHistoryItem): void {
+    if (!this.fileId || !version || version.IsCurrent || !version.CanRestore) return;
+    if (this.hasUnsavedPdfAnnotations || this.hasUnsavedExcelChanges) {
+      this.versionHistoryError = 'Save or discard your current document changes before viewing an older version.';
+      return;
+    }
+
+    this.versionHistoryError = '';
+    this.isLoading = true;
+    this.showVersionHistoryDialog = false;
+    this.isHistoricalVersionPreview = true;
+    this.dashboardService.downloadDocumentVersion(this.fileId, version.VersionNumber).subscribe({
+      next: blob => {
+        if (!blob || blob.size === 0) {
+          this.versionHistoryError = 'This saved version is empty or unavailable.';
+          this.isLoading = false;
+          return;
+        }
+        if (this.documentObjectUrl) URL.revokeObjectURL(this.documentObjectUrl);
+        this.documentBlob = blob;
+        this.documentObjectUrl = URL.createObjectURL(blob);
+        this.fileName = String(version.FilePath || this.fileName).split(/[\\\\/]/).pop() || this.fileName;
+        const extension = this.fileName.toLowerCase();
+        this.isPdf = extension.endsWith('.pdf');
+        this.isExcel = extension.endsWith('.xlsx') || extension.endsWith('.xls');
+        this.pdfDocumentPath = this.isPdf ? this.documentObjectUrl : '';
+        this.excelEditorBytes = undefined;
+        this.workbook = null;
+        this.hasDocumentContent = true;
+        this.hasUnsavedPdfAnnotations = false;
+        this.hasUnsavedExcelChanges = false;
+        if (this.isExcel) this.openExcelWorkbook(blob);
+        else this.isLoading = false;
+      },
+      error: error => {
+        this.isLoading = false;
+        this.isHistoricalVersionPreview = false;
+        this.versionHistoryError = error?.error?.message || 'Unable to open this saved version.';
+      }
+    });
+  }
+
+  returnToCurrentVersion(): void {
+    if (!this.isHistoricalVersionPreview || this.isLoading) return;
+    this.isHistoricalVersionPreview = false;
+    this.loadFile();
   }
 
   requestRestoreVersion(version: DocumentVersionHistoryItem): void {
