@@ -1209,8 +1209,11 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
       next: () => {
         this.pendingRestoreVersion = null;
         this.isRestoringVersion = false;
+        // Close both the restore confirmation and the version-history window
+        // after the server confirms the restore succeeded.
+        this.showVersionHistoryDialog = false;
+        this.versionHistoryError = '';
         this.loadFile();
-        this.loadVersionHistory();
       },
       error: error => {
         this.isRestoringVersion = false;
