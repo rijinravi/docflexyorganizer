@@ -87,6 +87,18 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   // Populated by Syncfusion's textSearchComplete event for PDF searches.
   voiceSearchResultCount: number | null = null;
   private speechRecognition: any = null;
+  private voiceStatusAutoHideTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private scheduleVoiceStatusAutoHide(delayMs = 5000): void {
+    if (this.voiceStatusAutoHideTimer) clearTimeout(this.voiceStatusAutoHideTimer);
+    this.voiceStatusAutoHideTimer = setTimeout(() => this.ngZone.run(() => {
+      if (!this.isVoiceListening && this.voiceSearchMessage.startsWith('No speech was detected.')) {
+        this.voiceSearchMessage = '';
+        this.voiceSearchResultCount = null;
+      }
+      this.voiceStatusAutoHideTimer = null;
+    }), delayMs);
+  }
   // Prevent an older asynchronous PDF search from replacing a newer result.
   private pdfSearchRequestId = 0;
   private isVoicePdfSearchPending = false;
@@ -553,6 +565,10 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.speechRecognition.maxAlternatives = 1;
 
       this.speechRecognition.onstart = () => this.ngZone.run(() => {
+        if (this.voiceStatusAutoHideTimer) {
+          clearTimeout(this.voiceStatusAutoHideTimer);
+          this.voiceStatusAutoHideTimer = null;
+        }
         this.isVoiceListening = true;
         this.isVoicePdfSearchPending = false;
         this.voiceSearchResultCount = null;
@@ -623,6 +639,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
           : error === 'no-speech'
             ? 'No speech was detected. Please try again and speak after the listening indicator appears.'
             : `Voice search failed${error ? `: ${error}` : '.'}`;
+        if (error === 'no-speech') this.scheduleVoiceStatusAutoHide(5000);
       });
 
       this.speechRecognition.onend = () => this.ngZone.run(() => {
