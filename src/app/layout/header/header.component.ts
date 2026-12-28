@@ -220,6 +220,10 @@ export class HeaderComponent implements OnInit {
     this.dashboardService.globalSearchTrigger$.next(null);
   }
 
+  openAuditLog(): void { this.router.navigate(['/audit-log']); }
+
+  get isAuditLogActive(): boolean { return this.router.url.startsWith('/audit-log'); }
+
   // Department Settings is a separate customer administration screen.
   openManageTeam(): void {
     this.router.navigate(['/manage-team']);
