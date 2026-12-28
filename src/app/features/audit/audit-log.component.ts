@@ -56,6 +56,17 @@ export class AuditLogComponent implements OnInit {
       this.error = 'To date must be on or after From date.';
       return;
     }
+    // A range starting after today's local calendar date cannot contain
+    // any existing activity. Do not issue a request or leave stale results visible.
+    const today = this.asDateInput(new Date());
+    if (this.fromDate && this.fromDate > today) {
+      this.items = [];
+      this.totalRecords = 0;
+      this.page = 1;
+      this.error = '';
+      this.loading = false;
+      return;
+    }
     this.loading = true;
     this.error = '';
     this.dashboard.getAuditLogs({
