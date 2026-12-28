@@ -57,6 +57,11 @@ export interface FileContentDataResponse {
   HasContent: boolean;
 }
 
+export interface DocumentVersionHistoryItem {
+  VersionNumber: number; IsCurrent: boolean; FilePath: string; FileSize: string | null;
+  FilePageCount: number | null; CreatedBy: string | null; CreatedUtc: string; CanRestore: boolean;
+}
+
 export interface FileNote {
   FileContentNotesID: number;
   FileContentID: number;
@@ -184,6 +189,14 @@ export class DashboardService {
 
   extractDocumentInsights(fileId: number): Observable<DocumentInsightsResponse> {
     return this.http.post<DocumentInsightsResponse>(`${this.baseUrl}/FileContent/ExtractInsights/${fileId}`, {});
+  }
+
+  getDocumentVersionHistory(fileId: number): Observable<DocumentVersionHistoryItem[]> {
+    return this.http.get<DocumentVersionHistoryItem[]>(`${this.baseUrl}/FileContent/VersionHistory/${fileId}`);
+  }
+
+  restoreDocumentVersion(fileId: number, versionNumber: number): Observable<any> {
+    return this.http.post(`${this.baseUrl}/FileContent/RestoreVersion/${fileId}/${versionNumber}`, {});
   }
 
   getNotes(fileId: number): Observable<FileNote[]> {
