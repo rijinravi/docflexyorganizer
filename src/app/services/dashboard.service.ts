@@ -118,6 +118,18 @@ export class DashboardService {
 
   // Do not cache department membership in the browser. Membership can be revoked
   // by an administrator while the user remains signed in.
+
+  getAuditLogs(filters: { enterpriseId: number; fromDate: string; toDate: string; category: string; search: string; page: number; pageSize: number }): Observable<{ totalRecords: number; page: number; pageSize: number; totalPages: number; items: AuditLogItem[] }> {
+    return this.http.get<any>(`${this.baseUrl}/Audit/Logs`, { params: {
+      enterpriseId: String(filters.enterpriseId), fromDate: filters.fromDate, toDate: filters.toDate,
+      category: filters.category, search: filters.search, page: String(filters.page), pageSize: String(filters.pageSize)
+    }});
+  }
+
+  recordDocumentPrint(documentId: number): Observable<any> {
+    return this.http.post(`${this.baseUrl}/Audit/DocumentAction`, { documentId, action: 'Print' });
+  }
+
   getDepartmentsByEnterpriseId(enterpriseId: number): Observable<Department[]> {
     return this.http.post<Department[]>(
       `${this.baseUrl}/GetDepartmentByEnterpriseId`,
@@ -208,4 +220,9 @@ export class DashboardService {
   canMoveDocuments(enterpriseId: number): Observable<{ canMove: boolean }> {
     return this.http.get<{ canMove: boolean }>(`${this.baseUrl}/FileContent/CanMove/${enterpriseId}`);
   }
+}
+
+export interface AuditLogItem {
+  id: number; occurredUtc: string; actorName: string; action: string; category: string;
+  entityType?: string; entityName?: string; details?: string; departmentId?: number; documentId?: number;
 }
