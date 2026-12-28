@@ -770,3 +770,14 @@ html.dark .enterprise-overview-bottom-grid .department-document-directory-grid::
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Align the two left-hand dashboard panels to the same column width. */
+.enterprise-dashboard-top-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+}
+@media(max-width: 900px) {
+  .enterprise-dashboard-top-grid {
+    grid-template-columns: 1fr;
+  }
+}
