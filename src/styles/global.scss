@@ -1549,3 +1549,51 @@ html.dark app-customer-department-management .department-panel .department-card 
 html.dark app-customer-department-management .department-panel .empty {
   color: var(--me-text-secondary, #aab4c0) !important;
 }
+
+
+/* Enterprise dashboard team/subscription card: keep every nested surface in dark mode.
+   These rules live globally so Angular view encapsulation cannot block the theme override. */
+html.dark app-enterprise-selection .enterprise-team-overview {
+  background: #292d32 !important;
+  border-color: #41464d !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18) !important;
+}
+html.dark app-enterprise-selection .enterprise-team-overview-heading h2,
+html.dark app-enterprise-selection .enterprise-team-overview-heading .team-overview-eyebrow,
+html.dark app-enterprise-selection .enterprise-team-overview-heading p {
+  color: #e2e8f0 !important;
+}
+html.dark app-enterprise-selection .enterprise-team-overview-heading .team-overview-eyebrow {
+  color: #5eead4 !important;
+}
+html.dark app-enterprise-selection .enterprise-team-overview-heading p,
+html.dark app-enterprise-selection .team-metric-label,
+html.dark app-enterprise-selection .team-metric-note {
+  color: #aab4c0 !important;
+}
+html.dark app-enterprise-selection .team-metric-card {
+  background: #202428 !important;
+  border-color: #41464d !important;
+  color: #f1f5f9 !important;
+  box-shadow: none !important;
+}
+html.dark app-enterprise-selection .team-metric-copy > strong,
+html.dark app-enterprise-selection .team-metric-copy > strong small {
+  color: #f1f5f9 !important;
+}
+html.dark app-enterprise-selection .team-metric-copy > strong small {
+  color: #aab4c0 !important;
+}
+html.dark app-enterprise-selection .team-overview-link {
+  background: #183b38 !important;
+  border-color: #285d57 !important;
+  color: #8de0d5 !important;
+}
+html.dark app-enterprise-selection .team-overview-link:hover {
+  background: #204944 !important;
+  border-color: #34766d !important;
+}
+html.dark app-enterprise-selection .team-metric-note.team-expiry-warning {
+  color: #fbbf24 !important;
+}
