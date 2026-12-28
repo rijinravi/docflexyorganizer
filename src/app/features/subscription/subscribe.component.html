@@ -16,7 +16,7 @@
         </details>
         <a class="back-login" routerLink="/login" (click)="clearPendingPaymentState()">← Back to login</a>
       </div>
-      <span class="brand-wordmark">DocFlexly</span>
+      <span class="subscription-brand"><img src="assets/docflexly-logo.svg" alt="" /><span>DocFlexly</span></span>
     </div>
 
     <ng-container *ngIf="!paymentComplete && !recoveryComplete">
