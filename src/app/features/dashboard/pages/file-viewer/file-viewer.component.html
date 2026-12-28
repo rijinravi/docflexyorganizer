@@ -405,7 +405,7 @@
     [style]="{ width: 'min(720px, 94vw)' }"
     [contentStyle]="{ 'max-height': '65vh', 'overflow-y': 'auto' }">
     <div class="space-y-3">
-      <p class="text-sm text-slate-500">The latest 5 versions are retained, including the current version. Older versions are removed automatically.</p>
+      <p class="text-sm text-slate-500">The original copy is always protected. Up to 5 versions are kept at a time (original plus 4 updates). Versions are never removed automatically. When the limit is reached, delete an older updated copy before saving another edit.</p>
       <div *ngIf="isLoadingVersionHistory" class="flex items-center gap-2 py-6 text-sm text-slate-500">
         <i class="pi pi-spin pi-spinner"></i> Loading version history…
       </div>
@@ -415,6 +415,8 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <strong class="text-sm text-slate-800">Version {{ version.VersionNumber }}</strong>
+            <span *ngIf="version.IsOriginal" class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">Original copy</span>
+            <span *ngIf="version.IsUpdated" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">Updated copy</span>
             <span *ngIf="version.IsCurrent" class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">Current</span>
           </div>
           <div class="mt-1 text-xs text-slate-500">{{ version.CreatedBy || (version.IsCurrent ? 'Current document' : 'Unknown user') }} · {{ version.CreatedUtc | date:'medium' }}</div>
@@ -429,7 +431,7 @@
             icon="pi pi-history" class="p-button-sm p-button-outlined"
             [disabled]="!version.CanRestore || isRestoringVersion"
             (click)="requestRestoreVersion(version)"></button>
-          <button *ngIf="!version.IsCurrent && !isReadOnlyPreview" pButton type="button" label="Delete"
+          <button *ngIf="version.CanDelete && !version.IsOriginal && !version.IsCurrent && !isReadOnlyPreview" pButton type="button" label="Delete"
             icon="pi pi-trash" class="p-button-sm p-button-outlined p-button-danger"
             [disabled]="!version.CanRestore || isDeletingVersion"
             (click)="requestDeleteVersion(version)"></button>
