@@ -45,6 +45,7 @@ export const routes: Routes = [
             .then(m => m.FileViewerComponent)
       },
       { path: 'manage-team', canActivate: [teamOwnerGuard], loadComponent: () => import('./features/team/manage-team.component').then(m => m.ManageTeamComponent) },
+      { path: 'audit-log', loadComponent: () => import('./features/audit/audit-log.component').then(m => m.AuditLogComponent) },
       { path: 'my-subscription', loadComponent: () => import('./features/subscription/my-subscription.component').then(m => m.MySubscriptionComponent) },
       { path: 'change-password', loadComponent: () => import('./features/user/pages/change-password/change-password.component').then(m => m.ChangePasswordComponent) },
       { path: 'subscription-admin', loadComponent: () => import('./features/subscription/subscription-admin.component').then(m => m.SubscriptionAdminComponent) },
