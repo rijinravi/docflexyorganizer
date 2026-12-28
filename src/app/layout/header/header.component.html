@@ -93,6 +93,18 @@
         <i class="pi pi-credit-card"></i>
       </button>
 
+      <!-- Enterprise audit history is available to linked customer users. -->
+      <button
+        *ngIf="hasSelectedEnterprise && !isSuperAdmin"
+        type="button"
+        class="header-icon-btn"
+        [class.active]="isAuditLogActive"
+        (click)="openAuditLog()"
+        title="Audit Log"
+        aria-label="Audit Log">
+        <i class="pi pi-history"></i>
+      </button>
+
       <!-- Team membership is managed by the primary subscriber. -->
       <button
         *ngIf="hasSelectedEnterprise && !isSuperAdmin && isTeamOwner"
