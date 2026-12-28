@@ -109,6 +109,8 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   isRestoringVersion = false;
   versionHistoryError = '';
   pendingRestoreVersion: DocumentVersionHistoryItem | null = null;
+  pendingDeleteVersion: DocumentVersionHistoryItem | null = null;
+  isDeletingVersion = false;
 
   // Notes Dialog
   showNotesDialog = false;
@@ -1051,6 +1053,35 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     if (!this.isHistoricalVersionPreview || this.isLoading) return;
     this.isHistoricalVersionPreview = false;
     this.loadFile();
+  }
+
+  requestDeleteVersion(version: DocumentVersionHistoryItem): void {
+    if (this.isReadOnlyPreview || this.isDeletingVersion || !version?.CanRestore || version.IsCurrent) return;
+    this.pendingDeleteVersion = version;
+    this.versionHistoryError = '';
+  }
+
+  cancelDeleteVersion(): void {
+    if (this.isDeletingVersion) return;
+    this.pendingDeleteVersion = null;
+  }
+
+  confirmDeleteVersion(): void {
+    if (!this.fileId || !this.pendingDeleteVersion || this.isDeletingVersion) return;
+    const versionNumber = this.pendingDeleteVersion.VersionNumber;
+    this.isDeletingVersion = true;
+    this.versionHistoryError = '';
+    this.dashboardService.deleteDocumentVersion(this.fileId, versionNumber).subscribe({
+      next: () => {
+        this.pendingDeleteVersion = null;
+        this.isDeletingVersion = false;
+        this.loadVersionHistory();
+      },
+      error: error => {
+        this.isDeletingVersion = false;
+        this.versionHistoryError = error?.error?.message || 'Unable to delete this saved version.';
+      }
+    });
   }
 
   requestRestoreVersion(version: DocumentVersionHistoryItem): void {
