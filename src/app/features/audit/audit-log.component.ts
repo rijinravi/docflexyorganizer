@@ -48,7 +48,23 @@ export class AuditLogComponent implements OnInit {
       enterpriseId: this.enterpriseId, fromDate: this.fromDate, toDate: this.toDate,
       category: this.category, search: this.search, page: this.page, pageSize: this.pageSize
     }).subscribe({
-      next: result => { this.items = result.items || []; this.totalRecords = result.totalRecords || 0; this.loading = false; },
+      next: result => {
+        const response: any = result || {};
+        this.items = (response.items || response.Items || []).map((row: any) => ({
+          id: row.id ?? row.Id,
+          occurredUtc: row.occurredUtc ?? row.OccurredUtc ?? row.occurredUTC ?? row.OccurredUTC,
+          actorName: row.actorName ?? row.ActorName ?? row.actor ?? row.Actor ?? '',
+          action: row.action ?? row.Action ?? '',
+          category: row.category ?? row.Category ?? '',
+          entityType: row.entityType ?? row.EntityType,
+          entityName: row.entityName ?? row.EntityName ?? '',
+          details: row.details ?? row.Details ?? '',
+          departmentId: row.departmentId ?? row.DepartmentId,
+          documentId: row.documentId ?? row.DocumentId
+        }));
+        this.totalRecords = response.totalRecords ?? response.TotalRecords ?? this.items.length;
+        this.loading = false;
+      },
       error: err => { this.items = []; this.totalRecords = 0; this.error = err?.error?.message || 'Unable to load audit history.'; this.loading = false; }
     });
   }
