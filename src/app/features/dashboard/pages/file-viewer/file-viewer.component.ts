@@ -1026,7 +1026,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
         if (this.documentObjectUrl) URL.revokeObjectURL(this.documentObjectUrl);
         this.documentBlob = blob;
         this.documentObjectUrl = URL.createObjectURL(blob);
-        this.fileName = String(version.FilePath || this.fileName).split(/[\\\\/]/).pop() || this.fileName;
+        this.fileName = String(version.FilePath || this.fileName).split(/[\\/]/).pop() || this.fileName;
         const extension = this.fileName.toLowerCase();
         this.isPdf = extension.endsWith('.pdf');
         this.isExcel = extension.endsWith('.xlsx') || extension.endsWith('.xls');
