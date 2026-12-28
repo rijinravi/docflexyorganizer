@@ -758,6 +758,54 @@
     </ng-template>
   </p-dialog>
 
+  <!-- Confirm and save the edited Excel workbook. -->
+  <p-dialog header="Save changes to this workbook?"
+    [(visible)]="showReplaceExcelConfirmation"
+    [modal]="true" [draggable]="false" [resizable]="false"
+    [closable]="!isSavingExcel"
+    [dismissableMask]="!isSavingExcel"
+    [style]="{ width: 'min(560px, 92vw)' }"
+    appendTo="body" styleClass="excel-save-confirm-dialog">
+    <div class="py-2">
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
+          <i class="pi pi-file-excel text-xl" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-slate-800">Replace the existing Excel document?</p>
+          <p class="mt-1 text-sm leading-6 text-slate-600">
+            Your workbook changes will be saved to <strong>{{ fileName }}</strong>. The updated document will be available to other users who have access.
+          </p>
+        </div>
+      </div>
+
+      <div *ngIf="excelWorkbookWarnings.length" class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-5 text-amber-900">
+        <p class="font-semibold">Workbook compatibility notice</p>
+        <ul class="mt-1 list-disc space-y-1 pl-5">
+          <li *ngFor="let warning of excelWorkbookWarnings">{{ warning }}</li>
+        </ul>
+      </div>
+
+      <div *ngIf="excelSaveMessage" class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm leading-5 text-slate-700"
+        [class.border-red-200]="!isSavingExcel && excelSaveMessage !== 'Preparing the edited workbook…'"
+        [class.bg-red-50]="!isSavingExcel && excelSaveMessage !== 'Preparing the edited workbook…'"
+        [class.text-red-700]="!isSavingExcel && excelSaveMessage !== 'Preparing the edited workbook…'"
+        role="status" aria-live="polite">
+        <span *ngIf="isSavingExcel" class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></span>
+        {{ excelSaveMessage }}
+      </div>
+    </div>
+    <ng-template pTemplate="footer">
+      <div class="flex w-full justify-end gap-2">
+        <button pButton type="button" label="Cancel" class="p-button-text"
+          [disabled]="isSavingExcel" (click)="showReplaceExcelConfirmation = false"></button>
+        <button pButton type="button" label="Confirm and Save" icon="pi pi-save"
+          class="p-button-primary" [loading]="isSavingExcel"
+          [disabled]="isSavingExcel" (click)="confirmSaveExcel()"></button>
+      </div>
+    </ng-template>
+  </p-dialog>
+
   <!-- Confirm replacing the stored PDF with the annotated copy -->
   <p-dialog [header]="pdfVersionLimitReached ? 'Version limit reached' : 'Confirm and replace document'"
     [(visible)]="showReplacePdfConfirmation"
