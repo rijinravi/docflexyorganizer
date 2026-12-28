@@ -19,6 +19,8 @@ export class AuditLogComponent implements OnInit {
   search = '';
   page = 1;
   pageSize = 50;
+  sortBy = 'occurredUtc';
+  sortDirection: 'asc' | 'desc' = 'desc';
   totalRecords = 0;
   items: AuditLogItem[] = [];
   loading = false;
@@ -46,7 +48,8 @@ export class AuditLogComponent implements OnInit {
     this.error = '';
     this.dashboard.getAuditLogs({
       enterpriseId: this.enterpriseId, fromDate: this.fromDate, toDate: this.toDate,
-      category: this.category, search: this.search, page: this.page, pageSize: this.pageSize
+      category: this.category, search: this.search, page: this.page, pageSize: this.pageSize,
+      sortBy: this.sortBy, sortDirection: this.sortDirection
     }).subscribe({
       next: result => {
         const response: any = result || {};
@@ -70,6 +73,20 @@ export class AuditLogComponent implements OnInit {
   }
 
   applyFilters(): void { this.page = 1; this.load(); }
+  sortColumn(column: string): void {
+    if (this.sortBy === column) {
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortBy = column;
+      this.sortDirection = column === 'occurredUtc' ? 'desc' : 'asc';
+    }
+    this.page = 1;
+    this.load();
+  }
+  sortIndicator(column: string): string {
+    if (this.sortBy !== column) return '↕';
+    return this.sortDirection === 'asc' ? '↑' : '↓';
+  }
   clearFilters(): void {
     this.category = ''; this.search = '';
     const today = new Date(); const start = new Date(today); start.setDate(start.getDate() - 30);
