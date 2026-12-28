@@ -16,3 +16,8 @@ button{height:38px;padding:0 14px;border-radius:8px;font-weight:650;cursor:point
 .audit-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;color:var(--me-text-muted,#718096);font-size:.78rem}.audit-pagination>div{display:flex;align-items:center;gap:12px}
 @media(max-width:700px){.audit-page{padding:18px 12px}.audit-heading{align-items:flex-start}.audit-filters{display:grid;grid-template-columns:1fr 1fr}.audit-search{grid-column:1/-1}.audit-filter-actions{grid-column:1/-1}.audit-filter-actions button{flex:1}.audit-pagination{align-items:flex-start;flex-direction:column}.audit-pagination>div{width:100%;justify-content:space-between}}
 :host-context(html.dark) .audit-table-card,:host-context(html.dark) .audit-filters{box-shadow:none}
+
+.sort-header{height:auto;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:inherit;text-transform:inherit;letter-spacing:inherit;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.sort-header span{font-size:.9rem;color:var(--me-primary,#078889);font-weight:800;min-width:10px}
+.sort-header:hover{color:var(--me-primary,#078889)}
+.sort-header:focus-visible{outline:2px solid var(--me-primary,#078889);outline-offset:3px;border-radius:3px}
