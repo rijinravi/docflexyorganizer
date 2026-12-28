@@ -10,7 +10,7 @@ import { NgxExtendedPdfViewerModule, NgxExtendedPdfViewerService, PDFNotificatio
 import * as XLSX from 'xlsx';
 import { SpreadsheetEditorHostComponent } from './spreadsheet-editor-host.component';
 import { AuthService } from '../../../../services/auth.service';
-import { DashboardService, FileContentDataResponse, FileNote, Department, DocumentInsightsResponse } from '../../../../services/dashboard.service';
+import { DashboardService, FileContentDataResponse, FileNote, Department, DocumentInsightsResponse, DocumentVersionHistoryItem } from '../../../../services/dashboard.service';
 
 @Component({
   selector: 'app-file-viewer',
@@ -99,6 +99,14 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     window.speechSynthesis.speak(utterance);
   }
 
+
+  // Document version history
+  showVersionHistoryDialog = false;
+  versionHistory: DocumentVersionHistoryItem[] = [];
+  isLoadingVersionHistory = false;
+  isRestoringVersion = false;
+  versionHistoryError = '';
+  pendingRestoreVersion: DocumentVersionHistoryItem | null = null;
 
   // Notes Dialog
   showNotesDialog = false;
@@ -972,6 +980,56 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     // The department list's own Back action returns to Enterprise Overview.
     const target = this.returnUrl || (this.departmentId ? `/dashboard/${this.departmentId}` : '/enterprise-selection');
     this.router.navigateByUrl(target);
+  }
+
+
+  openVersionHistory(): void {
+    if (!this.fileId) return;
+    this.showVersionHistoryDialog = true;
+    this.loadVersionHistory();
+  }
+
+  loadVersionHistory(): void {
+    if (!this.fileId) return;
+    this.isLoadingVersionHistory = true;
+    this.versionHistoryError = '';
+    this.dashboardService.getDocumentVersionHistory(this.fileId).subscribe({
+      next: items => { this.versionHistory = items || []; this.isLoadingVersionHistory = false; },
+      error: error => {
+        this.isLoadingVersionHistory = false;
+        this.versionHistoryError = error?.error?.message || 'Unable to load document version history.';
+      }
+    });
+  }
+
+  requestRestoreVersion(version: DocumentVersionHistoryItem): void {
+    if (this.isReadOnlyPreview || this.isRestoringVersion || !version?.CanRestore || version.IsCurrent) return;
+    this.pendingRestoreVersion = version;
+    this.versionHistoryError = '';
+  }
+
+  cancelRestoreVersion(): void {
+    if (this.isRestoringVersion) return;
+    this.pendingRestoreVersion = null;
+  }
+
+  confirmRestoreVersion(): void {
+    if (!this.fileId || !this.pendingRestoreVersion || this.isRestoringVersion) return;
+    const versionNumber = this.pendingRestoreVersion.VersionNumber;
+    this.isRestoringVersion = true;
+    this.versionHistoryError = '';
+    this.dashboardService.restoreDocumentVersion(this.fileId, versionNumber).subscribe({
+      next: () => {
+        this.pendingRestoreVersion = null;
+        this.isRestoringVersion = false;
+        this.loadFile();
+        this.loadVersionHistory();
+      },
+      error: error => {
+        this.isRestoringVersion = false;
+        this.versionHistoryError = error?.error?.message || 'Unable to restore this version. Your current document was not changed.';
+      }
+    });
   }
 
   openNotes() {
