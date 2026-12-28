@@ -56,8 +56,21 @@ export class EnterpriseSelectionComponent implements OnInit {
   get storageDisplay(): string { return this.formatStorage(this.totalStorageMB); }
   get storageAllowanceDisplay(): string { return this.storageAllowanceMB === null ? 'Plan allowance unavailable' : this.formatStorage(this.storageAllowanceMB); }
   get remainingStorageMB(): number | null { return this.storageAllowanceMB === null ? null : Math.max(0, this.storageAllowanceMB - this.totalStorageMB); }
-  get remainingStorageDisplay(): string { return this.remainingStorageMB === null ? '—' : this.formatStorage(this.remainingStorageMB); }
+  get remainingStorageDisplay(): string {
+    if (this.remainingStorageMB === null) return '—';
+    // Keep enough precision that small usage is visible instead of rounding 4.9998 GB up to 5.00 GB.
+    return this.remainingStorageMB >= 1024
+      ? `${(this.remainingStorageMB / 1024).toFixed(4)} GB`
+      : `${this.remainingStorageMB.toFixed(1)} MB`;
+  }
   get storageUsedPercent(): number { return this.storageAllowanceMB && this.storageAllowanceMB > 0 ? Math.min(100, (this.totalStorageMB / this.storageAllowanceMB) * 100) : 0; }
+  get storageUsedPercentLabel(): string {
+    if (this.totalStorageMB <= 0 || !this.storageAllowanceMB) return '0%';
+    return this.storageUsedPercent < 0.1 ? '<0.1%' : `${this.storageUsedPercent.toFixed(1)}%`;
+  }
+  get storageProgressWidthPercent(): number {
+    return this.storageUsedPercent > 0 ? Math.max(this.storageUsedPercent, 0.15) : 0;
+  }
   get storageBarColor(): string { return this.storageUsedPercent >= 95 ? '#dc2626' : this.storageUsedPercent >= 80 ? '#d97706' : '#0d9488'; }
   private formatStorage(mb: number): string { return mb < 1024 ? `${mb.toFixed(1)} MB` : `${(mb / 1024).toFixed(2)} GB`; }
   get departmentDistribution(): Array<{ id: number; name: string; count: number; color: string; percent: number }> {
