@@ -758,50 +758,64 @@
     </ng-template>
   </p-dialog>
 
-  <!-- Confirm and save the edited Excel workbook. -->
-  <p-dialog header="Save changes to this workbook?"
+  <!-- Excel save confirmation and version-limit notice, matching the PDF save flow. -->
+  <p-dialog [header]="excelVersionLimitReached ? 'Version limit reached' : 'Confirm and replace document'"
     [(visible)]="showReplaceExcelConfirmation"
     [modal]="true" [draggable]="false" [resizable]="false"
     [closable]="!isSavingExcel"
     [dismissableMask]="!isSavingExcel"
-    [style]="{ width: 'min(560px, 92vw)' }"
+    [style]="{ width: 'min(580px, 92vw)' }"
     appendTo="body" styleClass="excel-save-confirm-dialog">
     <div class="py-2">
-      <div class="flex items-start gap-3">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
-          <i class="pi pi-file-excel text-xl" aria-hidden="true"></i>
+      <p *ngIf="!excelVersionLimitReached" class="text-sm leading-6 text-slate-700">
+        You are about to replace <strong>{{ fileName }}</strong> with the edited Excel workbook.
+      </p>
+      <div *ngIf="!excelVersionLimitReached" class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-sm leading-5 text-amber-900">
+        This updates the existing document. Other users with access will see the edited workbook. This action cannot be automatically undone.
+      </div>
+
+      <div *ngIf="excelVersionLimitReached"
+        class="flex items-start gap-4 rounded-xl border border-sky-200 bg-sky-50/80 p-4 sm:p-5"
+        role="status" aria-live="polite">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700 ring-1 ring-inset ring-sky-200">
+          <i class="pi pi-info-circle text-2xl" aria-hidden="true"></i>
         </div>
-        <div class="min-w-0">
-          <p class="text-sm font-semibold text-slate-800">Replace the existing Excel document?</p>
-          <p class="mt-1 text-sm leading-6 text-slate-600">
-            Your workbook changes will be saved to <strong>{{ fileName }}</strong>. The updated document will be available to other users who have access.
+        <div class="min-w-0 pt-0.5">
+          <p class="text-sm font-semibold leading-5 text-slate-800">
+            You've reached the maximum number of saved updates.
           </p>
+          <p class="mt-1.5 text-sm leading-6 text-slate-600">
+            This workbook can keep its original copy and up to 4 updated versions. To replace it, first delete an older updated version from Version History.
+          </p>
+          <div class="mt-3 flex items-center gap-2 border-t border-sky-200/80 pt-3 text-xs font-medium text-sky-800">
+            <i class="pi pi-shield" aria-hidden="true"></i>
+            <span>The original document is protected and cannot be deleted.</span>
+          </div>
         </div>
       </div>
 
-      <div *ngIf="excelWorkbookWarnings.length" class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-5 text-amber-900">
+      <div *ngIf="excelWorkbookWarnings.length && !excelVersionLimitReached" class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-5 text-amber-900">
         <p class="font-semibold">Workbook compatibility notice</p>
         <ul class="mt-1 list-disc space-y-1 pl-5">
           <li *ngFor="let warning of excelWorkbookWarnings">{{ warning }}</li>
         </ul>
       </div>
 
-      <div *ngIf="excelSaveMessage" class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm leading-5 text-slate-700"
-        [class.border-red-200]="!isSavingExcel && excelSaveMessage !== 'Preparing the edited workbook…'"
-        [class.bg-red-50]="!isSavingExcel && excelSaveMessage !== 'Preparing the edited workbook…'"
-        [class.text-red-700]="!isSavingExcel && excelSaveMessage !== 'Preparing the edited workbook…'"
-        role="status" aria-live="polite">
-        <span *ngIf="isSavingExcel" class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></span>
+      <p *ngIf="excelSaveMessage && !excelVersionLimitReached && !isSavingExcel"
+        class="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
         {{ excelSaveMessage }}
-      </div>
+      </p>
+      <p *ngIf="isSavingExcel" class="mt-3 rounded-md bg-slate-50 p-3 text-sm text-slate-700" role="status">
+        <i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>{{ excelSaveMessage }}
+      </p>
     </div>
     <ng-template pTemplate="footer">
       <div class="flex w-full justify-end gap-2">
         <button pButton type="button" label="Cancel" class="p-button-text"
           [disabled]="isSavingExcel" (click)="showReplaceExcelConfirmation = false"></button>
-        <button pButton type="button" label="Confirm and Save" icon="pi pi-save"
+        <button pButton type="button" [label]="excelVersionLimitReached ? 'OK' : 'Confirm and Replace'"
           class="p-button-primary" [loading]="isSavingExcel"
-          [disabled]="isSavingExcel" (click)="confirmSaveExcel()"></button>
+          [disabled]="isSavingExcel" (click)="handleExcelSaveConfirmationAction()"></button>
       </div>
     </ng-template>
   </p-dialog>
