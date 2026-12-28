@@ -22,7 +22,14 @@
     <div *ngIf="!loading && error" class="audit-state error">{{ error }}</div>
     <div *ngIf="!loading && !error && items.length === 0" class="audit-state">No activity found for the selected filters.</div>
     <div class="audit-table-scroll" *ngIf="!loading && items.length">
-      <table><thead><tr><th>Date &amp; time</th><th>User</th><th>Category</th><th>Action</th><th>Item</th><th>Details</th></tr></thead>
+      <table><thead><tr>
+          <th><button type="button" class="sort-header" (click)="sortColumn('occurredUtc')" [attr.aria-label]="'Sort by date and time ' + sortDirection">Date &amp; time <span>{{ sortIndicator('occurredUtc') }}</span></button></th>
+          <th><button type="button" class="sort-header" (click)="sortColumn('user')">User <span>{{ sortIndicator('user') }}</span></button></th>
+          <th><button type="button" class="sort-header" (click)="sortColumn('category')">Category <span>{{ sortIndicator('category') }}</span></button></th>
+          <th><button type="button" class="sort-header" (click)="sortColumn('action')">Action <span>{{ sortIndicator('action') }}</span></button></th>
+          <th><button type="button" class="sort-header" (click)="sortColumn('item')">Item <span>{{ sortIndicator('item') }}</span></button></th>
+          <th><button type="button" class="sort-header" (click)="sortColumn('details')">Details <span>{{ sortIndicator('details') }}</span></button></th>
+        </tr></thead>
         <tbody><tr *ngFor="let item of items">
           <td class="date-cell">{{ item.occurredUtc | date:'dd MMM yyyy, h:mm a' }}</td>
           <td>{{ item.actorName || 'User' }}</td>
