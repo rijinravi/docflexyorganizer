@@ -880,6 +880,17 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.showReplacePdfConfirmation = true;
   }
 
+  handlePdfSaveConfirmationAction(): void {
+    // When the version limit is reached, OK acknowledges the message;
+    // it must not retry the same save request.
+    if (this.pdfAnnotationSaveMessage && !this.isSavingPdfAnnotations) {
+      this.showReplacePdfConfirmation = false;
+      this.pdfAnnotationSaveMessage = '';
+      return;
+    }
+    void this.confirmSavePdfAnnotations();
+  }
+
   async confirmSavePdfAnnotations(): Promise<void> {
     if (!this.fileId || this.isReadOnlyPreview || !this.isPdf || this.isSavingPdfAnnotations) return;
     this.showReplacePdfConfirmation = false;
