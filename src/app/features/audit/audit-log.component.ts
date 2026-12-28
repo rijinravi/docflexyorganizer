@@ -1,0 +1,67 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { DashboardService, AuditLogItem } from '../../services/dashboard.service';
+
+@Component({
+  selector: 'app-audit-log',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './audit-log.component.html',
+  styleUrl: './audit-log.component.scss'
+})
+export class AuditLogComponent implements OnInit {
+  private dashboard = inject(DashboardService);
+  enterpriseId = Number(localStorage.getItem('SelectedEnterpriseId') || 0);
+  fromDate = '';
+  toDate = '';
+  category = '';
+  search = '';
+  page = 1;
+  pageSize = 50;
+  totalRecords = 0;
+  items: AuditLogItem[] = [];
+  loading = false;
+  error = '';
+
+  ngOnInit(): void {
+    const today = new Date();
+    const start = new Date(today);
+    start.setDate(start.getDate() - 30);
+    this.fromDate = this.asDateInput(start);
+    this.toDate = this.asDateInput(today);
+    this.load();
+  }
+
+  private asDateInput(value: Date): string {
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, '0');
+    const day = String(value.getDate()).padStart(2, '0');
+    return year + '-' + month + '-' + day;
+  }
+
+  load(): void {
+    if (!this.enterpriseId) { this.error = 'Select an enterprise to view its audit history.'; return; }
+    this.loading = true;
+    this.error = '';
+    this.dashboard.getAuditLogs({
+      enterpriseId: this.enterpriseId, fromDate: this.fromDate, toDate: this.toDate,
+      category: this.category, search: this.search, page: this.page, pageSize: this.pageSize
+    }).subscribe({
+      next: result => { this.items = result.items || []; this.totalRecords = result.totalRecords || 0; this.loading = false; },
+      error: err => { this.items = []; this.totalRecords = 0; this.error = err?.error?.message || 'Unable to load audit history.'; this.loading = false; }
+    });
+  }
+
+  applyFilters(): void { this.page = 1; this.load(); }
+  clearFilters(): void {
+    this.category = ''; this.search = '';
+    const today = new Date(); const start = new Date(today); start.setDate(start.getDate() - 30);
+    this.fromDate = this.asDateInput(start); this.toDate = this.asDateInput(today);
+    this.page = 1; this.load();
+  }
+  get totalPages(): number { return Math.max(1, Math.ceil(this.totalRecords / this.pageSize)); }
+  previous(): void { if (this.page > 1) { this.page--; this.load(); } }
+  next(): void { if (this.page < this.totalPages) { this.page++; this.load(); } }
+  formatAction(action: string): string { return (action || '').replace(/([A-Z])/g, ' $1').trim(); }
+}
