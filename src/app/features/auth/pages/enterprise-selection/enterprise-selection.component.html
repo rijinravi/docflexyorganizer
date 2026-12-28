@@ -84,36 +84,20 @@
             <span>{{ totalDepartments }} departments · {{ totalDocuments }} documents</span>
           </div>
 
-          <div *ngIf="isDepartmentDocumentsLoading" class="enterprise-loading"><span class="spinner"></span> Loading department documents...</div>
-
-          <div class="department-document-directory-grid" *ngIf="!isDepartmentDocumentsLoading && departmentDocumentGroups.length">
-            <article class="department-document-directory-card" *ngFor="let group of departmentDocumentGroups" [style.--department-color]="getDepartmentColor(group.department)">
-              <button type="button" class="department-document-directory-heading" (click)="openDepartment(group.department.DepartmentId)" [attr.aria-label]="'Open ' + group.department.DepartmentName + ' workspace'">
+          <div class="department-document-directory-grid" *ngIf="departments.length">
+            <article class="department-document-directory-card" *ngFor="let department of departments" [style.--department-color]="getDepartmentColor(department)">
+              <button type="button" class="department-document-directory-heading" (click)="openDepartment(department.DepartmentId)" [attr.aria-label]="'Open ' + department.DepartmentName + ' workspace'">
                 <span class="department-directory-folder pi pi-folder"></span>
                 <span class="department-directory-title">
-                  <strong>{{ group.department.DepartmentName }}</strong>
-                  <small>{{ group.totalRecords }} {{ group.totalRecords === 1 ? 'document' : 'documents' }} · {{ (group.department.TotalStorageMB || 0) | number:'1.2-2' }} MB used</small>
+                  <strong>{{ department.DepartmentName }}</strong>
+                  <small>{{ department.DocumentCount || 0 }} {{ department.DocumentCount === 1 ? 'document' : 'documents' }} · {{ (department.TotalStorageMB || 0) | number:'1.2-2' }} MB used</small>
                 </span>
                 <span class="pi pi-arrow-up-right department-directory-open"></span>
               </button>
-
-              <div class="department-document-directory-list" *ngIf="group.files.length; else noFilesInDepartment">
-                <div class="department-document-directory-row" *ngFor="let file of group.files">
-                  <span class="pi pi-file department-directory-file-icon"></span>
-                  <span class="department-directory-file-title" [title]="file.FileTitle">{{ file.FileTitle }}</span>
-                  <small>{{ (file.FileSizeKB / 1024) | number:'1.2-2' }} MB</small>
-                </div>
-                <button type="button" class="department-directory-view-all" *ngIf="group.totalRecords > group.files.length" (click)="openDepartment(group.department.DepartmentId)">
-                  View all {{ group.totalRecords }} documents <span class="pi pi-arrow-right"></span>
-                </button>
-              </div>
-              <ng-template #noFilesInDepartment>
-                <div class="department-document-directory-empty">No documents in this department yet.</div>
-              </ng-template>
             </article>
           </div>
 
-          <div *ngIf="!isDepartmentDocumentsLoading && !departmentDocumentGroups.length" class="enterprise-empty">No departments are currently linked to this enterprise.</div>
+          <div *ngIf="!departments.length" class="enterprise-empty">No departments are currently linked to this enterprise.</div>
         </section>
       </ng-container>
     </ng-container>
