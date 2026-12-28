@@ -93,17 +93,18 @@
         <i class="pi pi-credit-card"></i>
       </button>
 
-      <!-- Enterprise audit history is available to linked customer users. -->
+      <!-- All customer users can manage department names, colours and visibility in their linked enterprises. -->
       <button
-        *ngIf="hasSelectedEnterprise && !isSuperAdmin"
+        *ngIf="!isSuperAdmin"
         type="button"
         class="header-icon-btn"
-        [class.active]="isAuditLogActive"
-        (click)="openAuditLog()"
-        title="Audit Log"
-        aria-label="Audit Log">
-        <i class="pi pi-history"></i>
+        [class.active]="isDepartmentSettingsActive"
+        (click)="openDepartmentSettings()"
+        title="Department Settings"
+        aria-label="Department Settings">
+        <i class="pi pi-sitemap"></i>
       </button>
+
 
       <!-- Team membership is managed by the primary subscriber. -->
       <button
@@ -117,17 +118,19 @@
         <i class="pi pi-users"></i>
       </button>
 
-      <!-- All customer users can manage department names, colours and visibility in their linked enterprises. -->
+
+      <!-- Enterprise audit history is available to linked customer users. -->
       <button
-        *ngIf="!isSuperAdmin"
+        *ngIf="hasSelectedEnterprise && !isSuperAdmin"
         type="button"
         class="header-icon-btn"
-        [class.active]="isDepartmentSettingsActive"
-        (click)="openDepartmentSettings()"
-        title="Department Settings"
-        aria-label="Department Settings">
-        <i class="pi pi-sitemap"></i>
+        [class.active]="isAuditLogActive"
+        (click)="openAuditLog()"
+        title="Audit Log"
+        aria-label="Audit Log">
+        <i class="pi pi-history"></i>
       </button>
+
 
       <!-- Product Admin retains the global approval queue. -->
       <button
