@@ -428,7 +428,7 @@
     </div>
   </p-dialog>
 
-  <p-dialog header="Restore this version?" [(visible)]="!!pendingRestoreVersion"
+  <p-dialog header="Restore this version?" [visible]="!!pendingRestoreVersion" (visibleChange)="!$event && cancelRestoreVersion()"
     [modal]="true" [draggable]="false" [resizable]="false" [closable]="!isRestoringVersion"
     [style]="{ width: 'min(440px, 92vw)' }">
     <p class="text-sm text-slate-700">Restore version {{ pendingRestoreVersion?.VersionNumber }}? Your current document will first be saved as a new version, so it can still be restored later.</p>
