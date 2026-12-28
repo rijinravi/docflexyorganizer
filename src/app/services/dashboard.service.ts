@@ -195,6 +195,14 @@ export class DashboardService {
     return this.http.get<DocumentVersionHistoryItem[]>(`${this.baseUrl}/FileContent/VersionHistory/${fileId}`);
   }
 
+  downloadDocumentVersion(fileId: number, versionNumber: number): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/FileContent/VersionHistory/Download/${fileId}/${versionNumber}`, {
+      responseType: 'blob',
+      headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' },
+      params: { '_': Date.now().toString() }
+    });
+  }
+
   restoreDocumentVersion(fileId: number, versionNumber: number): Observable<any> {
     return this.http.post(`${this.baseUrl}/FileContent/RestoreVersion/${fileId}/${versionNumber}`, {});
   }
