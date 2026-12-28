@@ -57,24 +57,7 @@
           </article>
         </section>
 
-        <section class="enterprise-storage-overview">
-          <article class="enterprise-kpi-card storage-kpi-card">
-            <div class="kpi-icon kpi-storage"><span class="pi pi-database"></span></div>
-            <div class="storage-kpi-content">
-              <div class="storage-kpi-values">
-                <div><strong>{{ storageDisplay }}</strong><span>Storage used</span></div>
-                <div class="storage-total-value"><strong>{{ isStoragePlanLoading ? 'Loading…' : storageAllowanceDisplay }}</strong><span>Total allocated</span></div>
-                <div class="storage-remaining-value" *ngIf="remainingStorageMB !== null"><strong>{{ remainingStorageDisplay }}</strong><span>Available</span></div>
-              </div>
-              <div class="storage-progress-track" *ngIf="storageAllowanceMB !== null" role="progressbar" [attr.aria-valuenow]="storageUsedPercent" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Storage ' + (storageUsedPercent | number:'1.0-0') + ' percent used'">
-                <span [style.width.%]="storageProgressWidthPercent" [style.backgroundColor]="storageBarColor"></span>
-              </div>
-              <small class="storage-progress-caption" *ngIf="storageAllowanceMB !== null">{{ storageUsedPercentLabel }} used · {{ remainingStorageDisplay }} available</small>
-              <small class="storage-progress-caption" *ngIf="storagePlanUnavailable && !isStoragePlanLoading">Subscription storage allowance could not be loaded.</small>
-            </div>
-          </article>
-        </section>
-
+        <div class="enterprise-overview-bottom-grid">
         <section class="enterprise-departments-section enterprise-department-document-directory">
           <div class="enterprise-departments-heading">
             <div>
@@ -99,6 +82,24 @@
 
           <div *ngIf="!departments.length" class="enterprise-empty">No departments are currently linked to this enterprise.</div>
         </section>
+        <section class="enterprise-storage-overview">
+          <article class="enterprise-kpi-card storage-kpi-card">
+            <div class="kpi-icon kpi-storage"><span class="pi pi-database"></span></div>
+            <div class="storage-kpi-content">
+              <div class="storage-kpi-values">
+                <div><strong>{{ storageDisplay }}</strong><span>Storage used</span></div>
+                <div class="storage-total-value"><strong>{{ isStoragePlanLoading ? 'Loading…' : storageAllowanceDisplay }}</strong><span>Total allocated</span></div>
+                <div class="storage-remaining-value" *ngIf="remainingStorageMB !== null"><strong>{{ remainingStorageDisplay }}</strong><span>Available</span></div>
+              </div>
+              <div class="storage-progress-track" *ngIf="storageAllowanceMB !== null" role="progressbar" [attr.aria-valuenow]="storageUsedPercent" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Storage ' + (storageUsedPercent | number:'1.0-0') + ' percent used'">
+                <span [style.width.%]="storageProgressWidthPercent" [style.backgroundColor]="storageBarColor"></span>
+              </div>
+              <small class="storage-progress-caption" *ngIf="storageAllowanceMB !== null">{{ storageUsedPercentLabel }} used · {{ remainingStorageDisplay }} available</small>
+              <small class="storage-progress-caption" *ngIf="storagePlanUnavailable && !isStoragePlanLoading">Subscription storage allowance could not be loaded.</small>
+            </div>
+          </article>
+        </section>
+        </div>
       </ng-container>
     </ng-container>
   </main>
