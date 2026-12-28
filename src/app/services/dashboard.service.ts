@@ -60,6 +60,7 @@ export interface FileContentDataResponse {
 export interface DocumentVersionHistoryItem {
   VersionNumber: number; IsCurrent: boolean; FilePath: string; FileSize: string | null;
   FilePageCount: number | null; CreatedBy: string | null; CreatedUtc: string; CanRestore: boolean;
+  IsOriginal?: boolean; IsUpdated?: boolean; CanDelete?: boolean;
 }
 
 export interface FileNote {
