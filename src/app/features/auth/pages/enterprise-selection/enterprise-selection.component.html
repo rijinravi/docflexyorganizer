@@ -57,6 +57,55 @@
           </article>
         </section>
 
+        <section class="enterprise-team-overview" *ngIf="teamOverview && !isTeamOverviewLoading" aria-label="Team and subscription overview">
+          <div class="enterprise-team-overview-heading">
+            <div>
+              <span class="team-overview-eyebrow">WORKSPACE ADMINISTRATION</span>
+              <h2>Team &amp; Subscription Overview</h2>
+              <p>Keep track of team capacity and your shared plan.</p>
+            </div>
+            <button type="button" class="team-overview-link" (click)="openTeamManagement()">
+              Manage team <i class="pi pi-arrow-up-right"></i>
+            </button>
+          </div>
+          <div class="enterprise-team-metrics">
+            <article class="team-metric-card">
+              <span class="team-metric-icon team-icon-teal"><i class="pi pi-users"></i></span>
+              <div class="team-metric-copy">
+                <span class="team-metric-label">Team members</span>
+                <strong>{{ teamOverview.memberCount }}<small> / {{ teamOverview.memberLimit }}</small></strong>
+                <span class="team-metric-note">Including the primary subscriber</span>
+              </div>
+            </article>
+            <article class="team-metric-card">
+              <span class="team-metric-icon team-icon-green"><i class="pi pi-user-plus"></i></span>
+              <div class="team-metric-copy">
+                <span class="team-metric-label">Available seats</span>
+                <strong>{{ teamSeatsRemaining }}</strong>
+                <span class="team-metric-note">{{ teamSeatsRemaining === 0 ? 'All team seats are in use' : 'Invitations you can still send' }}</span>
+              </div>
+            </article>
+            <article class="team-metric-card">
+              <span class="team-metric-icon team-icon-violet"><i class="pi pi-box"></i></span>
+              <div class="team-metric-copy">
+                <span class="team-metric-label">Shared plan</span>
+                <strong class="team-plan-code">{{ teamOverview.planCode || '—' }}</strong>
+                <span class="team-metric-note">One plan for your entire team</span>
+              </div>
+            </article>
+            <article class="team-metric-card">
+              <span class="team-metric-icon team-icon-amber"><i class="pi pi-calendar"></i></span>
+              <div class="team-metric-copy">
+                <span class="team-metric-label">Subscription expiry</span>
+                <strong class="team-expiry-date">{{ teamOverview.periodEndUtc ? (teamOverview.periodEndUtc | date:'dd MMM yyyy') : '—' }}</strong>
+                <span class="team-metric-note" [class.team-expiry-warning]="teamExpiryWarning">
+                  {{ teamExpiryDaysRemaining === null ? 'Shared subscription end date' : teamExpiryDaysRemaining < 0 ? 'Subscription period has ended' : teamExpiryWarning ? 'Renewal due soon' : 'Shared subscription end date' }}
+                </span>
+              </div>
+            </article>
+          </div>
+        </section>
+
         <div class="enterprise-overview-bottom-grid">
         <section class="enterprise-departments-section enterprise-department-document-directory">
           <div class="enterprise-departments-heading">
