@@ -2,12 +2,10 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { forkJoin, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../../../services/auth.service';
 import { environment } from '../../../../../environments/environment';
-import { DashboardService, Department, FileContent } from '../../../../services/dashboard.service';
+import { DashboardService, Department } from '../../../../services/dashboard.service';
 import { SubscriptionService } from '../../../../services/subscription.service';
 
 export interface Enterprise {
@@ -51,8 +49,6 @@ export class EnterpriseSelectionComponent implements OnInit {
   storageAllowanceMB: number | null = null;
   isStoragePlanLoading = false;
   storagePlanUnavailable = false;
-  departmentDocumentGroups: Array<{ department: Department; files: FileContent[]; totalRecords: number }> = [];
-  isDepartmentDocumentsLoading = false;
 
   get totalDepartments(): number { return this.departments.length; }
   get totalDocuments(): number { return this.departments.reduce((n, d) => n + Number(d.DocumentCount || 0), 0); }
@@ -232,39 +228,8 @@ export class EnterpriseSelectionComponent implements OnInit {
     }
     this.isDashboardLoading = true;
     this.dashboardService.getDepartmentsByEnterpriseId(enterprise.EnterPriseID).subscribe({
-      next: data => { this.departments = data || []; this.loadDepartmentDocuments(); this.isDashboardLoading = false; },
+      next: data => { this.departments = data || []; this.isDashboardLoading = false; },
       error: err => { console.error('[EnterpriseDashboard] Unable to load departments', err); this.dashboardError = 'Unable to load enterprise statistics. Please refresh the page.'; this.isDashboardLoading = false; }
-    });
-  }
-
-  private loadDepartmentDocuments(): void {
-    if (!this.departments.length) {
-      this.departmentDocumentGroups = [];
-      this.isDepartmentDocumentsLoading = false;
-      return;
-    }
-
-    this.isDepartmentDocumentsLoading = true;
-    const requests = this.departments.map(department =>
-      this.dashboardService.searchFiles({
-        departmentIds: [department.DepartmentId],
-        pageNumber: 1,
-        pageSize: 100
-      }).pipe(
-        catchError(err => {
-          console.warn('[EnterpriseDashboard] Unable to load documents for department', department.DepartmentName, err);
-          return of({ TotalRecords: 0, TotalDocumentPages: 0, PageNumber: 1, PageSize: 100, TotalPages: 0, Files: [] as FileContent[] });
-        })
-      )
-    );
-
-    forkJoin(requests).subscribe(results => {
-      this.departmentDocumentGroups = this.departments.map((department, index) => ({
-        department,
-        files: results[index]?.Files || [],
-        totalRecords: Number(results[index]?.TotalRecords || 0)
-      }));
-      this.isDepartmentDocumentsLoading = false;
     });
   }
 
