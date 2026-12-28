@@ -25,68 +25,45 @@
       <div *ngIf="dashboardError" class="enterprise-error">{{ dashboardError }}</div>
 
       <ng-container *ngIf="!isDashboardLoading">
-        <section class="enterprise-analytics-grid">
-          <article class="enterprise-panel department-distribution-panel">
-            <div class="enterprise-panel-heading"><div><h2>Documents by department</h2><p>Distribution across your enterprise</p></div><strong>{{ totalDocuments | number }} total</strong></div>
-            <div class="distribution-content" *ngIf="departmentDistribution.length; else noDepartments">
-              <div class="department-donut" [ngStyle]="departmentDonutStyle"><div class="donut-hole"><strong>{{ totalDocuments | number }}</strong><span>Documents</span></div></div>
-              <div class="distribution-legend">
-                <button type="button" class="legend-row" *ngFor="let item of departmentDistribution" (click)="openDepartment(item.id)">
-                  <i [style.backgroundColor]="item.color"></i><span>{{ item.name }}</span><strong>{{ item.count | number }}</strong><small>{{ item.percent }}%</small>
+        <section class="enterprise-departments-section enterprise-department-document-directory">
+          <div class="enterprise-departments-heading">
+            <div>
+              <h2>Departments &amp; Documents</h2>
+              <p>Browse documents grouped by their department.</p>
+            </div>
+            <span>{{ totalDepartments }} departments · {{ totalDocuments }} documents</span>
+          </div>
+
+          <div *ngIf="isDepartmentDocumentsLoading" class="enterprise-loading"><span class="spinner"></span> Loading department documents...</div>
+
+          <div class="department-document-directory-grid" *ngIf="!isDepartmentDocumentsLoading && departmentDocumentGroups.length">
+            <article class="department-document-directory-card" *ngFor="let group of departmentDocumentGroups" [style.--department-color]="getDepartmentColor(group.department)">
+              <button type="button" class="department-document-directory-heading" (click)="openDepartment(group.department.DepartmentId)" [attr.aria-label]="'Open ' + group.department.DepartmentName + ' workspace'">
+                <span class="department-directory-folder pi pi-folder"></span>
+                <span class="department-directory-title">
+                  <strong>{{ group.department.DepartmentName }}</strong>
+                  <small>{{ group.totalRecords }} {{ group.totalRecords === 1 ? 'document' : 'documents' }} · {{ (group.department.TotalStorageMB || 0) | number:'1.2-2' }} MB used</small>
+                </span>
+                <span class="pi pi-arrow-up-right department-directory-open"></span>
+              </button>
+
+              <div class="department-document-directory-list" *ngIf="group.files.length; else noFilesInDepartment">
+                <div class="department-document-directory-row" *ngFor="let file of group.files">
+                  <span class="pi pi-file department-directory-file-icon"></span>
+                  <span class="department-directory-file-title" [title]="file.FileTitle">{{ file.FileTitle }}</span>
+                  <small>{{ (file.FileSizeKB / 1024) | number:'1.2-2' }} MB</small>
+                </div>
+                <button type="button" class="department-directory-view-all" *ngIf="group.totalRecords > group.files.length" (click)="openDepartment(group.department.DepartmentId)">
+                  View all {{ group.totalRecords }} documents <span class="pi pi-arrow-right"></span>
                 </button>
               </div>
-            </div>
-            <ng-template #noDepartments><div class="enterprise-empty">Department statistics will appear here as documents are added.</div></ng-template>
-          </article>
-
-          <article class="enterprise-panel department-comparison-panel">
-            <div class="enterprise-panel-heading"><div><h2>Department comparison</h2><p>Document count by department</p></div></div>
-            <div class="department-bars" *ngIf="departmentDistribution.length; else noDepartmentBars">
-              <button type="button" class="department-bar-row" *ngFor="let item of departmentDistribution" (click)="openDepartment(item.id)">
-                <span>{{ item.name }}</span><div class="department-bar-track"><i [style.width.%]="item.percent" [style.backgroundColor]="item.color"></i></div><strong>{{ item.count | number }}</strong>
-              </button>
-            </div>
-            <ng-template #noDepartmentBars><div class="enterprise-empty">No department data available.</div></ng-template>
-          </article>
-        </section>
-
-
-        <section class="enterprise-kpi-grid">
-          <article class="enterprise-kpi-card">
-            <div class="kpi-icon kpi-departments"><span class="pi pi-sitemap"></span></div>
-            <div><strong>{{ totalDepartments | number }}</strong><span>Departments</span></div>
-          </article>
-          <article class="enterprise-kpi-card">
-            <div class="kpi-icon kpi-documents"><span class="pi pi-file"></span></div>
-            <div><strong>{{ totalDocuments | number }}</strong><span>Documents</span></div>
-          </article>
-          <article class="enterprise-kpi-card storage-kpi-card">
-            <div class="kpi-icon kpi-storage"><span class="pi pi-database"></span></div>
-            <div class="storage-kpi-content">
-              <div class="storage-kpi-values">
-                <div><strong>{{ storageDisplay }}</strong><span>Storage used</span></div>
-                <div class="storage-total-value"><strong>{{ isStoragePlanLoading ? 'Loading…' : storageAllowanceDisplay }}</strong><span>Total allocated</span></div>
-                <div class="storage-remaining-value" *ngIf="remainingStorageMB !== null"><strong>{{ remainingStorageDisplay }}</strong><span>Available</span></div>
-              </div>
-              <div class="storage-progress-track" *ngIf="storageAllowanceMB !== null" role="progressbar" [attr.aria-valuenow]="storageUsedPercent" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Storage ' + (storageUsedPercent | number:'1.0-0') + ' percent used'">
-                <span [style.width.%]="storageProgressWidthPercent" [style.backgroundColor]="storageBarColor"></span>
-              </div>
-              <small class="storage-progress-caption" *ngIf="storageAllowanceMB !== null">{{ storageUsedPercentLabel }} used · {{ remainingStorageDisplay }} available</small>
-              <small class="storage-progress-caption" *ngIf="storagePlanUnavailable && !isStoragePlanLoading">Subscription storage allowance could not be loaded.</small>
-            </div>
-          </article>
-        </section>
-
-        <section class="enterprise-departments-section">
-          <div class="enterprise-departments-heading"><div><h2>Departments</h2><p>Select a department to open its existing document workspace.</p></div><span>{{ totalDepartments }} departments</span></div>
-          <div class="enterprise-department-list" *ngIf="departments.length; else noDepartmentCards">
-            <button type="button" class="enterprise-department-card" *ngFor="let department of departments" (click)="openDepartment(department.DepartmentId)" [style.--department-color]="getDepartmentColor(department)">
-              <span class="department-card-icon pi pi-folder"></span>
-              <span class="department-card-details"><strong>{{ department.DepartmentName }}</strong><small>{{ department.DocumentCount || 0 }} documents · {{ (department.TotalStorageMB || 0) | number:'1.2-2' }} MB used</small></span>
-              <span class="pi pi-arrow-right department-card-arrow"></span>
-            </button>
+              <ng-template #noFilesInDepartment>
+                <div class="department-document-directory-empty">No documents in this department yet.</div>
+              </ng-template>
+            </article>
           </div>
-          <ng-template #noDepartmentCards><div class="enterprise-empty">No departments are currently linked to this enterprise.</div></ng-template>
+
+          <div *ngIf="!isDepartmentDocumentsLoading && !departmentDocumentGroups.length" class="enterprise-empty">No departments are currently linked to this enterprise.</div>
         </section>
       </ng-container>
     </ng-container>
