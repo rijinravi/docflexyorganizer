@@ -143,6 +143,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   showReplaceExcelConfirmation = false;
   isSavingExcel = false;
   excelSaveMessage = '';
+  excelVersionLimitReached = false;
   excelWorkbookWarnings: string[] = [];
   worksheetNames: string[] = [];
   activeWorksheet = '';
@@ -361,16 +362,46 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   requestSaveExcel(): void {
-    if (!this.hasUnsavedExcelChanges || this.isReadOnlyPreview || !this.excelEditorControl) return;
+    if (!this.hasUnsavedExcelChanges || this.isReadOnlyPreview || !this.excelEditorControl || this.isSavingExcel || !this.fileId) return;
+
+    // Match PDF save: check the updated-version limit before asking to replace.
     this.excelSaveMessage = '';
-    this.showReplaceExcelConfirmation = true;
+    this.excelVersionLimitReached = false;
+    this.dashboardService.getDocumentVersionHistory(this.fileId).subscribe({
+      next: items => {
+        const updatedVersionCount = (items || []).filter(version => !version.IsOriginal).length;
+        if (updatedVersionCount >= 4) {
+          this.excelVersionLimitReached = true;
+          this.excelSaveMessage = "You've reached the 4-updated-version limit. Delete an older updated version from Version History before replacing this workbook. The original copy is protected.";
+        }
+        this.showReplaceExcelConfirmation = true;
+      },
+      error: error => {
+        this.excelVersionLimitReached = true;
+        this.excelSaveMessage = error?.error?.message || 'Unable to check version history. Please try again before replacing the workbook.';
+        this.showReplaceExcelConfirmation = true;
+      }
+    });
+  }
+
+  handleExcelSaveConfirmationAction(): void {
+    if (this.isSavingExcel) return;
+    if (this.excelVersionLimitReached) {
+      this.showReplaceExcelConfirmation = false;
+      this.excelVersionLimitReached = false;
+      this.excelSaveMessage = '';
+      return;
+    }
+    this.confirmSaveExcel();
   }
 
   confirmSaveExcel(): void {
-    if (!this.fileId || !this.excelEditorControl || this.isSavingExcel) return;
+    if (!this.fileId || !this.excelEditorControl || this.isSavingExcel || this.isReadOnlyPreview) return;
+    this.showReplaceExcelConfirmation = false;
     this.isSavingExcel = true;
-    this.excelSaveMessage = 'Preparing the edited workbook…';
+    this.excelSaveMessage = 'Preparing edited workbook…';
     this.excelEditorControl.save().then(blob => {
+      if (!blob || blob.size === 0) throw new Error('The spreadsheet editor returned an empty workbook.');
       const outputName = /\.xlsx$/i.test(this.fileName)
         ? this.fileName
         : this.fileName.replace(/\.xls$/i, '.xlsx') + (/\.xls$/i.test(this.fileName) ? '' : '.xlsx');
@@ -380,22 +411,29 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
         next: () => {
           this.hasUnsavedExcelChanges = false;
           this.excelEditorControl?.markClean();
-          this.showReplaceExcelConfirmation = false;
+          this.excelSaveMessage = 'Changes saved to the existing workbook.';
           this.isSavingExcel = false;
           this.loadFile();
         },
         error: error => {
           console.error('Excel replacement failed:', error);
-          this.excelSaveMessage = error?.error?.code === 'version_limit_reached'
-            ? `You've reached the 5-version limit (the original copy plus 4 updates). To save another edit, open Version History and delete an older updated version first. The original copy is protected and cannot be deleted.`
-            : (error?.error?.message || 'The workbook could not be saved. The existing document was retained.');
           this.isSavingExcel = false;
+          this.excelSaveMessage = error?.error?.code === 'version_limit_reached'
+            ? "You've reached the 4-updated-version limit. Delete an older updated version from Version History before replacing this workbook. The original copy is protected."
+            : (error?.error?.message || 'Unable to save changes. Your existing workbook has not been replaced.');
+          if (error?.error?.code === 'version_limit_reached') {
+            this.excelVersionLimitReached = true;
+            this.showReplaceExcelConfirmation = true;
+          } else {
+            this.showReplaceExcelConfirmation = true;
+          }
         }
       });
     }).catch(error => {
       console.error('Excel export failed:', error);
-      this.excelSaveMessage = 'The workbook could not be exported. Please try again.';
+      this.excelSaveMessage = error?.message || 'Unable to prepare the edited workbook.';
       this.isSavingExcel = false;
+      this.showReplaceExcelConfirmation = true;
     });
   }
 
