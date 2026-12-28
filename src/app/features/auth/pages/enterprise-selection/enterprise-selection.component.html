@@ -69,9 +69,9 @@
                 <div class="storage-remaining-value" *ngIf="remainingStorageMB !== null"><strong>{{ remainingStorageDisplay }}</strong><span>Available</span></div>
               </div>
               <div class="storage-progress-track" *ngIf="storageAllowanceMB !== null" role="progressbar" [attr.aria-valuenow]="storageUsedPercent" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Storage ' + (storageUsedPercent | number:'1.0-0') + ' percent used'">
-                <span [style.width.%]="storageUsedPercent" [style.backgroundColor]="storageBarColor"></span>
+                <span [style.width.%]="storageProgressWidthPercent" [style.backgroundColor]="storageBarColor"></span>
               </div>
-              <small class="storage-progress-caption" *ngIf="storageAllowanceMB !== null">{{ storageUsedPercent | number:'1.0-1' }}% used · {{ remainingStorageDisplay }} available</small>
+              <small class="storage-progress-caption" *ngIf="storageAllowanceMB !== null">{{ storageUsedPercentLabel }} used · {{ remainingStorageDisplay }} available</small>
               <small class="storage-progress-caption" *ngIf="storagePlanUnavailable && !isStoragePlanLoading">Subscription storage allowance could not be loaded.</small>
             </div>
           </article>
