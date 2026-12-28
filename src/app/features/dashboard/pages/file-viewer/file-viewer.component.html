@@ -764,14 +764,6 @@
     </div>
     <p *ngIf="insightsError" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{{ insightsError }}</p>
     <ng-container *ngIf="documentInsights as insights">
-      <div class="mb-4 rounded-lg border p-3" [ngClass]="insights.IsSearchable ? 'border-teal-200 bg-teal-50' : 'border-amber-200 bg-amber-50'">
-        <div class="flex items-center justify-between gap-3">
-          <strong class="text-sm">{{ insights.Status }}</strong>
-          <span class="text-xs text-slate-600">{{ insights.PagesWithText }} / {{ insights.TotalPages }} pages with text</span>
-        </div>
-        <p class="mt-1 text-sm">{{ insights.Message }}</p>
-        <p class="mt-1 text-xs text-slate-500">{{ insights.ExtractedCharacterCount }} characters extracted</p>
-      </div>
       <section *ngIf="insights.ImportantInformation?.length" class="mb-5">
         <h3 class="mb-2 text-sm font-semibold text-slate-800">Important information</h3>
         <div class="space-y-3">
@@ -789,10 +781,7 @@
           <li *ngFor="let point of insights.KeyPoints">{{ point }}</li>
         </ul>
       </section>
-      <section *ngIf="insights.ExtractedText">
-        <h3 class="mb-2 text-sm font-semibold text-slate-800">Extracted text</h3>
-        <pre class="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-700">{{ insights.ExtractedText }}</pre>
-      </section>
+
     </ng-container>
   </p-dialog>
 
