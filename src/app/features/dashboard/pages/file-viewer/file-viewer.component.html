@@ -429,6 +429,10 @@
             icon="pi pi-history" class="p-button-sm p-button-outlined"
             [disabled]="!version.CanRestore || isRestoringVersion"
             (click)="requestRestoreVersion(version)"></button>
+          <button *ngIf="!version.IsCurrent && !isReadOnlyPreview" pButton type="button" label="Delete"
+            icon="pi pi-trash" class="p-button-sm p-button-outlined p-button-danger"
+            [disabled]="!version.CanRestore || isDeletingVersion"
+            (click)="requestDeleteVersion(version)"></button>
         </div>
       </div>
     </div>
@@ -441,6 +445,26 @@
     <ng-template pTemplate="footer">
       <button pButton type="button" label="Cancel" class="p-button-text" [disabled]="isRestoringVersion" (click)="cancelRestoreVersion()"></button>
       <button pButton type="button" label="Restore version" icon="pi pi-history" class="p-button-primary" [loading]="isRestoringVersion" [disabled]="isRestoringVersion" (click)="confirmRestoreVersion()"></button>
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog header="Delete saved version?" [visible]="!!pendingDeleteVersion" (visibleChange)="!$event && cancelDeleteVersion()"
+    [modal]="true" [draggable]="false" [resizable]="false" [closable]="!isDeletingVersion"
+    [style]="{ width: 'min(440px, 92vw)' }">
+    <div class="flex items-start gap-3 py-2">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+        <i class="pi pi-trash text-lg"></i>
+      </div>
+      <div class="min-w-0">
+        <p class="text-sm font-medium text-gray-800">Delete version {{ pendingDeleteVersion?.VersionNumber }}?</p>
+        <p class="mt-1 text-sm text-gray-500">This permanently removes this archived version. The current document and all other saved versions will remain unchanged. This action cannot be undone.</p>
+      </div>
+    </div>
+    <ng-template pTemplate="footer">
+      <div class="flex w-full justify-end gap-2">
+        <button pButton type="button" label="Cancel" class="p-button-text" [disabled]="isDeletingVersion" (click)="cancelDeleteVersion()"></button>
+        <button pButton type="button" label="Delete version" icon="pi pi-trash" class="p-button-danger" [loading]="isDeletingVersion" [disabled]="isDeletingVersion" (click)="confirmDeleteVersion()"></button>
+      </div>
     </ng-template>
   </p-dialog>
 
