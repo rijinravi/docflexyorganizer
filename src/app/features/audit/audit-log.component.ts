@@ -42,12 +42,26 @@ export class AuditLogComponent implements OnInit {
     return year + '-' + month + '-' + day;
   }
 
+  private localDateBoundaryUtc(dateValue: string, addDays = 0): string {
+    const [year, month, day] = dateValue.split('-').map(Number);
+    const localMidnight = new Date(year, month - 1, day + addDays, 0, 0, 0, 0);
+    return localMidnight.toISOString();
+  }
+
   load(): void {
     if (!this.enterpriseId) { this.error = 'Select an enterprise to view its audit history.'; return; }
+    if (this.fromDate && this.toDate && this.fromDate > this.toDate) {
+      this.items = [];
+      this.totalRecords = 0;
+      this.error = 'To date must be on or after From date.';
+      return;
+    }
     this.loading = true;
     this.error = '';
     this.dashboard.getAuditLogs({
-      enterpriseId: this.enterpriseId, fromDate: this.fromDate, toDate: this.toDate,
+      enterpriseId: this.enterpriseId,
+      fromDate: this.fromDate ? this.localDateBoundaryUtc(this.fromDate) : '',
+      toDate: this.toDate ? this.localDateBoundaryUtc(this.toDate, 1) : '',
       category: this.category, search: this.search, page: this.page, pageSize: this.pageSize,
       sortBy: this.sortBy, sortDirection: this.sortDirection
     }).subscribe({
