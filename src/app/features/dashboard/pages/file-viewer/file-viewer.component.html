@@ -344,7 +344,7 @@
   <p-dialog header="Restore this version?" [visible]="!!pendingRestoreVersion" (visibleChange)="!$event && cancelRestoreVersion()"
     [modal]="true" [draggable]="false" [resizable]="false" [closable]="!isRestoringVersion"
     [style]="{ width: 'min(440px, 92vw)' }">
-    <p class="text-sm text-slate-700">Restore version {{ pendingRestoreVersion?.VersionNumber }}? This replaces the current document. The current version will not be added to history.</p>
+    <p class="text-sm text-slate-700">Restore version {{ pendingRestoreVersion?.VersionNumber }}? A new current copy will be created from that saved version. The selected version and the version currently open will both remain in Version History. The original copy remains protected.</p>
     <ng-template pTemplate="footer">
       <button pButton type="button" label="Cancel" class="p-button-text" [disabled]="isRestoringVersion" (click)="cancelRestoreVersion()"></button>
       <button pButton type="button" label="Restore version" icon="pi pi-history" class="p-button-primary" [loading]="isRestoringVersion" [disabled]="isRestoringVersion" (click)="confirmRestoreVersion()"></button>
