@@ -61,6 +61,7 @@ export class AuditLogComponent implements OnInit {
     this.page = 1; this.load();
   }
   get totalPages(): number { return Math.max(1, Math.ceil(this.totalRecords / this.pageSize)); }
+  get showingTo(): number { return Math.min(this.page * this.pageSize, this.totalRecords); }
   previous(): void { if (this.page > 1) { this.page--; this.load(); } }
   next(): void { if (this.page < this.totalPages) { this.page++; this.load(); } }
   formatAction(action: string): string { return (action || '').replace(/([A-Z])/g, ' $1').trim(); }
