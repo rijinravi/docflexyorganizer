@@ -203,6 +203,10 @@ export class DashboardService {
     });
   }
 
+  deleteDocumentVersion(fileId: number, versionNumber: number): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/FileContent/VersionHistory/${fileId}/${versionNumber}`);
+  }
+
   restoreDocumentVersion(fileId: number, versionNumber: number): Observable<any> {
     return this.http.post(`${this.baseUrl}/FileContent/RestoreVersion/${fileId}/${versionNumber}`, {});
   }
