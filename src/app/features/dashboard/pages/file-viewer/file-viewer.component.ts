@@ -1030,7 +1030,11 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   openHistoricalVersion(version: DocumentVersionHistoryItem): void {
-    if (!this.fileId || !version || version.IsCurrent || !version.CanRestore) return;
+    if (!this.fileId || !version || !version.CanRestore) return;
+    if (version.IsCurrent) {
+      this.showVersionHistoryDialog = false;
+      return;
+    }
     if (this.hasUnsavedPdfAnnotations || this.hasUnsavedExcelChanges) {
       this.versionHistoryError = 'Save or discard your current document changes before viewing an older version.';
       return;
@@ -1078,7 +1082,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   requestDeleteVersion(version: DocumentVersionHistoryItem): void {
-    if (this.isReadOnlyPreview || this.isDeletingVersion || !version?.CanDelete || version.IsCurrent || version.IsOriginal) return;
+    if (this.isReadOnlyPreview || this.isDeletingVersion || !version?.CanDelete || version.IsOriginal) return;
     this.pendingDeleteVersion = version;
     this.versionHistoryError = '';
   }
@@ -1094,10 +1098,17 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.isDeletingVersion = true;
     this.versionHistoryError = '';
     this.dashboardService.deleteDocumentVersion(this.fileId, versionNumber).subscribe({
-      next: () => {
+      next: result => {
+        const promotedCurrentVersion = Number(result?.PromotedVersionNumber || 0) > 0;
         this.pendingDeleteVersion = null;
         this.isDeletingVersion = false;
-        this.loadVersionHistory();
+        if (promotedCurrentVersion) {
+          this.showVersionHistoryDialog = false;
+          this.isHistoricalVersionPreview = false;
+          this.loadFile();
+        } else {
+          this.loadVersionHistory();
+        }
       },
       error: error => {
         this.isDeletingVersion = false;
