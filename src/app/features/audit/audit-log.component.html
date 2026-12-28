@@ -1,0 +1,41 @@
+<main class="audit-page">
+  <header class="audit-heading">
+    <div><span class="eyebrow">ENTERPRISE ACTIVITY</span><h1>Audit Log</h1>
+      <p>Review document, department and team activity across your enterprise.</p></div>
+    <div class="audit-total"><strong>{{ totalRecords }}</strong><span>matching events</span></div>
+  </header>
+
+  <section class="audit-filters" aria-label="Audit filters">
+    <label>From date<input type="date" [(ngModel)]="fromDate" /></label>
+    <label>To date<input type="date" [(ngModel)]="toDate" [min]="fromDate" /></label>
+    <label>Activity type<select [(ngModel)]="category">
+      <option value="">All activity</option><option value="Document">Documents</option>
+      <option value="Department">Departments</option><option value="Team">Team management</option>
+    </select></label>
+    <label class="audit-search">Search<input type="search" [(ngModel)]="search" placeholder="Person, document or action" (keyup.enter)="applyFilters()" /></label>
+    <div class="audit-filter-actions"><button class="primary" (click)="applyFilters()">Search</button><button class="secondary" (click)="clearFilters()">Reset</button></div>
+  </section>
+
+  <section class="audit-table-card">
+    <div class="audit-table-heading"><h2>Activity history</h2><span>Newest first</span></div>
+    <div *ngIf="loading" class="audit-state">Loading audit history…</div>
+    <div *ngIf="!loading && error" class="audit-state error">{{ error }}</div>
+    <div *ngIf="!loading && !error && items.length === 0" class="audit-state">No activity found for the selected filters.</div>
+    <div class="audit-table-scroll" *ngIf="!loading && items.length">
+      <table><thead><tr><th>Date &amp; time</th><th>User</th><th>Category</th><th>Action</th><th>Item</th><th>Details</th></tr></thead>
+        <tbody><tr *ngFor="let item of items">
+          <td class="date-cell">{{ item.occurredUtc | date:'dd MMM yyyy, h:mm a' }}</td>
+          <td>{{ item.actorName || 'User' }}</td>
+          <td><span class="category-pill" [attr.data-category]="item.category">{{ item.category }}</span></td>
+          <td class="action-cell">{{ formatAction(item.action) }}</td>
+          <td>{{ item.entityName || '—' }}</td>
+          <td class="details-cell">{{ item.details || '—' }}</td>
+        </tr></tbody>
+      </table>
+    </div>
+    <footer class="audit-pagination" *ngIf="totalRecords > 0">
+      <span>Showing {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRecords) }} of {{ totalRecords }}</span>
+      <div><button class="secondary" (click)="previous()" [disabled]="page <= 1">Previous</button><span>Page {{ page }} of {{ totalPages }}</span><button class="secondary" (click)="next()" [disabled]="page >= totalPages">Next</button></div>
+    </footer>
+  </section>
+</main>
