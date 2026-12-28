@@ -21,3 +21,39 @@ button{height:38px;padding:0 14px;border-radius:8px;font-weight:650;cursor:point
 .sort-header span{font-size:.9rem;color:var(--me-primary,#078889);font-weight:800;min-width:10px}
 .sort-header:hover{color:var(--me-primary,#078889)}
 .sort-header:focus-visible{outline:2px solid var(--me-primary,#078889);outline-offset:3px;border-radius:3px}
+
+
+/* Keep long audit histories inside the card; pagination remains visible below. */
+.audit-table-scroll {
+  max-height: min(54vh, 560px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.audit-table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.audit-table-scroll::-webkit-scrollbar { width: 9px; height: 9px; }
+.audit-table-scroll::-webkit-scrollbar-track {
+  background: var(--me-surface-ground, #f1f5f9);
+  border-radius: 8px;
+}
+.audit-table-scroll::-webkit-scrollbar-thumb {
+  background: #aab7c2;
+  border: 2px solid var(--me-surface-ground, #f1f5f9);
+  border-radius: 8px;
+}
+.audit-table-scroll::-webkit-scrollbar-thumb:hover { background: #8293a1; }
+:host-context(html.dark) .audit-table-scroll::-webkit-scrollbar-track { background: #242424; }
+:host-context(html.dark) .audit-table-scroll::-webkit-scrollbar-thumb {
+  background: #555b61;
+  border-color: #242424;
+}
+:host-context(html.dark) .audit-table-scroll thead th {
+  background: #202020;
+}
+@media(max-width:700px) {
+  .audit-table-scroll { max-height: 56vh; }
+}
