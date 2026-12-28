@@ -221,6 +221,14 @@
         [disabled]="isLoading || isExtractingInsights">
       </button>
 
+      <!-- Document version history -->
+      <button
+        pButton type="button" icon="pi pi-history" label="Version history"
+        class="p-button-primary bg-slate-600 hover:bg-slate-700 text-white border-none h-[36px] px-3.5 rounded-lg flex items-center gap-2 text-sm font-semibold shadow-sm transition-all cursor-pointer"
+        (click)="openVersionHistory()"
+        [disabled]="isLoading || !hasDocumentContent">
+      </button>
+
       <!-- Notes -->
       <button
         *ngIf="!isReadOnlyPreview"
@@ -389,6 +397,45 @@
       </div>
     </ng-container>
     </div>
+  </p-dialog>
+
+  <!-- Document version history -->
+  <p-dialog header="Document version history" [(visible)]="showVersionHistoryDialog"
+    [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: 'min(720px, 94vw)' }"
+    [contentStyle]="{ 'max-height': '65vh', 'overflow-y': 'auto' }">
+    <div class="space-y-3">
+      <p class="text-sm text-slate-500">The latest 5 versions are retained, including the current version. Older versions are removed automatically.</p>
+      <div *ngIf="isLoadingVersionHistory" class="flex items-center gap-2 py-6 text-sm text-slate-500">
+        <i class="pi pi-spin pi-spinner"></i> Loading version history…
+      </div>
+      <p *ngIf="versionHistoryError" class="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ versionHistoryError }}</p>
+      <div *ngIf="!isLoadingVersionHistory && !versionHistory.length && !versionHistoryError" class="py-6 text-center text-sm text-slate-500">No version history is available yet. A previous version will appear after the next successful save.</div>
+      <div *ngFor="let version of versionHistory" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <strong class="text-sm text-slate-800">Version {{ version.VersionNumber }}</strong>
+            <span *ngIf="version.IsCurrent" class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">Current</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-500">{{ version.CreatedBy || (version.IsCurrent ? 'Current document' : 'Unknown user') }} · {{ version.CreatedUtc | date:'medium' }}</div>
+          <div class="mt-1 text-xs text-slate-500">{{ version.FilePath }} · {{ version.FileSize || 'Size unavailable' }} bytes</div>
+        </div>
+        <button *ngIf="!version.IsCurrent && !isReadOnlyPreview" pButton type="button" label="Restore"
+          icon="pi pi-history" class="p-button-sm p-button-outlined"
+          [disabled]="!version.CanRestore || isRestoringVersion"
+          (click)="requestRestoreVersion(version)"></button>
+      </div>
+    </div>
+  </p-dialog>
+
+  <p-dialog header="Restore this version?" [(visible)]="!!pendingRestoreVersion"
+    [modal]="true" [draggable]="false" [resizable]="false" [closable]="!isRestoringVersion"
+    [style]="{ width: 'min(440px, 92vw)' }">
+    <p class="text-sm text-slate-700">Restore version {{ pendingRestoreVersion?.VersionNumber }}? Your current document will first be saved as a new version, so it can still be restored later.</p>
+    <ng-template pTemplate="footer">
+      <button pButton type="button" label="Cancel" class="p-button-text" [disabled]="isRestoringVersion" (click)="cancelRestoreVersion()"></button>
+      <button pButton type="button" label="Restore version" icon="pi pi-history" class="p-button-primary" [loading]="isRestoringVersion" [disabled]="isRestoringVersion" (click)="confirmRestoreVersion()"></button>
+    </ng-template>
   </p-dialog>
 
   <!-- ========================================================= -->
