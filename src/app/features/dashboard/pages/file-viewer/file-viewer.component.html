@@ -783,7 +783,7 @@
           [disabled]="isSavingPdfAnnotations" (click)="showReplacePdfConfirmation = false"></button>
         <button pButton type="button" label="OK"
           class="p-button-primary" [loading]="isSavingPdfAnnotations"
-          [disabled]="isSavingPdfAnnotations" (click)="confirmSavePdfAnnotations()"></button>
+          [disabled]="isSavingPdfAnnotations" (click)="handlePdfSaveConfirmationAction()"></button>
       </div>
     </ng-template>
   </p-dialog>
