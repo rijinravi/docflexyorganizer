@@ -475,3 +475,129 @@
   .storage-donut-hole { width:80px; height:80px; }
   .storage-donut-hole strong { font-size:19px; }
 }
+
+
+/* Team capacity and subscription summary on the enterprise dashboard. */
+.enterprise-team-overview {
+  margin: 16px 0;
+  padding: 17px;
+  border: 1px solid #e7edf0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(15,23,42,.035);
+}
+.enterprise-team-overview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.team-overview-eyebrow {
+  color: #0f766e;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.enterprise-team-overview-heading h2 {
+  margin: 4px 0 0;
+  color: #203544;
+  font-size: 16px;
+  font-weight: 750;
+}
+.enterprise-team-overview-heading p {
+  margin: 4px 0 0;
+  color: #82909d;
+  font-size: 11px;
+}
+.team-overview-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #cfe5e2;
+  border-radius: 9px;
+  background: #f2fbf9;
+  color: #0f766e;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.team-overview-link:hover { background: #e2f5f1; border-color: #9dd4cc; }
+.enterprise-team-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.team-metric-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 13px 14px;
+  border: 1px solid #e8edf0;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #fff 0%, #fbfdfe 100%);
+}
+.team-metric-icon {
+  display: flex;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.team-icon-teal { background: #e5f6f3; color: #0d9488; }
+.team-icon-green { background: #e8f8ee; color: #15945a; }
+.team-icon-violet { background: #f0ebff; color: #805ad5; }
+.team-icon-amber { background: #fff5e5; color: #c17b16; }
+.team-metric-copy { display: flex; min-width: 0; flex-direction: column; }
+.team-metric-label { color: #718096; font-size: 10px; font-weight: 650; }
+.team-metric-copy > strong {
+  margin-top: 3px;
+  color: #172b3a;
+  font-size: 20px;
+  line-height: 1.15;
+  letter-spacing: -.3px;
+}
+.team-metric-copy > strong small { color: #94a3b8; font-size: 13px; font-weight: 600; }
+.team-metric-copy > strong.team-plan-code { font-size: 17px; }
+.team-metric-copy > strong.team-expiry-date { font-size: 16px; }
+.team-metric-note { margin-top: 4px; color: #94a3b8; font-size: 9px; line-height: 1.3; }
+.team-metric-note.team-expiry-warning { color: #b45309; font-weight: 700; }
+
+html.dark .enterprise-team-overview {
+  background: #292929;
+  border-color: #3b3b3b;
+  box-shadow: 0 3px 12px rgba(0,0,0,.14);
+}
+html.dark .enterprise-team-overview-heading h2,
+html.dark .team-metric-copy > strong { color: #f1f5f9; }
+html.dark .enterprise-team-overview-heading p,
+html.dark .team-metric-label,
+html.dark .team-metric-note { color: #aab4c0; }
+html.dark .team-metric-card {
+  background: #303030;
+  border-color: #414141;
+}
+html.dark .team-metric-copy > strong small { color: #aab4c0; }
+html.dark .team-overview-link { background: #183b38; border-color: #285d57; color: #72d5c9; }
+html.dark .team-overview-link:hover { background: #204944; }
+html.dark .team-metric-note.team-expiry-warning { color: #fbbf24; }
+
+@media(max-width: 1100px) {
+  .enterprise-team-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media(max-width: 640px) {
+  .enterprise-team-overview { padding: 13px; }
+  .enterprise-team-overview-heading { align-items: flex-start; flex-direction: column; }
+  .team-overview-link { align-self: flex-start; }
+  .enterprise-team-metrics { grid-template-columns: 1fr; gap: 9px; }
+  .team-metric-card { min-height: 72px; }
+}
