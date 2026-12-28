@@ -884,6 +884,7 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
         error: error => {
           this.isSavingPdfAnnotations = false;
           this.pdfAnnotationSaveMessage = error?.error?.code === 'version_limit_reached' ? 'You've reached the 5-version limit (the original copy plus 4 updates). To save another edit, open Version History and delete an older updated version first. The original copy is protected and cannot be deleted.' : (error?.error?.message || 'Unable to save changes. Your existing document has not been replaced.');
+          if (error?.error?.code === 'version_limit_reached') this.showReplacePdfConfirmation = true;
         }
       });
     } catch (error: any) {
