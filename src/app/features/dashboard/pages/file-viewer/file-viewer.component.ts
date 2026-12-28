@@ -1077,6 +1077,12 @@ export class FileViewerComponent implements OnInit, OnDestroy, AfterViewChecked 
   printFile(): void {
     if (this.isReadOnlyPreview || !this.hasDocumentContent) return;
 
+    if (this.fileId) {
+      this.dashboardService.recordDocumentPrint(this.fileId).subscribe({
+        error: err => console.warn('Unable to record document print audit event.', err)
+      });
+    }
+
     if (this.isPdf) {
       // Use the PDF.js print pipeline. The Angular component instance does
       // not expose a Syncfusion-style print() method.
