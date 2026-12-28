@@ -27,7 +27,7 @@
 .support-menu-panel a{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:8px;color:#28464b;text-decoration:none;font-size:13px;font-weight:600}
 .support-menu-panel a:hover{background:#effafa;color:#087d80}
 .support-menu-panel a span{width:18px;text-align:center;color:#087d80;font-size:16px}
-.brand-wordmark{white-space:nowrap}
+.subscription-brand{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:#18343b;font-size:19px;font-weight:800;letter-spacing:-.4px}.subscription-brand img{width:36px;height:36px;display:block;object-fit:contain}
 @media(max-width:600px){
  .subscription-page{align-items:flex-start;padding:14px 12px}
  .subscription-card{padding:18px;width:100%}
