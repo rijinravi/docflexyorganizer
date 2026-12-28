@@ -2,7 +2,7 @@
   <header class="page-header">
     <div class="heading-copy">
       <div class="eyebrow"><i class="pi pi-users"></i><span>WORKSPACE SETTINGS</span></div>
-      <h1>Manage your team</h1>
+      <h1>Manage Team</h1>
       <p>Invite colleagues, assign department access and manage your shared workspace.</p>
     </div>
     <button type="button" class="btn btn-outline refresh-btn" (click)="load()" [disabled]="loading">
@@ -19,7 +19,7 @@
     <section class="overview-grid" aria-label="Team subscription overview">
       <article class="metric-card metric-primary">
         <div class="metric-icon"><i class="pi pi-users"></i></div>
-        <div class="metric-content"><span class="metric-label">Team members</span><strong>{{ team.memberCount }}<small> / {{ team.memberLimit }}</small></strong><span class="metric-note">Including the primary subscriber</span></div>
+        <div class="metric-content"><span class="metric-label">Team Members</span><strong>{{ team.memberCount }}<small> / {{ team.memberLimit }}</small></strong><span class="metric-note">Including the primary subscriber</span></div>
       </article>
       <article class="metric-card">
         <div class="metric-icon icon-mint"><i class="pi pi-user-plus"></i></div>
@@ -39,7 +39,7 @@
       <section class="surface-card invite-card">
         <div class="section-heading">
           <div class="section-icon"><i class="pi pi-user-plus"></i></div>
-          <div><h2>Invite a colleague</h2><p>Add a teammate to your DocFlexly workspace.</p></div>
+          <div><h2>Invite Team Member</h2><p>Add a teammate to your DocFlexly workspace.</p></div>
         </div>
         <div class="seat-notice" [class.seat-full]="team.remainingSlots <= 0">
           <i class="pi" [ngClass]="team.remainingSlots > 0 ? 'pi-info-circle' : 'pi-lock'"></i>
@@ -76,7 +76,7 @@
         <div class="members-heading">
           <div class="section-heading compact-heading">
             <div class="section-icon icon-mint"><i class="pi pi-users"></i></div>
-            <div><h2>Team members</h2><p>People who have access to this enterprise.</p></div>
+            <div><h2>Team Members</h2><p>People who have access to this enterprise.</p></div>
           </div>
           <span class="member-count">{{ team.members?.length || 0 }} people</span>
         </div>
