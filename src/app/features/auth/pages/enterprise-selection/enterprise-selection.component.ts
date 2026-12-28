@@ -49,6 +49,24 @@ export class EnterpriseSelectionComponent implements OnInit {
   storageAllowanceMB: number | null = null;
   isStoragePlanLoading = false;
   storagePlanUnavailable = false;
+  teamOverview: any = null;
+  isTeamOverviewLoading = false;
+
+  get teamSeatsRemaining(): number {
+    return Math.max(0, Number(this.teamOverview?.remainingSlots ?? 0));
+  }
+  get teamSeatsUsedPercent(): number {
+    const limit = Number(this.teamOverview?.memberLimit ?? 0);
+    return limit > 0 ? Math.min(100, Number(this.teamOverview?.memberCount ?? 0) * 100 / limit) : 0;
+  }
+  get teamExpiryDaysRemaining(): number | null {
+    const expiry = this.teamOverview?.periodEndUtc;
+    if (!expiry) return null;
+    return Math.ceil((new Date(expiry).getTime() - Date.now()) / 86400000);
+  }
+  get teamExpiryWarning(): boolean {
+    return this.teamExpiryDaysRemaining !== null && this.teamExpiryDaysRemaining <= 30;
+  }
 
   get totalDepartments(): number { return this.departments.length; }
   get totalDocuments(): number { return this.departments.reduce((n, d) => n + Number(d.DocumentCount || 0), 0); }
@@ -214,6 +232,20 @@ export class EnterpriseSelectionComponent implements OnInit {
     this.dashboardError = '';
     this.storageAllowanceMB = null;
     this.storagePlanUnavailable = false;
+    this.teamOverview = null;
+    this.isTeamOverviewLoading = true;
+    this.subscriptionService.getTeam(enterprise.EnterPriseID).subscribe({
+      next: (team: any) => {
+        this.teamOverview = team;
+        this.isTeamOverviewLoading = false;
+      },
+      // Team summary is intentionally shown only when the API confirms primary-subscriber
+      // permissions. A 403 for ordinary team members is expected and should stay silent.
+      error: () => {
+        this.teamOverview = null;
+        this.isTeamOverviewLoading = false;
+      }
+    });
     this.isStoragePlanLoading = true;
     this.subscriptionService.getMySubscription(enterprise.EnterPriseID).subscribe({
       next: (subscription: any) => {
@@ -240,6 +272,10 @@ export class EnterpriseSelectionComponent implements OnInit {
   openDepartment(departmentId: number): void {
     if (!this.selectedEnterpriseId) return;
     this.router.navigate(['/dashboard', departmentId]);
+  }
+
+  openTeamManagement(): void {
+    this.router.navigate(['/manage-team']);
   }
 
   onConfirm(): void {
